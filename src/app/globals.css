@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  /* Kurumsal palet: lacivert, beyaz, altın */
+  --color-lacivert-950: #071430;
+  --color-lacivert-900: #0b1f3f;
+  --color-lacivert-800: #12305f;
+  --color-lacivert-700: #1b3f7a;
+  --color-lacivert-600: #24509a;
+  --color-altin-600: #b08a32;
+  --color-altin-500: #c9a24a;
+  --color-altin-400: #d9b867;
+  --color-altin-100: #f7efdc;
+  --color-zemin: #f4f6fb;
+  --color-cizgi: #e5e9f2;
+  --color-metin: #0f1d36;
+  --color-soluk: #5b6781;
+
+  --font-sans: var(--font-govde), ui-sans-serif, system-ui, sans-serif;
+  --shadow-kart: 0 1px 2px rgb(15 29 54 / 0.04), 0 4px 16px rgb(15 29 54 / 0.06);
+}
+
+html,
+body {
+  background: var(--color-zemin);
+  color: var(--color-metin);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-altin-500);
+  outline-offset: 2px;
+}
