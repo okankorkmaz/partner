@@ -31,11 +31,11 @@ export const MENU: MenuOgesi[] = [
   { yol: "/is-ortaklari", ad: "Berberler / İş Ortakları", ikon: "ortaklar", roller: YONETIM, aciklama: "İş ortağı kayıtları, davetler, yönlendirme bağlantıları ve komisyon anlaşmaları." },
   { yol: "/randevular", ad: "Randevular", ikon: "randevular", roller: PERSONEL, aciklama: "Günlük ve haftalık takvim, randevu listesi ve çakışma kontrolü." },
   { yol: "/gorevler", ad: "Görevler", ikon: "gorevler", roller: PERSONEL, aciklama: "Liste ve pano görünümü, alt görevler, yorumlar ve hatırlatmalar." },
-  { yol: "/teklif-ve-odemeler", ad: "Teklifler ve Ödemeler", ikon: "teklif", roller: PERSONEL, aciklama: "Teklif sürümleri, ödeme planı, tahsilat kaydı ve onayı." },
-  { yol: "/komisyonlar", ad: "Komisyonlar", ikon: "komisyon", roller: YONETIM, aciklama: "İş ortağı hak edişleri, ödeme durumu ve komisyon itirazları." },
-  { yol: "/raporlar", ad: "Raporlar", ikon: "raporlar", roller: PERSONEL, aciklama: "Satış, kaynak, randevu, tahsilat ve komisyon raporları." },
+  { yol: "/teklif-ve-odemeler", ad: "Teklifler ve Ödemeler", ikon: "teklif", roller: PERSONEL, aciklama: "" },
+  { yol: "/komisyonlar", ad: "Komisyonlar", ikon: "komisyon", roller: YONETIM, aciklama: "" },
+  { yol: "/raporlar", ad: "Raporlar", ikon: "raporlar", roller: PERSONEL, aciklama: "" },
   { yol: "/kullanicilar", ad: "Kullanıcılar ve Yetkiler", ikon: "kullanicilar", roller: YONETIM, aciklama: "" },
-  { yol: "/ayarlar", ad: "Ayarlar", ikon: "ayarlar", roller: YONETIM, aciklama: "Satış aşamaları, etiketler, randevu türleri ve genel ayarlar." },
+  { yol: "/ayarlar", ad: "Ayarlar", ikon: "ayarlar", roller: YONETIM, aciklama: "" },
 
   // İş Ortağı (berber)
   { yol: "/yonlendirmelerim", ad: "Yönlendirdiğim Müşteriler", kisaAd: "Müşteriler", ikon: "musteriler", roller: ["berber"], aciklama: "Müşteri kaydı oluşturma, yönlendirme bağlantınız ve yönlendirdiğiniz müşterilerin genel durumu." },
@@ -49,7 +49,7 @@ export const MENU: MenuOgesi[] = [
 
   // Menüde gösterilmeyen sayfalar
   { yol: "/bildirimler", ad: "Bildirim Merkezi", ikon: "bildirimler", roller: TUMU, aciklama: "", gizli: true },
-  { yol: "/destek", ad: "Destek ve Hata Bildirimi", ikon: "destek", roller: TUMU, aciklama: "Sorun bildirimi ve destek talepleri.", gizli: true },
+  { yol: "/destek", ad: "Destek ve Hata Bildirimi", ikon: "destek", roller: TUMU, aciklama: "Sorun bildirimi ve destek talepleri.", gizli: true /* yan menünün altında ayrı bağlantı */ },
 ];
 
 export function rolMenusu(rol: Rol) {

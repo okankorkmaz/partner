@@ -469,3 +469,20 @@ body {
 .donen {
   animation: donus 0.8s linear infinite;
 }
+
+/* Yazdırma / PDF: menüler ve üst bar gizlenir */
+@media print {
+  aside,
+  header,
+  nav[aria-label="Alt menü"],
+  .yazdirma-yok {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .card {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}

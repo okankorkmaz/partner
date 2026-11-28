@@ -14,6 +14,7 @@ function hataMetni(e: { message?: string; code?: string } | null | undefined) {
 
 function yenile(id?: string) {
   revalidatePath("/is-ortaklari");
+  revalidatePath("/komisyonlar");
   if (id) revalidatePath(`/is-ortaklari/${id}`);
   revalidatePath("/");
 }
@@ -206,4 +207,13 @@ export async function musteriYonlendir(g: { ad_soyad: string; telefon: string; s
   if (error) return { hata: hataMetni(error) };
   revalidatePath("/");
   return { tamam: true, veri: data as { durum: string } };
+}
+
+export async function itirazKarari(komisyon: string, kabul: boolean, tutar: string | null, aciklama: string): Promise<Sonuc> {
+  if (!aciklama.trim()) return { hata: "Karar açıklaması zorunludur; iş ortağına gösterilir." };
+  const supabase = await supabaseSunucu();
+  const { error } = await supabase.rpc("komisyon_itiraz_karar", { p_komisyon: komisyon, p_kabul: kabul, p_tutar: kabul ? sayiOku(tutar) : null, p_aciklama: aciklama.trim() });
+  if (error) return { hata: hataMetni(error) };
+  yenile();
+  return { tamam: true };
 }

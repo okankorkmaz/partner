@@ -111,3 +111,13 @@ export function Avatar({ ad, boyut = 40, className = "" }: { ad: string; boyut?:
     </span>
   );
 }
+
+export function Kpi({ baslik, deger, alt, altSinif, degerSinif, className = "" }: { baslik: React.ReactNode; deger: React.ReactNode; alt?: React.ReactNode; altSinif?: string; degerSinif?: string; className?: string }) {
+  return (
+    <div className={`card px-[18px] py-4 ${className}`}>
+      <p className="m-0 text-[13px] text-soluk">{baslik}</p>
+      <p className={`h-baslik m-0 mt-1 text-[26px] font-extrabold ${degerSinif ?? ""}`}>{deger}</p>
+      {alt && <p className={`m-0 mt-1 text-xs ${altSinif ?? "text-soluk"}`}>{alt}</p>}
+    </div>
+  );
+}

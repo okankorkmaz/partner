@@ -12,6 +12,8 @@ interface DavetBilgisi {
   e_posta: string;
   rol: Rol;
   davet_eden: string | null;
+  ad_soyad: string | null;
+  telefon: string | null;
   son_gecerlilik: string;
 }
 
@@ -61,6 +63,8 @@ export default async function DavetSayfasi({ params }: { params: Promise<{ token
             eposta={davet.e_posta}
             sonTarih={tarih(davet.son_gecerlilik)}
             rolAdi={davet.rol === "berber" ? "İş Ortağı" : ROL_ADI[davet.rol]}
+            adSoyad={davet.ad_soyad}
+            telefon={davet.telefon}
           />
         </>
       )}

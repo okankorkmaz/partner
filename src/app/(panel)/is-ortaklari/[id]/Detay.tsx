@@ -29,9 +29,22 @@ type OrtakForm = {
 type Odenebilir = { id: string; ad: string; satis: string | null; anlasma: string; tutar: number };
 
 /** Kart başlığındaki düğmeler: Düzenle, Durumu Değiştir, Komisyon Ödemesi Kaydet. */
-export function DetayIslemleri({ ortak, yoneticiler, odenebilir, bugun }: { ortak: OrtakForm; yoneticiler: { id: string; ad_soyad: string }[]; odenebilir: Odenebilir[]; bugun: string }) {
+export function DetayIslemleri({
+  ortak,
+  yoneticiler,
+  odenebilir,
+  bugun,
+  odemeAcik = false,
+}: {
+  ortak: OrtakForm;
+  yoneticiler: { id: string; ad_soyad: string }[];
+  odenebilir: Odenebilir[];
+  bugun: string;
+  /** Komisyonlar ekranındaki "Ödeme Kaydet" ile gelindiğinde ödeme penceresi açık başlar */
+  odemeAcik?: boolean;
+}) {
   const router = useRouter();
-  const [acik, setAcik] = useState<"duzenle" | "durum" | "odeme" | null>(null);
+  const [acik, setAcik] = useState<"duzenle" | "durum" | "odeme" | null>(odemeAcik ? "odeme" : null);
   const bilgi = useBilgi();
   const bitti = (m: string) => {
     router.refresh();
