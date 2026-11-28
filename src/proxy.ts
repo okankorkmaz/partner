@@ -5,7 +5,21 @@ import { HATIRLA_CEREZI, SUPABASE_KEY, SUPABASE_URL, cerezSecenekleri } from "@/
 /** Giriş gerektirmeyen sayfalar */
 const ACIK_YOLLAR = ["/giris", "/sifremi-unuttum", "/sifre-yenile", "/auth"];
 
+const EKSIK_AYAR_SAYFASI = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yapılandırma eksik</title></head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#F4F5F8;font-family:system-ui,sans-serif;color:#0F1E3D">
+<main style="max-width:520px;background:#fff;border:1px solid #E3E6EC;border-radius:16px;padding:32px;margin:20px">
+<h1 style="margin:0 0 8px;font-size:22px">Sunucu yapılandırması eksik</h1>
+<p style="margin:0;line-height:1.6;color:#46516A">Supabase bağlantı bilgileri bu dağıtımda tanımlı değil. Vercel proje ayarlarında
+<b>NEXT_PUBLIC_SUPABASE_URL</b> ve <b>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</b> değişkenlerinin bu ortam (Production / Preview) için
+eklendiğini kontrol edip dağıtımı yeniden başlatın.</p></main></body></html>`;
+
 export async function proxy(istek: NextRequest) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    return new NextResponse(EKSIK_AYAR_SAYFASI, {
+      status: 503,
+      headers: { "content-type": "text/html; charset=utf-8" },
+    });
+  }
   let yanit = NextResponse.next({ request: istek });
   const hatirla = istek.cookies.get(HATIRLA_CEREZI)?.value !== "0";
 
