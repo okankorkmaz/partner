@@ -9,7 +9,10 @@ export interface Profil {
   e_posta: string | null;
   rol: Rol;
   aktif: boolean;
+  hitap: string | null;
 }
+
+export const PERSONEL_ROLLERI: Rol[] = ["ana_yonetici", "yonetici", "satis_yoneticisi"];
 
 /** Oturumdaki kullanıcının profili. Giriş yoksa giriş ekranına yönlendirir. */
 export const oturumProfili = cache(async (): Promise<Profil> => {
@@ -20,10 +23,20 @@ export const oturumProfili = cache(async (): Promise<Profil> => {
 
   const { data: profil } = await supabase
     .from("profiller")
-    .select("id, ad_soyad, e_posta, rol, aktif")
+    .select("id, ad_soyad, e_posta, rol, aktif, hitap")
     .eq("id", uid)
     .single<Profil>();
 
   if (!profil || !profil.aktif) redirect("/auth/cikis?hata=pasif");
   return profil;
 });
+
+export function yoneticiMi(p: Profil) {
+  return p.rol === "ana_yonetici" || p.rol === "yonetici";
+}
+
+/** "Okan Bey", hitap yoksa ad soyad */
+export function hitapliAd(p: Pick<Profil, "ad_soyad" | "hitap">) {
+  const ilk = p.ad_soyad.split(" ")[0] ?? p.ad_soyad;
+  return p.hitap ? `${ilk} ${p.hitap}` : p.ad_soyad;
+}

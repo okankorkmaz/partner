@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { HATIRLA_CEREZI, SUPABASE_KEY, SUPABASE_URL, cerezSecenekleri } from "@/lib/supabase/ortam";
 
 /** Giriş gerektirmeyen sayfalar */
-const ACIK_YOLLAR = ["/giris", "/sifremi-unuttum", "/sifre-yenile", "/auth"];
+const ACIK_YOLLAR = ["/giris", "/sifremi-unuttum", "/sifre-yenile", "/davet", "/auth"];
 
 const EKSIK_AYAR_SAYFASI = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yapılandırma eksik</title></head>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#F4F5F8;font-family:system-ui,sans-serif;color:#0F1E3D">

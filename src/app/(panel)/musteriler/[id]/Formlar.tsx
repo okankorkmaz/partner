@@ -1,0 +1,342 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Plus } from "lucide-react";
+import { gorevEkle, gorusmeEkle, notEkle, surecAc } from "@/lib/eylemler/musteri";
+import { GORUSME_SONUCU, GORUSME_TURLERI } from "@/lib/etiketler";
+import { Cekmece, Pencere, useBilgi } from "@/components/pencere";
+import { SatirMenusu } from "../SatirMenusu";
+
+export function DetayMenusu(p: { id: string; ad: string; durum: string; yonetici: boolean }) {
+  if (p.durum === "arsiv" && !p.yonetici) return null;
+  return (
+    <div className="relative">
+      <SatirMenusu {...p} detay />
+    </div>
+  );
+}
+
+function simdiYerel() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+
+export function GorusmeFormu({ musteriId, surecId }: { musteriId: string; surecId: string | null }) {
+  const [tur, setTur] = useState<string>("Telefon");
+  const [ozet, setOzet] = useState("");
+  const [sonuc, setSonuc] = useState("basarili");
+  const [zaman, setZaman] = useState(simdiYerel);
+  const [hata, setHata] = useState("");
+  const [bekliyor, baslat] = useTransition();
+  const bilgi = useBilgi();
+  const ulasilamadi = sonuc === "ulasilamadi";
+
+  return (
+    <form
+      className="card flex flex-col gap-4 p-5"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        setHata("");
+        if (!ozet.trim() && !ulasilamadi) {
+          setHata("Görüşme özetini yazın.");
+          return;
+        }
+        baslat(async () => {
+          const s = await gorusmeEkle({ musteri_id: musteriId, surec_id: surecId, tur, sonuc, tarih: zaman, notlar: ozet });
+          if ("hata" in s) setHata(s.hata);
+          else {
+            setOzet("");
+            setZaman(simdiYerel());
+            bilgi.goster("Görüşme kaydedildi");
+          }
+        });
+      }}
+    >
+      <h2 className="m-0 text-base font-semibold">Görüşme ekle</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="lbl" htmlFor="g-tur">
+            Görüşme türü <span className="req">*</span>
+          </label>
+          <select id="g-tur" className="inp" value={tur} onChange={(e) => setTur(e.target.value)}>
+            {GORUSME_TURLERI.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="lbl" htmlFor="g-za">
+            Tarih ve saat
+          </label>
+          <input id="g-za" type="datetime-local" className="inp" value={zaman} max={simdiYerel()} onChange={(e) => setZaman(e.target.value)} />
+        </div>
+      </div>
+      <div>
+        <label className="lbl" htmlFor="g-oz">
+          Görüşme özeti {!ulasilamadi && <span className="req">*</span>}
+        </label>
+        <textarea
+          id="g-oz"
+          className="inp"
+          value={ozet}
+          onChange={(e) => setOzet(e.target.value)}
+          placeholder="Konuşulanlar ve müşterinin beklentisi"
+          aria-invalid={!!hata && !ozet.trim()}
+        />
+      </div>
+      <div>
+        <label className="lbl" htmlFor="g-so">
+          Sonuç
+        </label>
+        <select id="g-so" className="inp" value={sonuc} onChange={(e) => setSonuc(e.target.value)}>
+          {Object.entries(GORUSME_SONUCU).map(([k, ad]) => (
+            <option key={k} value={k}>
+              {ad}
+            </option>
+          ))}
+        </select>
+        <p className="hint">&quot;Ulaşılamadı&quot; dışındaki sonuçlar ilk iletişimi tamamlar ve aday 24 saat kuralından çıkar.</p>
+      </div>
+      {hata && (
+        <p className="errm m-0" role="alert">
+          {hata}
+        </p>
+      )}
+      <button className="btn btn-p self-start" type="submit" disabled={bekliyor}>
+        {bekliyor ? "Kaydediliyor…" : "Görüşmeyi Kaydet"}
+      </button>
+      {bilgi.bilesen}
+    </form>
+  );
+}
+
+export function NotFormu({ musteriId }: { musteriId: string }) {
+  const [metin, setMetin] = useState("");
+  const [ozel, setOzel] = useState(true);
+  const [hata, setHata] = useState("");
+  const [bekliyor, baslat] = useTransition();
+  const bilgi = useBilgi();
+  return (
+    <div className="mb-2">
+      <label className="lbl" htmlFor="n-txt">
+        Yeni not
+      </label>
+      <textarea id="n-txt" className="inp" placeholder="Not yazın…" value={metin} onChange={(e) => setMetin(e.target.value)} />
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3">
+        <label className="flex items-center gap-2 text-[13px] text-ikincil">
+          <input type="checkbox" checked={ozel} onChange={(e) => setOzel(e.target.checked)} className="h-4 w-4 accent-lacivert-900" />
+          Özel not (iş ortakları göremez)
+        </label>
+        <button
+          className="btn btn-p btn-sm"
+          type="button"
+          disabled={bekliyor || !metin.trim()}
+          onClick={() =>
+            baslat(async () => {
+              setHata("");
+              const s = await notEkle(musteriId, metin, ozel);
+              if ("hata" in s) setHata(s.hata);
+              else {
+                setMetin("");
+                bilgi.goster("Not eklendi");
+              }
+            })
+          }
+        >
+          Notu Ekle
+        </button>
+      </div>
+      {hata && <p className="errm">{hata}</p>}
+      {bilgi.bilesen}
+    </div>
+  );
+}
+
+export function GorevFormu({
+  musteriId,
+  acikBaslar,
+  satiscilar,
+}: {
+  musteriId: string;
+  acikBaslar: boolean;
+  satiscilar: { id: string; ad_soyad: string }[];
+}) {
+  const router = useRouter();
+  const yol = usePathname();
+  const sp = useSearchParams();
+  const [acik, setAcik] = useState(acikBaslar);
+  const [f, setF] = useState({ baslik: "", son: "", oncelik: "normal", sorumlu: "" });
+  const [hata, setHata] = useState("");
+  const [bekliyor, baslat] = useTransition();
+  const bilgi = useBilgi();
+  const kapat = () => {
+    setAcik(false);
+    if (sp.get("yeni")) router.replace(`${yol}?sekme=gorevler`, { scroll: false });
+  };
+  return (
+    <>
+      <div className="flex justify-end">
+        <button className="btn btn-p btn-sm" type="button" onClick={() => setAcik(true)}>
+          <Plus />
+          Görev Ekle
+        </button>
+      </div>
+      <Cekmece
+        acik={acik}
+        kapat={kapat}
+        baslik="Yeni Görev"
+        aciklama="Görev bu müşteriye bağlanır ve sorumlunun görev listesine düşer."
+        form={{
+          onSubmit: (e) => {
+            e.preventDefault();
+            setHata("");
+            if (!f.baslik.trim()) {
+              setHata("Görev başlığı yazın.");
+              return;
+            }
+            baslat(async () => {
+              const s = await gorevEkle({ musteri_id: musteriId, baslik: f.baslik, son_tarih: f.son, oncelik: f.oncelik, sorumlu_id: f.sorumlu });
+              if ("hata" in s) setHata(s.hata);
+              else {
+                setF({ baslik: "", son: "", oncelik: "normal", sorumlu: "" });
+                kapat();
+                bilgi.goster("Görev eklendi");
+              }
+            });
+          },
+        }}
+        altKisim={
+          <>
+            <button className="btn btn-s" type="button" onClick={kapat}>
+              Vazgeç
+            </button>
+            <button className="btn btn-p" type="submit" disabled={bekliyor}>
+              {bekliyor ? "Kaydediliyor…" : "Görevi Kaydet"}
+            </button>
+          </>
+        }
+      >
+        <div>
+          <label className="lbl" htmlFor="gv-b">
+            Görev <span className="req">*</span>
+          </label>
+          <input id="gv-b" className="inp" value={f.baslik} onChange={(e) => setF({ ...f, baslik: e.target.value })} placeholder="Örn. teklif dönüşünü ara" autoFocus />
+        </div>
+        <div>
+          <label className="lbl" htmlFor="gv-s">
+            Son tarih
+          </label>
+          <input id="gv-s" type="datetime-local" className="inp" value={f.son} onChange={(e) => setF({ ...f, son: e.target.value })} />
+        </div>
+        <div>
+          <label className="lbl" htmlFor="gv-o">
+            Öncelik
+          </label>
+          <select id="gv-o" className="inp" value={f.oncelik} onChange={(e) => setF({ ...f, oncelik: e.target.value })}>
+            <option value="yuksek">Yüksek</option>
+            <option value="normal">Normal</option>
+            <option value="dusuk">Düşük</option>
+          </select>
+        </div>
+        {satiscilar.length > 0 && (
+          <div>
+            <label className="lbl" htmlFor="gv-k">
+              Sorumlu
+            </label>
+            <select id="gv-k" className="inp" value={f.sorumlu} onChange={(e) => setF({ ...f, sorumlu: e.target.value })}>
+              <option value="">Kendime</option>
+              {satiscilar.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.ad_soyad}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        {hata && (
+          <p className="errm" role="alert">
+            {hata}
+          </p>
+        )}
+      </Cekmece>
+      {bilgi.bilesen}
+    </>
+  );
+}
+
+export function YeniSurecDugmesi({ musteriId, satiscilar }: { musteriId: string; satiscilar: { id: string; ad_soyad: string }[] }) {
+  const [acik, setAcik] = useState(false);
+  const [hizmet, setHizmet] = useState("");
+  const [sorumlu, setSorumlu] = useState("");
+  const [hata, setHata] = useState("");
+  const [bekliyor, baslat] = useTransition();
+  const bilgi = useBilgi();
+  return (
+    <>
+      <button className="btn btn-s btn-sm" type="button" onClick={() => setAcik(true)}>
+        + Yeni Süreç
+      </button>
+      <Pencere
+        acik={acik}
+        kapat={() => setAcik(false)}
+        baslik="Yeni satış süreci"
+        aciklama="Mevcut müşteri için yeni bir hizmet talebi açılır. Süreç Yeni Talep aşamasında başlar."
+        altKisim={
+          <>
+            <button className="btn btn-s" type="button" onClick={() => setAcik(false)}>
+              Vazgeç
+            </button>
+            <button
+              className="btn btn-p"
+              type="button"
+              disabled={bekliyor}
+              onClick={() =>
+                baslat(async () => {
+                  setHata("");
+                  const s = await surecAc(musteriId, hizmet, sorumlu);
+                  if ("hata" in s) setHata(s.hata);
+                  else {
+                    setAcik(false);
+                    setHizmet("");
+                    bilgi.goster("Satış süreci açıldı");
+                  }
+                })
+              }
+            >
+              Süreci Aç
+            </button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <div>
+            <label className="lbl" htmlFor="ys-h">
+              İlgilendiği işlem
+            </label>
+            <input id="ys-h" className="inp" value={hizmet} onChange={(e) => setHizmet(e.target.value)} placeholder="Örn. FUE 4.000 greft" />
+          </div>
+          {satiscilar.length > 0 && (
+            <div>
+              <label className="lbl" htmlFor="ys-s">
+                Sorumlu
+              </label>
+              <select id="ys-s" className="inp" value={sorumlu} onChange={(e) => setSorumlu(e.target.value)}>
+                <option value="">Müşterinin sorumlusu</option>
+                {satiscilar.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.ad_soyad}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          {hata && <p className="errm m-0">{hata}</p>}
+        </div>
+      </Pencere>
+      {bilgi.bilesen}
+    </>
+  );
+}

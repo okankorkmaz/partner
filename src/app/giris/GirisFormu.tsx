@@ -2,95 +2,82 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, GraduationCap, LockKeyhole, LogIn, Mail } from "lucide-react";
-import { demoGirisi, girisYap, type GirisDurumu } from "./eylemler";
+import { Eye, EyeOff } from "lucide-react";
+import { girisYap, type GirisDurumu } from "./eylemler";
 
-export function GirisFormu({ demoAcik, ilkHata }: { demoAcik: boolean; ilkHata?: string }) {
+export function GirisFormu({ ilkHata, mobil = false }: { ilkHata?: string; mobil?: boolean }) {
   const [durum, gonder, bekliyor] = useActionState<GirisDurumu, FormData>(girisYap, { hata: ilkHata });
-  const [demoDurum, demoGonder, demoBekliyor] = useActionState<GirisDurumu>(demoGirisi, {});
-  const [sifreGoster, setSifreGoster] = useState(false);
-  const hata = durum.hata ?? demoDurum.hata;
+  const [goster, setGoster] = useState(false);
+  const on = mobil ? "m-" : "";
 
   return (
-    <div className="space-y-5">
-      <form action={gonder} className="space-y-4" noValidate>
-        <label className="relative block">
-          <span className="sr-only">Kullanıcı Adı veya E-posta</span>
-          <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-lacivert-900" />
-          <input
-            name="kimlik"
-            autoComplete="username"
-            required
-            placeholder="Kullanıcı Adı veya E-posta"
-            className="h-14 w-full rounded-xl border border-cizgi bg-white pl-12 pr-4 text-[15px] outline-none transition placeholder:text-soluk focus:border-lacivert-700 focus:ring-2 focus:ring-lacivert-700/15"
-          />
-        </label>
-        <label className="relative block">
-          <span className="sr-only">Şifre</span>
-          <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-lacivert-900" />
-          <input
-            name="sifre"
-            type={sifreGoster ? "text" : "password"}
-            autoComplete="current-password"
-            required
-            placeholder="Şifre"
-            className="h-14 w-full rounded-xl border border-cizgi bg-white pl-12 pr-12 text-[15px] outline-none transition placeholder:text-soluk focus:border-lacivert-700 focus:ring-2 focus:ring-lacivert-700/15"
-          />
-          <button
-            type="button"
-            onClick={() => setSifreGoster((g) => !g)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-soluk hover:text-lacivert-900"
-            aria-label={sifreGoster ? "Şifreyi gizle" : "Şifreyi göster"}
-          >
-            {sifreGoster ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
-          </button>
-        </label>
-
-        <div className="flex items-center justify-between text-sm">
-          <label className="flex cursor-pointer items-center gap-2 text-metin">
-            <input type="checkbox" name="hatirla" defaultChecked className="h-4 w-4 rounded border-cizgi accent-lacivert-900" />
-            Beni hatırla
-          </label>
-          <Link href="/sifremi-unuttum" className="font-medium text-lacivert-600 hover:underline">
-            Şifremi Unuttum?
-          </Link>
-        </div>
-
-        {hata && (
-          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {hata}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={bekliyor}
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-lacivert-900 text-base font-semibold text-white transition hover:bg-lacivert-800 disabled:opacity-60"
+    <>
+      {durum.hata && (
+        <div
+          role="alert"
+          className="mb-5 flex gap-2.5 rounded-[10px] border border-[#F2C4BF] bg-[#FBE7E5] px-3.5 py-3 text-[13px] leading-normal text-[#7A1C14]"
         >
-          <LogIn className="h-5 w-5" />
+          <strong>!</strong>
+          <span>{durum.hata}</span>
+        </div>
+      )}
+      <form action={gonder} noValidate className="flex flex-col gap-[18px]">
+        <div>
+          <label className="lbl" htmlFor={`${on}em`}>
+            E-posta adresi veya kullanıcı adı <span className="req">*</span>
+          </label>
+          <input
+            className="inp"
+            id={`${on}em`}
+            name="eposta"
+            type="text"
+            autoCapitalize="none"
+            autoComplete="username"
+            placeholder="ad.soyad@sirket.com"
+            defaultValue={durum.eposta}
+            aria-invalid={durum.alan?.eposta || undefined}
+          />
+          {durum.alan?.eposta && !durum.hata && <p className="errm">Geçerli bir e-posta adresi veya kullanıcı adı girin.</p>}
+        </div>
+        <div>
+          <div className="flex items-baseline justify-between">
+            <label className="lbl" htmlFor={`${on}pw`}>
+              Şifre <span className="req">*</span>
+            </label>
+            <Link href="/sifremi-unuttum" className="text-[13px] font-semibold">
+              Şifremi unuttum
+            </Link>
+          </div>
+          <div className="relative">
+            <input
+              className="inp pr-[52px]"
+              id={`${on}pw`}
+              name="sifre"
+              type={goster ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="Şifreniz"
+              aria-invalid={durum.alan?.sifre || undefined}
+            />
+            <button
+              type="button"
+              onClick={() => setGoster((g) => !g)}
+              aria-label={goster ? "Şifreyi gizle" : "Şifreyi göster"}
+              className="absolute right-1.5 top-[3px] grid h-[34px] w-9 place-items-center rounded-lg text-soluk"
+            >
+              {goster ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+            </button>
+          </div>
+          {durum.alan?.sifre && !durum.hata && <p className="errm">Şifre zorunludur.</p>}
+        </div>
+        <label className="flex min-h-11 items-center gap-2.5 text-sm text-lacivert-600 sm:min-h-0">
+          <input type="checkbox" name="hatirla" defaultChecked={mobil} className="h-[18px] w-[18px] accent-lacivert-900" />
+          {mobil ? "Oturumumu açık tut" : "Bu cihazda oturumumu açık tut"}
+        </label>
+        <button className={`btn btn-p btn-tam ${mobil ? "h-[52px] text-base" : ""}`} type="submit" aria-busy={bekliyor}>
+          {bekliyor && <span className="donen h-[18px] w-[18px] rounded-full border-2 border-white/35 border-t-white" />}
           {bekliyor ? "Giriş yapılıyor…" : "Giriş Yap"}
         </button>
       </form>
-
-      {demoAcik && (
-        <>
-          <div className="flex items-center gap-3 text-sm text-soluk">
-            <span className="h-px flex-1 bg-cizgi" />
-            veya
-            <span className="h-px flex-1 bg-cizgi" />
-          </div>
-          <form action={demoGonder}>
-            <button
-              type="submit"
-              disabled={demoBekliyor}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-xl border border-lacivert-900 bg-white text-base font-semibold text-lacivert-900 transition hover:bg-lacivert-900/5 disabled:opacity-60"
-            >
-              <GraduationCap className="h-5 w-5" />
-              {demoBekliyor ? "Açılıyor…" : "Demo Girişi"}
-            </button>
-          </form>
-        </>
-      )}
-    </div>
+    </>
   );
 }

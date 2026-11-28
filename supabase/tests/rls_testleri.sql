@@ -52,8 +52,12 @@ select pg_temp.ol('00000000-0000-0000-0000-000000000002');
 do $$ declare v uuid; begin
   assert (select count(*) from musteriler) = 0, 'sahiplenmeden müşteri görmemeli';
   select id into v from lead_havuzu() limit 1;
-  assert (select ad_kisa from lead_havuzu() limit 1) = 'Ayşe K.', 'ad kısmi olmalı';
-  perform musteri_sahiplen(v);
+  assert (select ad_maskeli from lead_havuzu() limit 1) = 'Ay•• Ka••', 'ad maskeli olmalı: ' || (select ad_maskeli from lead_havuzu() limit 1);
+  assert (select telefon_maskeli from lead_havuzu() limit 1) = '05•• ••• •• 33', 'telefon maskeli olmalı';
+  assert (select count(*) from musteri_listesi) = 0, 'liste görünümü RLS uygulamalı';
+  assert musteri_sahiplen(v)->>'durum' = 'sahiplenildi', 'sahiplenme';
+  assert (select asama_adi from musteri_listesi where id = v) = 'İletişim Bekliyor', 'sahiplenince İletişim Bekliyor';
+  assert (select iletisim_son_tarih from musteriler where id = v) > now(), '24 saat süresi başlamalı';
   assert (select telefon from musteriler where id = v) is not null, 'sahiplenince telefon açılmalı';
   assert (select count(*) from lead_havuzu()) = 0, 'havuz boşalmalı';
 end $$;
@@ -65,13 +69,17 @@ do $$ declare v uuid; begin
   assert (select count(*) from musteriler) = 0, 'başkasının müşterisini görmemeli';
   assert (select count(*) from musteri_rehberi()) = 1, 'sınırlı rehber görünümü olmalı';
   select id into v from musteri_rehberi() limit 1;
+  assert musteri_sahiplen(v)->>'durum' = 'alinmis', 'başkasının müşterisi sahiplenilememeli';
+  assert musteri_sahiplen(v)->>'sahip' = 'Satışçı Bir', 'sahibi bildirilmeli';
+  assert (select count(*) from satis_surecleri) = 0, 'süreç görmemeli';
+  assert (select count(*) from satis_panosu) = 0, 'pano görünümü RLS uygulamalı';
+  assert (select count(*) from musteri_notlari) = 0, 'not görmemeli';
   begin
-    perform musteri_sahiplen(v);
+    insert into davetler (e_posta, rol) values ('yeni@test.local', 'satis_yoneticisi');
     raise exception 'GEÇMEMELİYDİ';
   exception when others then
-    assert sqlerrm like '%sahiplenilmiş%', sqlerrm;
+    assert sqlerrm not like 'GEÇMEMELİYDİ', 'satışçı davet oluşturamamalı';
   end;
-  assert (select count(*) from satis_surecleri) = 0, 'süreç görmemeli';
 end $$;
 reset role;
 
@@ -105,8 +113,27 @@ do $$ declare v uuid; t uuid; tk uuid; begin
   exception when others then
     assert sqlerrm like '%neden zorunludur%', sqlerrm;
   end;
+  -- görüşme: ilk iletişim kaydı ve İletişim Kuruldu'ya geçiş
+  insert into gorusmeler (musteri_id, tur, sonuc, notlar) values (v, 'Telefon', 'basarili', 'İlk temas');
+  assert (select ilk_iletisim_tarihi from musteriler where id = v) is not null, 'ilk iletişim yazılmalı';
+  assert (select iletisim_son_tarih from musteriler where id = v) is null, '24 saat kuralı kapanmalı';
+  assert (select asama_adi from musteri_listesi where id = v) = 'İletişim Kuruldu', 'iletişim kuruldu aşaması';
+  insert into musteri_notlari (musteri_id, metin) values (v, 'Fiyat konusunda hassas');
   update satis_surecleri set asama_id = 7 where musteri_id = v;
-  assert (select count(*) from asama_gecmisi) = 2, 'aşama geçmişi tutulmalı';
+  assert (select count(*) from asama_gecmisi_listesi) = 4, 'aşama geçmişi tutulmalı: ' || (select count(*) from asama_gecmisi);
+  -- pasife alma gerekçe ister; arşiv yalnızca yönetici
+  begin
+    update musteriler set durum = 'pasif' where id = v;
+    raise exception 'GEÇMEMELİYDİ';
+  exception when others then
+    assert sqlerrm like '%gerekçe%', sqlerrm;
+  end;
+  begin
+    update musteriler set durum = 'arsiv', durum_gerekcesi = 'test' where id = v;
+    raise exception 'GEÇMEMELİYDİ';
+  exception when others then
+    assert sqlerrm like '%Arşiv%', sqlerrm;
+  end;
 end $$;
 select (ana_sayfa_ozeti()->'kartlar'->>'toplam_musteri')::int as satisci_musteri;
 reset role;
@@ -163,5 +190,110 @@ do $$ begin
     assert sqlerrm like '%değiştirilemez%', sqlerrm;
   end;
 end $$;
+
+-- Yeni müşteri: yönetici sorumlu atar; satışçı başkasına atayamaz
+select pg_temp.ol('00000000-0000-0000-0000-000000000006');
+do $$ declare r jsonb; begin
+  r := musteri_olustur('Kerem Aksoy', '0538 127 50 44', null, 'tavsiye', null,
+                       '00000000-0000-0000-0000-000000000003', 'İlk not');
+  assert r->>'durum' = 'olusturuldu', 'yönetici kayıt açabilmeli: ' || r::text;
+  assert (r->>'musteri_no')::int >= 1001, 'müşteri no';
+  assert (select sorumlu_adi from musteri_listesi where id = (r->>'id')::uuid) = 'Satışçı İki', 'sorumlu atanmalı';
+  r := musteri_olustur('Kerem A', '05381275044');
+  assert r->>'durum' = 'mukerrer' and r ? 'musteri_no', 'mükerrer bilgisi dönmeli';
+  assert (telefon_kontrol('0538 127 50 44')->>'var')::boolean, 'telefon kontrolü';
+  begin
+    r := musteri_olustur('Hatalı', '0530 000 00 01', null, 'berber');
+    raise exception 'GEÇMEMELİYDİ';
+  exception when others then
+    assert sqlerrm like '%iş ortağı seçilmelidir%', sqlerrm;
+  end;
+  begin
+    insert into davetler (e_posta, rol) values ('yonetici2@test.local', 'yonetici');
+    raise exception 'GEÇMEMELİYDİ';
+  exception when others then
+    assert sqlerrm not like 'GEÇMEMELİYDİ', 'yönetici başka yönetici davet edememeli';
+  end;
+  insert into davetler (e_posta, rol, hitap) values ('Yeni.Satis@Test.local', 'satis_yoneticisi', 'Hanım');
+  assert (select e_posta from davetler) = 'yeni.satis@test.local', 'e-posta küçük harfe çevrilmeli';
+  begin
+    insert into davetler (e_posta, rol) values ('satis1@test.local', 'satis_yoneticisi');
+    raise exception 'GEÇMEMELİYDİ';
+  exception when others then
+    assert sqlerrm like '%zaten var%', sqlerrm;
+  end;
+  assert jsonb_array_length(ana_sayfa_ozeti()->'satis_yoneticileri') = 2, 'yönetici satış tablosunu görmeli';
+end $$;
+reset role;
+
+select pg_temp.ol('00000000-0000-0000-0000-000000000002');
+do $$ declare r jsonb; begin
+  begin
+    r := musteri_olustur('Başkası', '0530 000 00 02', null, 'telefon', null, '00000000-0000-0000-0000-000000000003');
+    raise exception 'GEÇMEMELİYDİ';
+  exception when others then
+    assert sqlerrm like '%yalnızca kendinize%', sqlerrm;
+  end;
+  assert ana_sayfa_ozeti()->'satis_yoneticileri' = 'null'::jsonb, 'satışçı ekip tablosunu görmemeli';
+end $$;
+reset role;
+
+-- 24 saat kuralı ve günlük sahiplenme sınırı
+do $$ declare v uuid; begin
+  perform set_config('request.jwt.claim.sub', '', false);
+  insert into musteriler (ad_soyad, telefon) values ('Süre Dolan', '0530 111 11 11') returning id into v;
+  insert into satis_surecleri (musteri_id) values (v);
+  update musteriler set sorumlu_id = '00000000-0000-0000-0000-000000000003',
+         sahiplenme_tarihi = now() - interval '25 hours', iletisim_son_tarih = now() - interval '1 hour'
+   where id = v;
+  insert into aktiviteler (kullanici_id, tur, aciklama)
+  select '00000000-0000-0000-0000-000000000003', 'sahiplenme', 'test' from generate_series(1, 10);
+end $$;
+select pg_temp.ol('00000000-0000-0000-0000-000000000003');
+do $$ declare v uuid; begin
+  assert suresi_dolan_sahiplenmeleri_geri_al() = 1, 'süresi dolan aday havuza dönmeli';
+  select id into v from lead_havuzu() where ad_maskeli like 'Sü%';
+  assert v is not null, 'aday havuzda olmalı';
+  begin
+    perform musteri_sahiplen(v);
+    raise exception 'GEÇMEMELİYDİ';
+  exception when others then
+    assert sqlerrm like '%Günlük sahiplenme sınırı%', sqlerrm;
+  end;
+  assert (aday_havuzu_ozeti()->>'bugun_sahiplenme')::int = 10, 'özet bugünkü sahiplenme';
+end $$;
+reset role;
+
+-- Giriş kilidi, davet ve şifre talebi (giriş yapmamış kullanıcı)
+set role anon;
+do $$ declare r jsonb; begin
+  for i in 1..4 loop r := giris_basarisiz('Kilit@Test.local'); end loop;
+  assert (r->>'kalan_hak')::int = 1, 'kalan hak: ' || r::text;
+  r := giris_basarisiz('kilit@test.local');
+  assert (r->>'kilitli')::boolean, '5. hatada kilitlenmeli';
+  assert (giris_durumu('kilit@test.local')->>'kilitli')::boolean, 'kilit durumu';
+  assert (davet_bilgisi('yok')) is null, 'geçersiz davet';
+  perform sifre_talebi_olustur('satis1@test.local');
+  perform sifre_talebi_olustur('olmayan@test.local');
+  begin
+    perform musteri_sahiplen(gen_random_uuid());
+    raise exception 'GEÇMEMELİYDİ';
+  exception when others then
+    assert sqlerrm not like 'GEÇMEMELİYDİ', 'anon iş fonksiyonu çağıramamalı';
+  end;
+end $$;
+reset role;
+do $$ declare t text; begin
+  perform set_config('request.jwt.claim.sub', '', false);
+  assert (select count(*) from sifre_talepleri) = 1, 'yalnızca var olan hesap için talep';
+  assert (select count(*) from bildirimler where baslik = 'Şifre yenileme talebi') = 2, 'yöneticilere bildirim';
+  assert (davet_bilgisi((select token from davetler))->>'gecerli')::boolean, 'davet geçerli olmalı';
+end $$;
+select pg_temp.ol('00000000-0000-0000-0000-000000000006');
+do $$ declare t text; begin
+  t := sifre_baglantisi_olustur((select id from sifre_talepleri));
+  assert (sifre_baglantisi_bilgisi(t)->>'gecerli')::boolean, 'şifre bağlantısı geçerli olmalı';
+end $$;
+reset role;
 
 \echo 'TÜM TESTLER GEÇTİ'

@@ -1,89 +1,94 @@
 import type { Metadata } from "next";
-import { BarChart3, CalendarDays, Handshake, Headphones, TrendingUp, Users } from "lucide-react";
-import { Logo, LogoIsaret } from "@/components/Logo";
+import { Check } from "lucide-react";
+import { LogoIsaret, SacTelleri } from "@/components/Logo";
 import { GirisFormu } from "./GirisFormu";
 
 export const metadata: Metadata = { title: "Giriş Yap" };
 
-const OZELLIKLER = [
-  { ikon: Users, ad: "Müşteri ve Lead Yönetimi" },
-  { ikon: Handshake, ad: "Berber & İş Ortağı Ağı" },
-  { ikon: CalendarDays, ad: "Randevu ve Süreç Takibi" },
-  { ikon: TrendingUp, ad: "Satış, Teklif ve Ödeme Yönetimi" },
-  { ikon: BarChart3, ad: "Detaylı Raporlama" },
-];
-
 const HATALAR: Record<string, string> = {
-  pasif: "Hesabınız henüz etkin değil veya pasife alınmış. Lütfen yöneticinize başvurun.",
+  pasif: "Hesabınız etkin değil veya pasife alınmış. Lütfen yöneticinize başvurun.",
   baglanti: "Bağlantının süresi dolmuş veya geçersiz. Lütfen tekrar deneyin.",
 };
 
+const MADDELER = [
+  "Yetkiye göre gizlenen müşteri bilgileri",
+  "Her kritik değişiklik işlem geçmişinde",
+  "Onaylı tahsilat ve şeffaf komisyon takibi",
+];
+
 export default async function GirisSayfasi({ searchParams }: { searchParams: Promise<{ hata?: string }> }) {
   const { hata } = await searchParams;
-  const demoAcik = Boolean(process.env.DEMO_EPOSTA && process.env.DEMO_SIFRE);
-  const destek = process.env.NEXT_PUBLIC_DESTEK_EPOSTA;
+  const ilkHata = hata ? HATALAR[hata] : undefined;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-gradient-to-br from-white via-zemin to-[#e4e9f3]">
-      <main className="relative flex flex-1 items-stretch overflow-hidden">
-        {/* Sol tanıtım alanı */}
-        <section className="relative hidden flex-1 flex-col justify-between overflow-hidden px-12 py-10 lg:flex xl:px-16">
-          <Logo />
-          <div className="relative z-10 max-w-xl">
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-lacivert-900 xl:text-5xl">
-              Daha Güçlü İş Ortaklıkları,
+    <>
+      {/* Masaüstü ve tablet */}
+      <div className="hidden min-h-dvh flex-wrap bg-white text-metin md:flex">
+        <aside className="relative flex min-h-[420px] flex-[1_1_520px] flex-col justify-between gap-10 overflow-hidden bg-lacivert-900 px-14 py-12 text-white">
+          <SacTelleri className="pointer-events-none absolute -bottom-[140px] -right-[120px] h-[640px] w-[640px] opacity-90" />
+          <div className="relative flex items-center gap-3.5">
+            <LogoIsaret boyut={44} />
+            <div>
+              <p className="h-baslik m-0 text-[22px] font-extrabold">Proje 1</p>
+              <p className="m-0 text-[13px] text-yan-ikon">Saç Ekimi Müşteri ve İş Ortağı Yönetimi</p>
+            </div>
+          </div>
+          <div className="relative max-w-[440px]">
+            <h1 className="h-baslik m-0 mb-4 text-4xl font-extrabold leading-[1.2]">
+              Başvurudan operasyona,
               <br />
-              <span className="text-altin-600">Daha Mutlu Müşteriler</span>
+              her müşteri tek dosyada.
             </h1>
-            <p className="mt-5 max-w-md text-lg text-lacivert-900/80">
-              Saç ekimi sektöründe işinizi büyütmek için gelişmiş CRM çözümü
+            <p className="m-0 mb-7 text-[15px] leading-[1.65] text-yan-metin">
+              Müşteri adaylarını sahiplenin, satış aşamalarını izleyin, randevuları ve iş ortağı komisyonlarını tek
+              panelden yönetin.
             </p>
-            <ul className="mt-8 space-y-3">
-              {OZELLIKLER.map(({ ikon: Ikon, ad }) => (
-                <li key={ad} className="flex items-center gap-4 text-[17px] text-lacivert-900">
-                  <span className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-kart">
-                    <Ikon className="h-5 w-5 text-lacivert-900" />
-                  </span>
-                  {ad}
+            <ul className="m-0 flex list-none flex-col gap-3 p-0 text-sm text-[#E6EAF2]">
+              {MADDELER.map((m) => (
+                <li key={m} className="flex items-center gap-2.5">
+                  <Check className="h-[18px] w-[18px] text-altin-500" strokeWidth={2.2} />
+                  {m}
                 </li>
               ))}
             </ul>
           </div>
-          <p className="relative z-10 font-serif text-3xl italic text-white drop-shadow">
-            Başarınız için doğru çözüm…
+          <p className="relative m-0 text-xs text-[#8E9BB8]">
+            © {new Date().getFullYear()} Proje 1 · Kişisel veriler KVKK kapsamında korunur.
           </p>
-          {/* Alt lacivert kavis ve altın çizgi */}
-          <svg className="absolute inset-x-0 bottom-0 h-56 w-full" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 70 C 300 200, 650 190, 1000 40 L1000 220 L0 220 Z" fill="#0b1f3f" />
-            <path d="M0 70 C 300 200, 650 190, 1000 40" fill="none" stroke="#c9a24a" strokeWidth="4" />
-          </svg>
-          <LogoIsaret className="pointer-events-none absolute -right-16 top-1/2 h-[420px] w-[420px] -translate-y-1/2 opacity-[0.07]" />
-        </section>
+        </aside>
 
-        {/* Giriş kartı */}
-        <section className="flex w-full items-center justify-center px-4 py-10 lg:w-[560px] lg:pr-12">
-          <div className="w-full max-w-[480px] rounded-3xl bg-white p-8 shadow-[0_20px_60px_-20px_rgb(11_31_63/0.25)] sm:p-11">
-            <div className="mb-8 flex justify-center">
-              <Logo kucuk />
+        <main className="flex flex-[1_1_480px] items-center justify-center px-6 py-12">
+          <div className="w-full max-w-[400px]">
+            <h2 className="h-baslik m-0 mb-2 text-[28px] font-extrabold">Giriş Yap</h2>
+            <p className="m-0 mb-7 text-sm text-soluk">Hesabınıza e-posta adresiniz (veya kullanıcı adınız) ve şifrenizle giriş yapın.</p>
+            <GirisFormu ilkHata={ilkHata} />
+            <div className="mt-7 border-t border-[#EEF0F4] pt-5 text-[13px] leading-relaxed text-soluk">
+              Hesabınız yok mu? Hesaplar yalnızca yönetici daveti ile açılır. Size gelen davet bağlantısını kullanın.
             </div>
-            <h2 className="text-center text-3xl font-extrabold text-lacivert-900">Giriş Yap</h2>
-            <p className="mb-8 mt-2 text-center text-soluk">Hesabınıza erişmek için bilgilerinizi girin</p>
-            <GirisFormu demoAcik={demoAcik} ilkHata={hata ? HATALAR[hata] : undefined} />
           </div>
-        </section>
-      </main>
+        </main>
+      </div>
 
-      <footer className="bg-lacivert-900 text-sm text-white/90">
-        <div className="flex flex-col gap-2 px-6 py-4 sm:flex-row sm:items-center sm:justify-between lg:px-12">
-          <span>Proje 1 v1.0.0 &nbsp;|&nbsp; Saç Ekimi CRM Platformu</span>
-          <span className="hidden md:inline">Güvenli ve Profesyonel Yönetim</span>
-          {destek && (
-            <span className="flex items-center gap-2">
-              <Headphones className="h-4 w-4" /> Destek: {destek}
-            </span>
-          )}
+      {/* Mobil */}
+      <div className="flex min-h-dvh flex-col bg-zemin text-metin md:hidden">
+        <div className="relative overflow-hidden bg-lacivert-900 px-6 pb-[72px] pt-14 text-white">
+          <SacTelleri className="pointer-events-none absolute -right-[150px] -top-[60px] h-[380px] w-[380px] opacity-50" />
+          <div className="relative flex items-center gap-3">
+            <LogoIsaret boyut={40} />
+            <span className="h-baslik text-xl font-extrabold">Proje 1</span>
+          </div>
+          <h1 className="h-baslik relative m-0 mb-2 mt-7 text-[26px] font-extrabold leading-tight">Tekrar hoş geldiniz</h1>
+          <p className="relative m-0 text-sm text-yan-metin">Saç ekimi müşteri ve iş ortağı yönetimi</p>
         </div>
-      </footer>
-    </div>
+        <div className="relative mx-4 -mt-10 rounded-[18px] bg-white px-5 py-6 shadow-[0_12px_32px_rgba(15,30,61,.10)]">
+          <GirisFormu ilkHata={ilkHata} mobil />
+        </div>
+        <p className="mx-6 mb-8 mt-auto pt-8 text-center text-[13px] leading-relaxed text-soluk">
+          Hesaplar yalnızca yönetici daveti ile açılır.
+          <br />
+          Size gelen davet bağlantısını kullanın.
+        </p>
+      </div>
+    </>
   );
 }
