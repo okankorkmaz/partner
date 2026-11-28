@@ -389,6 +389,71 @@ body {
     font-weight: 600;
     text-align: right;
   }
+
+  /* Seçenek kartı (radyo / onay kutusu) */
+  .rad {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    border: 1px solid #e3e6ec;
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    background: #fff;
+  }
+  .rad:has(input:checked) {
+    border-color: #0f1e3d;
+    background: #f8f9fb;
+  }
+  .rad input {
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    flex: none;
+    accent-color: #0f1e3d;
+  }
+
+  /* Form bölüm başlığı */
+  .bolum {
+    margin-bottom: 12px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: #7a5a22;
+  }
+
+  /* Uyarı kutuları */
+  .uyari {
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    border: 1px solid #f5d2ae;
+    background: #fdeedf;
+    color: #6e3507;
+  }
+  .uyari-k {
+    border-color: #f2c4bf;
+    background: #fbe7e5;
+    color: #7a1a12;
+  }
+  .uyari-y {
+    border-color: #bfe3cf;
+    background: #e3f4ec;
+    color: #0f5132;
+  }
+  .uyari-b {
+    border-color: #c9d8f5;
+    background: #eef3fd;
+    color: #163c8c;
+  }
+
+  .num,
+  .tb .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @keyframes sk {

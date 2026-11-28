@@ -8,6 +8,7 @@ import { HataDurum, SayfaBasligi } from "@/components/ui";
 import { MenuIkonu } from "@/components/Ikon";
 import { PersonelPaneli, SistemHazir } from "@/components/ana-sayfa/PersonelPaneli";
 import { BerberPaneli } from "@/components/ana-sayfa/BerberPaneli";
+import { IsOrtagiPaneli, type IsOrtagiPaneliVeri } from "@/components/ana-sayfa/IsOrtagiPaneli";
 import { MusteriPaneli } from "@/components/ana-sayfa/MusteriPaneli";
 import { DonemSecici } from "@/components/ana-sayfa/DonemSecici";
 import type { AnaSayfaOzeti, PersonelOzeti } from "@/components/ana-sayfa/tipler";
@@ -19,6 +20,10 @@ export default async function AnaSayfa({ searchParams }: { searchParams: Promise
   const simdi = suAn();
   const { baslangic, metin } = donemHesapla(donem, simdi);
   const supabase = await supabaseSunucu();
+  if (profil.rol === "berber") {
+    const panel = await supabase.rpc("is_ortagi_paneli");
+    if (!panel.error && panel.data) return <IsOrtagiPaneli veri={panel.data as IsOrtagiPaneliVeri} />;
+  }
   const { data, error } = await supabase.rpc("ana_sayfa_ozeti", { p_baslangic: baslangic });
   const ozet = data as AnaSayfaOzeti | null;
   const personel = ozet && ozet.rol !== "berber" && ozet.rol !== "musteri";

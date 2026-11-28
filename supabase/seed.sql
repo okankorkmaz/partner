@@ -39,7 +39,20 @@ select gen_random_uuid(), case when i = 1 then '11111111-0000-0000-0000-00000000
 from generate_series(1, 8) i;
 
 insert into public.komisyon_anlasmalari (is_ortagi_id, model, tutar, para_birimi, hak_edis_kosulu, odeme_periyodu)
-select id, 'sabit', 5000, 'TRY', 'Onaylı tahsilat sonrası', 'Aylık' from public.is_ortaklari;
+select id, 'sabit', 5000, 'TRY', 'islem_tamamlandi', 'Aylık' from public.is_ortaklari;
+update public.komisyon_anlasmalari set baslangic = current_date - 365;
+
+-- Şubeler (her iş ortağına bir merkez, ilk ikisine ek şube)
+insert into public.is_ortagi_subeleri (is_ortagi_id, ad, adres, sorumlu)
+select id, 'Merkez', sehir, ad_soyad from public.is_ortaklari;
+insert into public.is_ortagi_subeleri (is_ortagi_id, ad, adres, sorumlu)
+select id, 'Moda Şubesi', 'Moda Cad., Kadıköy', 'Onur Bal' from public.is_ortaklari order by created_at limit 2;
+update public.is_ortaklari set ilce = (array['Kadıköy','Beşiktaş','Çankaya','Karşıyaka','Nilüfer','Muratpaşa','Üsküdar','Keçiören'])[ortak_no],
+       e_posta = 'isletme' || ortak_no || '@ornek.local', isletme_turu = 'Erkek berberi',
+       sorumlu_id = '11111111-0000-0000-0000-000000000001';
+
+-- Doktorlar
+insert into public.doktorlar (ad_soyad) values ('Selin Arslan'), ('Can Yıldız');
 
 -- Müşteriler (son 6 aya yayılmış)
 with adlar as (
@@ -108,11 +121,28 @@ insert into public.tahsilatlar (musteri_id, odeme_kalemi_id, tutar, tarih, durum
 select o.musteri_id, o.id, o.tutar, least(o.vade, current_date), 'onay_bekliyor', m.sorumlu_id
 from public.odeme_kalemleri o join public.musteriler m on m.id = o.musteri_id where o.aciklama = 'Kapora';
 
--- Komisyonlar
-insert into public.komisyonlar (is_ortagi_id, musteri_id, tutar, durum)
-select m.is_ortagi_id, m.id, 5000, (array['bekleyen','hak_edildi','odendi'])[1 + (row_number() over ())::int % 3]::komisyon_durumu
-from public.musteriler m join public.teklifler t on t.musteri_id = m.id and t.durum = 'kabul'
+-- Müşterilerin şubeleri
+update public.musteriler m set sube_id = (select s.id from public.is_ortagi_subeleri s where s.is_ortagi_id = m.is_ortagi_id
+                                         order by s.ad = 'Merkez' desc, s.created_at limit 1)
 where m.is_ortagi_id is not null;
+
+-- Komisyonlar satış onayında otomatik oluşur. Bir kısmını ödenmiş gösterelim.
+insert into public.komisyon_odemeleri (is_ortagi_id, tarih, yontem, tutar, durum, kaydeden_id, onaylayan_id, onay_tarihi)
+select k.is_ortagi_id, current_date - 27, 'Havale / EFT', sum(k.tutar), 'odendi',
+       '11111111-0000-0000-0000-000000000001', '11111111-0000-0000-0000-000000000001', now() - interval '27 days'
+from public.komisyonlar k where k.durum = 'hak_edildi' group by k.is_ortagi_id;
+update public.komisyonlar k set durum = 'odendi', odeme_id = o.id, odeme_tarihi = o.tarih
+from public.komisyon_odemeleri o where o.is_ortagi_id = k.is_ortagi_id and k.durum = 'hak_edildi'
+  and k.id in (select id from public.komisyonlar k2 where k2.is_ortagi_id = k.is_ortagi_id and k2.durum = 'hak_edildi'
+               order by created_at limit 1);
+delete from public.komisyon_odemeleri o where not exists (select 1 from public.komisyonlar where odeme_id = o.id);
+update public.komisyon_odemeleri o set tutar = (select sum(tutar) from public.komisyonlar where odeme_id = o.id);
+
+-- Randevu yer ve doktorları
+update public.randevular r set yer = case t.ad when 'Ön Görüşme' then 'Görüşme Odası' when 'Doktor Muayenesi' then 'Muayene Odası 1' else 'Ameliyathane' end,
+       doktor_id = case when t.ad <> 'Ön Görüşme' then (select id from public.doktorlar order by ad_soyad limit 1) end,
+       cakisma_onayli = true
+from public.randevu_turleri t where t.id = r.tur_id;
 
 -- Görevler
 insert into public.gorevler (baslik, sorumlu_id, oncelik, durum, son_tarih, musteri_id, olusturan_id)
