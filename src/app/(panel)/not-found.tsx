@@ -1,13 +1,17 @@
 import Link from "next/link";
+import { SearchX } from "lucide-react";
 
 export default function Bulunamadi() {
   return (
-    <div className="mx-auto max-w-lg py-20 text-center">
-      <h1 className="text-2xl font-extrabold text-lacivert-900">Sayfa bulunamadı</h1>
-      <p className="mt-2 text-soluk">Aradığınız sayfa mevcut değil veya bu sayfayı görüntüleme yetkiniz yok.</p>
-      <Link href="/" className="mt-6 inline-block rounded-xl bg-lacivert-900 px-5 py-3 font-semibold text-white">
+    <section className="card mx-auto mt-6 flex w-full max-w-lg flex-col items-center gap-2 px-6 py-16 text-center">
+      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-altin-100 text-altin-metin">
+        <SearchX className="h-7 w-7" />
+      </span>
+      <h1 className="h-baslik m-0 mt-1.5 text-xl font-extrabold">Sayfa bulunamadı</h1>
+      <p className="m-0 text-sm text-soluk">Aradığınız sayfa mevcut değil veya bu sayfayı görüntüleme yetkiniz yok.</p>
+      <Link href="/" className="btn btn-p mt-3">
         Ana Sayfaya Dön
       </Link>
-    </div>
+    </section>
   );
 }

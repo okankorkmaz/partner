@@ -1,7 +1,17 @@
-import { Link2, TrendingUp, Users, Wallet, UserPlus, CheckCircle2 } from "lucide-react";
-import { tarih, tutar } from "@/lib/etiketler";
-import { Bos, OzetKarti, Panel, Rozet } from "./ortak";
+import Link from "next/link";
+import { tarih, tl } from "@/lib/etiketler";
+import { KartBaslik } from "@/components/ui";
 import type { BerberOzeti } from "./tipler";
+
+function Kart({ ad, deger, not }: { ad: string; deger: string; not?: string }) {
+  return (
+    <div className="card flex flex-col gap-2 p-5">
+      <span className="text-[13px] font-medium text-soluk">{ad}</span>
+      <span className="h-baslik text-[30px] font-extrabold leading-[1.1]">{deger}</span>
+      {not && <span className="text-xs text-soluk">{not}</span>}
+    </div>
+  );
+}
 
 export function BerberPaneli({ ozet }: { ozet: BerberOzeti }) {
   const k = ozet.kartlar;
@@ -9,54 +19,49 @@ export function BerberPaneli({ ozet }: { ozet: BerberOzeti }) {
   const donusum = k.toplam_yonlendirme ? Math.round((k.satisa_donusen / k.toplam_yonlendirme) * 100) : 0;
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <OzetKarti id="b1" deger={k.toplam_yonlendirme} ad="Toplam Yönlendirme" ikon={Users} ton="mavi" />
-        <OzetKarti id="b2" deger={k.bu_ay_yonlendirme} ad="Bu Ay Yönlendirme" ikon={UserPlus} ton="mor" />
-        <OzetKarti id="b3" deger={`${k.satisa_donusen} (%${donusum})`} ad="Satışa Dönüşen" ikon={TrendingUp} ton="yesil" />
-        <OzetKarti id="b4" deger={tutar(kom("hak_edildi") + kom("bekleyen"))} ad="Ödenmemiş Komisyon" ikon={Wallet} ton="altin" />
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] sm:gap-4">
+        <Kart ad="Toplam yönlendirme" deger={String(k.toplam_yonlendirme)} />
+        <Kart ad="Bu ay yönlendirme" deger={String(k.bu_ay_yonlendirme)} />
+        <Kart ad="Satışa dönüşen" deger={String(k.satisa_donusen)} not={`Dönüşüm %${donusum}`} />
+        <Kart ad="Ödenmemiş komisyon" deger={tl(kom("hak_edildi") + kom("bekleyen"))} />
       </div>
-
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.6fr_1fr]">
-        <Panel baslik="Son Yönlendirmelerim" ikon={CheckCircle2} baglanti="/yonlendirmelerim">
+      <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
+        <section className="card p-5 sm:p-6">
+          <KartBaslik baslik="Son yönlendirmelerim" baglanti="/yonlendirmelerim" />
           {ozet.son_yonlendirmeler.length === 0 ? (
-            <Bos>Henüz yönlendirdiğiniz müşteri bulunmuyor.</Bos>
+            <p className="m-0 py-6 text-center text-sm text-soluk">Henüz yönlendirdiğiniz müşteri yok.</p>
           ) : (
-            <ul className="divide-y divide-cizgi">
-              {ozet.son_yonlendirmeler.map((y) => (
-                <li key={y.id} className="flex items-center gap-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-semibold">{y.ad_soyad}</div>
-                    <div className="text-sm text-soluk">{tarih(y.created_at)}</div>
-                  </div>
-                  <Rozet ton="mavi">{y.asama ?? "Yeni Talep"}</Rozet>
-                </li>
-              ))}
-            </ul>
+            ozet.son_yonlendirmeler.map((y) => (
+              <div key={y.id} className="flex items-center gap-3 border-t border-cizgi-acik py-3 first-of-type:border-0">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{y.ad_soyad}</span>
+                  <span className="block text-xs text-soluk">{tarih(y.created_at)}</span>
+                </span>
+                <span className="tag t-blue">{y.asama ?? "Yeni Talep"}</span>
+              </div>
+            ))
           )}
-        </Panel>
-        <div className="space-y-6">
-          <Panel baslik="Komisyon Özeti" ikon={Wallet} baglanti="/komisyonlarim">
-            <dl className="space-y-3 text-[15px]">
-              {[
-                ["Bekleyen", kom("bekleyen")],
-                ["Hak Edilen", kom("hak_edildi")],
-                ["Ödenen", kom("odendi")],
-              ].map(([ad, d]) => (
-                <div key={ad as string} className="flex justify-between border-b border-cizgi pb-2 last:border-0">
-                  <dt className="text-soluk">{ad}</dt>
-                  <dd className="font-semibold tabular-nums">{tutar(d as number)}</dd>
-                </div>
-              ))}
+        </section>
+        <div className="flex flex-col gap-5">
+          <section className="card p-5 sm:p-6">
+            <KartBaslik baslik="Komisyon özeti" baglanti="/komisyonlarim" />
+            <dl className="kv m-0">
+              <div><dt>Bekleyen</dt><dd>{tl(kom("bekleyen"))}</dd></div>
+              <div><dt>Hak edilen</dt><dd>{tl(kom("hak_edildi"))}</dd></div>
+              <div className="border-0!"><dt>Ödenen</dt><dd>{tl(kom("odendi"))}</dd></div>
             </dl>
-          </Panel>
+          </section>
           {ozet.yonlendirme_kodu && (
-            <Panel baslik="Yönlendirme Kodum" ikon={Link2}>
-              <p className="rounded-xl bg-zemin px-4 py-3 text-center font-mono text-lg font-bold tracking-widest text-lacivert-900">
+            <section className="card p-5 sm:p-6">
+              <KartBaslik baslik="Yönlendirme kodum" />
+              <p className="m-0 rounded-[10px] bg-zemin px-4 py-3 text-center font-mono text-lg font-bold tracking-widest">
                 {ozet.yonlendirme_kodu}
               </p>
-              <p className="mt-2 text-sm text-soluk">Yönlendirme bağlantısı ve QR kodu “Yönlendirmelerim” ekranında yer alacak.</p>
-            </Panel>
+              <p className="m-0 mt-2 text-xs text-soluk">
+                Yönlendirme bağlantınız <Link href="/yonlendirmelerim">Yönlendirdiğim Müşteriler</Link> ekranında yer alacak.
+              </p>
+            </section>
           )}
         </div>
       </div>

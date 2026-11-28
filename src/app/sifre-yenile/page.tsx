@@ -1,33 +1,40 @@
-"use client";
-
-import { useActionState } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { KartSayfa, birincilDugme, girdiSinifi } from "@/components/KartSayfa";
-import { sifreGuncelle, type SifirlamaDurumu } from "../sifremi-unuttum/eylemler";
+import { KimlikKart, SureDolduSimgesi } from "@/components/kimlik/KimlikKart";
+import { supabaseSunucu } from "@/lib/supabase/sunucu";
+import { YeniSifreFormu } from "./YeniSifreFormu";
 
-export default function SifreYenile() {
-  const [durum, gonder, bekliyor] = useActionState<SifirlamaDurumu, FormData>(sifreGuncelle, {});
+export const metadata: Metadata = { title: "Yeni Şifre Belirleme" };
+
+export default async function SifreYenile({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
+  const { t } = await searchParams;
+  let bilgi: { gecerli: boolean; e_posta: string } | null = null;
+  if (t) {
+    const supabase = await supabaseSunucu();
+    const { data } = await supabase.rpc("sifre_baglantisi_bilgisi", { p_token: t });
+    bilgi = data;
+  }
+
   return (
-    <KartSayfa baslik="Yeni Şifre Belirle" aciklama="Hesabınız için yeni bir şifre belirleyin.">
-      {durum.gonderildi ? (
-        <div className="space-y-4">
-          <p className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-            Şifreniz güncellendi.
+    <KimlikKart>
+      {bilgi?.gecerli && t ? (
+        <YeniSifreFormu token={t} eposta={bilgi.e_posta} />
+      ) : (
+        <div role="alert" className="text-center">
+          <SureDolduSimgesi />
+          <h1 className="h-baslik m-0 mb-2 text-[22px] font-extrabold">
+            {t ? "Bağlantının süresi doldu" : "Yenileme bağlantısı gerekli"}
+          </h1>
+          <p className="m-0 mb-6 text-sm leading-relaxed text-soluk">
+            {t
+              ? "Şifre yenileme bağlantıları 24 saat geçerlidir ve bir kez kullanılabilir. Yeni bir talep oluşturun."
+              : "Yöneticinizin sizinle paylaştığı kişisel şifre yenileme bağlantısını açın veya yeni bir talep oluşturun."}
           </p>
-          <Link href="/" className={birincilDugme}>
-            Panele Git
+          <Link className="btn btn-p btn-tam" href="/sifremi-unuttum">
+            Yeni Talep Oluştur
           </Link>
         </div>
-      ) : (
-        <form action={gonder} className="space-y-4">
-          <input name="sifre" type="password" required autoComplete="new-password" placeholder="Yeni şifre (en az 8 karakter)" className={girdiSinifi} />
-          <input name="tekrar" type="password" required autoComplete="new-password" placeholder="Yeni şifre (tekrar)" className={girdiSinifi} />
-          {durum.hata && <p className="text-sm text-red-700">{durum.hata}</p>}
-          <button type="submit" disabled={bekliyor} className={birincilDugme}>
-            {bekliyor ? "Kaydediliyor…" : "Şifreyi Kaydet"}
-          </button>
-        </form>
       )}
-    </KartSayfa>
+    </KimlikKart>
   );
 }

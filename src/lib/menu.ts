@@ -1,51 +1,66 @@
 import type { Rol } from "./etiketler";
 
 export type IkonAdi =
-  | "ana-sayfa" | "musteriler" | "lead" | "satis" | "berberler" | "randevular"
-  | "gorevler" | "teklif" | "raporlar" | "ayarlar" | "bildirimler" | "yonlendirme"
-  | "komisyon" | "surec" | "odeme";
+  | "ana-sayfa" | "musteriler" | "adaylar" | "satis" | "ortaklar" | "randevular"
+  | "gorevler" | "teklif" | "komisyon" | "raporlar" | "kullanicilar" | "ayarlar" | "bildirimler"
+  | "odeme" | "surec" | "destek";
 
 export interface MenuOgesi {
   yol: string;
   ad: string;
   ikon: IkonAdi;
   roller: Rol[];
-  /** Modül hangi geliştirme aşamasında açılacak (sayfa henüz hazır değilse gösterilir) */
+  /** Mobil alt menüde kısa ad */
+  kisaAd?: string;
+  /** Modül henüz hazır değilse gösterilen açıklama */
   aciklama: string;
+  /** Yan menüde gösterilmez (yalnızca adres olarak erişilir) */
+  gizli?: boolean;
 }
 
-const PERSONEL: Rol[] = ["ana_yonetici", "yonetici", "satis_yoneticisi"];
 const YONETIM: Rol[] = ["ana_yonetici", "yonetici"];
+const PERSONEL: Rol[] = [...YONETIM, "satis_yoneticisi"];
+const TUMU: Rol[] = [...PERSONEL, "berber", "musteri"];
 
+/** Tasarım: Bileşen · Sol Menü. Sıra ve adlar tasarımla aynıdır. */
 export const MENU: MenuOgesi[] = [
-  { yol: "/", ad: "Ana Sayfa", ikon: "ana-sayfa", roller: ["ana_yonetici", "yonetici", "satis_yoneticisi", "berber", "musteri"], aciklama: "" },
-  { yol: "/musteriler", ad: "Müşteriler", ikon: "musteriler", roller: PERSONEL, aciklama: "Müşteri kayıtları, müşteri kartı, görüşmeler, etiketler ve filtreleme." },
-  { yol: "/lead-yonetimi", ad: "Lead Yönetimi", ikon: "lead", roller: PERSONEL, aciklama: "Ortak müşteri adayı havuzu ve “Müşteriyi üzerime al” işlemi." },
-  { yol: "/satis-yonetimi", ad: "Satış Yönetimi", ikon: "satis", roller: PERSONEL, aciklama: "Satış aşamaları, Kanban ve liste görünümü, aşama geçmişi." },
-  { yol: "/berberler", ad: "Berberler / İş Ortakları", ikon: "berberler", roller: YONETIM, aciklama: "Berber kayıtları, davetler, yönlendirme bağlantıları ve komisyon anlaşmaları." },
+  { yol: "/", ad: "Ana Sayfa", ikon: "ana-sayfa", roller: TUMU, aciklama: "" },
+  { yol: "/musteriler", ad: "Müşteriler", ikon: "musteriler", roller: PERSONEL, aciklama: "" },
+  { yol: "/musteri-adaylari", ad: "Müşteri Adayları", kisaAd: "Adaylar", ikon: "adaylar", roller: PERSONEL, aciklama: "" },
+  { yol: "/satis-yonetimi", ad: "Satış Yönetimi", kisaAd: "Satış", ikon: "satis", roller: PERSONEL, aciklama: "" },
+  { yol: "/is-ortaklari", ad: "Berberler / İş Ortakları", ikon: "ortaklar", roller: YONETIM, aciklama: "İş ortağı kayıtları, davetler, yönlendirme bağlantıları ve komisyon anlaşmaları." },
   { yol: "/randevular", ad: "Randevular", ikon: "randevular", roller: PERSONEL, aciklama: "Günlük ve haftalık takvim, randevu listesi ve çakışma kontrolü." },
-  { yol: "/gorevler", ad: "Görevler", ikon: "gorevler", roller: PERSONEL, aciklama: "Liste ve Kanban görünümü, alt görevler, yorumlar ve hatırlatmalar." },
-  { yol: "/teklif-ve-odemeler", ad: "Teklif ve Ödemeler", ikon: "teklif", roller: PERSONEL, aciklama: "Teklif versiyonları, ödeme planı, tahsilat kaydı ve onayı." },
-  { yol: "/komisyonlar", ad: "Komisyonlar", ikon: "komisyon", roller: YONETIM, aciklama: "Berber hak edişleri, ödeme durumu ve komisyon itirazları." },
-  { yol: "/raporlar", ad: "Raporlar", ikon: "raporlar", roller: PERSONEL, aciklama: "Satış, kaynak, randevu, tahsilat ve komisyon raporları; Excel dışa aktarma." },
-  { yol: "/ayarlar", ad: "Ayarlar", ikon: "ayarlar", roller: YONETIM, aciklama: "Kullanıcılar, roller ve yetkiler, satış aşamaları, etiketler ve randevu türleri." },
+  { yol: "/gorevler", ad: "Görevler", ikon: "gorevler", roller: PERSONEL, aciklama: "Liste ve pano görünümü, alt görevler, yorumlar ve hatırlatmalar." },
+  { yol: "/teklif-ve-odemeler", ad: "Teklifler ve Ödemeler", ikon: "teklif", roller: PERSONEL, aciklama: "Teklif sürümleri, ödeme planı, tahsilat kaydı ve onayı." },
+  { yol: "/komisyonlar", ad: "Komisyonlar", ikon: "komisyon", roller: YONETIM, aciklama: "İş ortağı hak edişleri, ödeme durumu ve komisyon itirazları." },
+  { yol: "/raporlar", ad: "Raporlar", ikon: "raporlar", roller: PERSONEL, aciklama: "Satış, kaynak, randevu, tahsilat ve komisyon raporları." },
+  { yol: "/kullanicilar", ad: "Kullanıcılar ve Yetkiler", ikon: "kullanicilar", roller: YONETIM, aciklama: "" },
+  { yol: "/ayarlar", ad: "Ayarlar", ikon: "ayarlar", roller: YONETIM, aciklama: "Satış aşamaları, etiketler, randevu türleri ve genel ayarlar." },
 
-  // Berber / İş Ortağı
-  { yol: "/yonlendirmelerim", ad: "Yönlendirmelerim", ikon: "yonlendirme", roller: ["berber"], aciklama: "Müşteri kaydı oluşturma, yönlendirme bağlantınız ve yönlendirdiğiniz müşterilerin süreç durumu." },
+  // İş Ortağı (berber)
+  { yol: "/yonlendirmelerim", ad: "Yönlendirdiğim Müşteriler", kisaAd: "Müşteriler", ikon: "musteriler", roller: ["berber"], aciklama: "Müşteri kaydı oluşturma, yönlendirme bağlantınız ve yönlendirdiğiniz müşterilerin genel durumu." },
   { yol: "/komisyonlarim", ad: "Komisyonlarım", ikon: "komisyon", roller: ["berber"], aciklama: "Hak edilen, bekleyen ve ödenen komisyonlarınız ve itirazlarınız." },
+  { yol: "/odeme-gecmisi", ad: "Ödeme Geçmişi", kisaAd: "Ödemeler", ikon: "odeme", roller: ["berber"], aciklama: "Size yapılan komisyon ödemelerinin geçmişi." },
 
-  // Müşteri
+  // Müşteri portalı
   { yol: "/randevularim", ad: "Randevularım", ikon: "randevular", roller: ["musteri"], aciklama: "Randevularınız, değişiklik ve iptal talepleri." },
-  { yol: "/surecim", ad: "Süreç Durumum", ikon: "surec", roller: ["musteri"], aciklama: "Tedavi sürecinizin genel durumu." },
-  { yol: "/odemelerim", ad: "Ödeme Planım", ikon: "odeme", roller: ["musteri"], aciklama: "Ödeme planınız ve ödeme durumlarınız." },
+  { yol: "/surecim", ad: "Süreç Durumum", kisaAd: "Sürecim", ikon: "surec", roller: ["musteri"], aciklama: "Tedavi sürecinizin genel durumu." },
+  { yol: "/odemelerim", ad: "Ödeme Planım", kisaAd: "Ödemeler", ikon: "odeme", roller: ["musteri"], aciklama: "Ödeme planınız ve ödeme durumlarınız." },
 
-  { yol: "/bildirimler", ad: "Bildirimler", ikon: "bildirimler", roller: ["ana_yonetici", "yonetici", "satis_yoneticisi", "berber", "musteri"], aciklama: "Sistem içi bildirimleriniz." },
+  // Menüde gösterilmeyen sayfalar
+  { yol: "/bildirimler", ad: "Bildirim Merkezi", ikon: "bildirimler", roller: TUMU, aciklama: "", gizli: true },
+  { yol: "/destek", ad: "Destek ve Hata Bildirimi", ikon: "destek", roller: TUMU, aciklama: "Sorun bildirimi ve destek talepleri.", gizli: true },
 ];
 
 export function rolMenusu(rol: Rol) {
-  return MENU.filter((m) => m.roller.includes(rol));
+  return MENU.filter((m) => m.roller.includes(rol) && !m.gizli);
 }
 
 export function sayfaBul(yol: string) {
   return MENU.find((m) => m.yol === yol);
+}
+
+/** Yan menü başlığı: "ANA YÖNETİCİ MENÜSÜ" */
+export function rolMenuBasligi(rolAdi: string) {
+  return `${rolAdi.toLocaleUpperCase("tr-TR")} MENÜSÜ`;
 }

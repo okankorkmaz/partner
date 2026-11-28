@@ -3,92 +3,202 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
 import type { MenuOgesi } from "@/lib/menu";
 import { MenuIkonu } from "./Ikon";
-import { Logo } from "./Logo";
+import { LogoIsaret } from "./Logo";
 
-interface Props {
-  ogeler: Pick<MenuOgesi, "yol" | "ad" | "ikon">[];
-  rozetler: Record<string, number>;
+export type MenuSatiri = Pick<MenuOgesi, "yol" | "ad" | "ikon" | "kisaAd">;
+
+export function aktifMi(yol: string, oge: string) {
+  return oge === "/" ? yol === "/" : yol === oge || yol.startsWith(oge + "/");
 }
 
-export function YanMenu({ ogeler, rozetler }: Props) {
+function MenuIcerigi({
+  ogeler,
+  rozetler,
+  baslik,
+  dar,
+  degistir,
+  kapat,
+}: {
+  ogeler: MenuSatiri[];
+  rozetler: Record<string, number>;
+  baslik: string;
+  dar: boolean;
+  degistir?: () => void;
+  kapat?: () => void;
+}) {
   const yol = usePathname();
-  const [acik, setAcik] = useState(false);
-
-  const icerik = (
-    <nav className="flex h-full flex-col bg-gradient-to-b from-lacivert-900 via-lacivert-900 to-lacivert-950 text-white">
-      <div className="flex flex-col items-center px-6 pb-6 pt-8 text-center">
-        <Logo acik />
+  return (
+    <nav
+      aria-label="Ana menü"
+      className="flex h-full flex-col gap-1.5 overflow-y-auto bg-lacivert-900 px-3.5 py-5 text-white"
+      style={{ width: dar ? 76 : 264 }}
+    >
+      <div className={`flex items-center gap-3 px-1.5 pb-[18px] pt-1 ${dar ? "justify-center" : "justify-between"}`}>
+        <Link href="/" onClick={kapat} className="flex items-center gap-3 text-white no-underline hover:text-white">
+          <LogoIsaret boyut={36} />
+          {!dar && (
+            <span className="flex flex-col">
+              <span className="h-baslik text-lg font-extrabold tracking-[.01em]">Proje 1</span>
+              <span className="text-[11px] text-yan-ikon">Saç Ekimi CRM</span>
+            </span>
+          )}
+        </Link>
+        {!dar && degistir && (
+          <button
+            type="button"
+            onClick={degistir}
+            aria-label="Menüyü daralt"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-lacivert-700 text-yan-ikon hover:text-white"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5" />
+            </svg>
+          </button>
+        )}
       </div>
-      <ul className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
-        {ogeler.map((o) => {
-          const aktif = o.yol === "/" ? yol === "/" : yol === o.yol || yol.startsWith(o.yol + "/");
-          const rozet = rozetler[o.yol];
-          return (
-            <li key={o.yol}>
-              <Link
-                href={o.yol}
-                onClick={() => setAcik(false)}
-                aria-current={aktif ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-[15px] font-medium transition ${
-                  aktif
-                    ? "bg-gradient-to-r from-altin-600 to-altin-400 text-white shadow-lg shadow-black/20"
-                    : "text-white/85 hover:bg-white/8 hover:text-white"
-                }`}
-              >
-                <MenuIkonu ad={o.ikon} className="h-5 w-5 shrink-0" />
-                <span className="flex-1 truncate">{o.ad}</span>
-                {rozet ? (
-                  <span className="grid h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">
-                    {rozet > 99 ? "99+" : rozet}
-                  </span>
-                ) : null}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="m-4 hidden rounded-2xl border border-white/10 bg-white/5 p-5 lg:block">
-        <p className="text-sm leading-relaxed text-white/90">
-          Daha Güçlü
-          <br />
-          Daha Özgüvenli
-          <br />
-          Bir Siz…
-        </p>
-        <div className="mt-3 h-0.5 w-16 rounded bg-altin-500" />
-      </div>
+      {dar && degistir && (
+        <button
+          type="button"
+          onClick={degistir}
+          aria-label="Menüyü genişlet"
+          className="mx-auto mb-2 grid h-8 w-12 place-items-center rounded-lg border border-lacivert-700 text-yan-ikon hover:text-white"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M13 17l5-5-5-5M6 17l5-5-5-5" />
+          </svg>
+        </button>
+      )}
+      {!dar && <p className="m-0 mx-2.5 mb-1.5 text-[11px] font-semibold tracking-[.08em] text-[#8E9BB8]">{baslik}</p>}
+      {ogeler.map((o) => {
+        const aktif = aktifMi(yol, o.yol);
+        const rozet = rozetler[o.yol];
+        return (
+          <Link
+            key={o.yol}
+            href={o.yol}
+            title={o.ad}
+            onClick={kapat}
+            aria-current={aktif ? "page" : undefined}
+            className={`flex h-[42px] flex-none items-center gap-3 rounded-[10px] px-3 text-sm font-medium no-underline transition-colors ${
+              dar ? "justify-center" : ""
+            } ${aktif ? "bg-lacivert-800 text-white hover:text-white" : "text-yan-metin hover:bg-white/5 hover:text-white"}`}
+          >
+            <MenuIkonu ad={o.ikon} renk={aktif ? "#C9A86A" : "#A9B4CC"} />
+            {!dar && <span className="flex-1 truncate">{o.ad}</span>}
+            {!dar && rozet ? (
+              <span className="h-5 min-w-[22px] rounded-full bg-altin-500 px-1.5 text-center text-[11px] font-bold leading-5 text-lacivert-900">
+                {rozet > 99 ? "99+" : rozet}
+              </span>
+            ) : null}
+          </Link>
+        );
+      })}
+      <div className="flex-1" />
+      <Link
+        href="/destek"
+        title="Destek ve Hata Bildirimi"
+        onClick={kapat}
+        className={`flex h-[42px] flex-none items-center gap-3 rounded-[10px] px-3 text-sm font-medium text-yan-metin no-underline hover:text-white ${dar ? "justify-center" : ""}`}
+      >
+        <MenuIkonu ad="destek" renk="#A9B4CC" />
+        {!dar && <span>Destek ve Hata Bildirimi</span>}
+      </Link>
+      {!dar && <p className="m-0 mx-3 mt-2 text-[11px] text-[#8E9BB8]">Sürüm 1.0 · Tek şirket</p>}
     </nav>
   );
+}
+
+/** Masaüstü sol menü (daraltılabilir, tercih çerezde saklanır). */
+export function YanMenu({
+  ogeler,
+  rozetler,
+  baslik,
+  ilkDar,
+}: {
+  ogeler: MenuSatiri[];
+  rozetler: Record<string, number>;
+  baslik: string;
+  ilkDar: boolean;
+}) {
+  const [dar, setDar] = useState(ilkDar);
+  const degistir = () => {
+    const yeni = !dar;
+    setDar(yeni);
+    document.cookie = `yan_menu_dar=${yeni ? "1" : "0"}; path=/; max-age=31536000; samesite=lax`;
+  };
+  return (
+    <aside className="sticky top-0 hidden h-dvh flex-none lg:block">
+      <MenuIcerigi ogeler={ogeler} rozetler={rozetler} baslik={baslik} dar={dar} degistir={degistir} />
+    </aside>
+  );
+}
+
+/** Mobil alt menü (tasarım: 72px, beş öğe; son öğe tüm menüyü açar). */
+export function MobilAltMenu({
+  ogeler,
+  rozetler,
+  baslik,
+}: {
+  ogeler: MenuSatiri[];
+  rozetler: Record<string, number>;
+  baslik: string;
+}) {
+  const yol = usePathname();
+  const [acik, setAcik] = useState(false);
+  const altOgeler = ogeler.slice(0, 4);
+  const menuAktif = !altOgeler.some((o) => aktifMi(yol, o.yol));
 
   return (
     <>
-      {/* Masaüstü */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[272px] lg:block">{icerik}</aside>
-
-      {/* Mobil */}
-      <button
-        type="button"
-        onClick={() => setAcik(true)}
-        className="fixed left-3 top-3.5 z-40 grid h-11 w-11 place-items-center rounded-xl bg-lacivert-900 text-white shadow-kart lg:hidden"
-        aria-label="Menüyü aç"
+      <nav
+        aria-label="Alt menü"
+        className="fixed inset-x-0 bottom-0 z-30 flex h-[72px] border-t border-cizgi bg-white px-2 pb-2 pt-1 lg:hidden"
       >
-        <Menu className="h-5 w-5" />
-      </button>
+        {altOgeler.map((o) => {
+          const aktif = aktifMi(yol, o.yol);
+          return (
+            <Link
+              key={o.yol}
+              href={o.yol}
+              aria-current={aktif ? "page" : undefined}
+              className={`relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold no-underline ${
+                aktif ? "text-lacivert-900 hover:text-lacivert-900" : "text-soluk hover:text-lacivert-900"
+              }`}
+            >
+              <MenuIkonu ad={o.ikon} boyut={22} renk={aktif ? "#0F1E3D" : "#5B6478"} />
+              {o.kisaAd ?? o.ad}
+              {rozetler[o.yol] ? <span className="absolute right-[22%] top-1.5 h-2 w-2 rounded-full bg-altin-500" /> : null}
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setAcik(true)}
+          aria-expanded={acik}
+          className={`flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${menuAktif ? "text-lacivert-900" : "text-soluk"}`}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          Menü
+        </button>
+      </nav>
       {acik && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Ana menü">
-          <div className="absolute inset-0 bg-lacivert-950/60" onClick={() => setAcik(false)} />
-          <div className="absolute inset-y-0 left-0 w-[280px] max-w-[85vw]">
-            {icerik}
+          <div className="absolute inset-0 bg-lacivert-900/45" onClick={() => setAcik(false)} />
+          <div className="absolute inset-y-0 left-0 max-w-[85vw]">
+            <MenuIcerigi ogeler={ogeler} rozetler={rozetler} baslik={baslik} dar={false} kapat={() => setAcik(false)} />
             <button
               type="button"
               onClick={() => setAcik(false)}
-              className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-lg text-white/80 hover:bg-white/10"
+              className="absolute right-3 top-5 grid h-8 w-8 place-items-center rounded-lg border border-lacivert-700 text-yan-ikon"
               aria-label="Menüyü kapat"
             >
-              <X className="h-5 w-5" />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
             </button>
           </div>
         </div>

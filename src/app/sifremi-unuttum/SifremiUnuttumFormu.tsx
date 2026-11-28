@@ -1,0 +1,64 @@
+"use client";
+
+import { useActionState } from "react";
+import Link from "next/link";
+import { LockKeyhole } from "lucide-react";
+import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
+import { sifreTalebiGonder, type TalepDurumu } from "./eylemler";
+
+export function SifremiUnuttumFormu() {
+  const [durum, gonder, bekliyor] = useActionState<TalepDurumu, FormData>(sifreTalebiGonder, {});
+
+  if (durum.gonderildi) {
+    return (
+      <div role="status" className="flex flex-col items-center text-center">
+        <BasariSimgesi />
+        <h1 className="h-baslik m-0 mb-2 text-[22px] font-extrabold">Talebiniz iletildi</h1>
+        <p className="m-0 mb-6 text-sm leading-relaxed text-soluk">
+          <strong className="text-metin">{durum.eposta}</strong> için şifre yenileme talebi yöneticinize gönderildi.
+          Size iletilen bağlantı 24 saat geçerlidir.
+        </p>
+        <Link href="/giris" className="text-sm font-semibold">
+          Giriş ekranına dön
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <span className="mb-[18px] grid h-12 w-12 place-items-center rounded-[14px] bg-altin-100 text-altin-metin">
+        <LockKeyhole className="h-[22px] w-[22px]" />
+      </span>
+      <h1 className="h-baslik m-0 mb-2 text-2xl font-extrabold">Şifremi Unuttum</h1>
+      <p className="m-0 mb-6 text-sm leading-relaxed text-soluk">
+        Kayıtlı e-posta adresinizi girin. Şifre yenileme talebiniz yöneticinize iletilir; yöneticiniz size kişisel
+        yenileme bağlantısı paylaşır.
+      </p>
+      <form action={gonder} noValidate className="flex flex-col gap-[18px]">
+        <div>
+          <label className="lbl" htmlFor="em">
+            E-posta adresi <span className="req">*</span>
+          </label>
+          <input
+            className="inp"
+            id="em"
+            name="eposta"
+            type="email"
+            autoComplete="email"
+            placeholder="ad.soyad@sirket.com"
+            defaultValue={durum.eposta}
+            aria-invalid={durum.hata || undefined}
+          />
+          {durum.hata && <p className="errm">Geçerli bir e-posta adresi girin.</p>}
+        </div>
+        <button className="btn btn-p btn-tam" type="submit" disabled={bekliyor}>
+          {bekliyor ? "Gönderiliyor…" : "Talep Gönder"}
+        </button>
+        <Link className="btn btn-s btn-tam" href="/giris">
+          Giriş ekranına dön
+        </Link>
+      </form>
+    </>
+  );
+}

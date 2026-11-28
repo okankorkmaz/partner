@@ -1,184 +1,337 @@
 import Link from "next/link";
 import {
-  BarChart3, CalendarCheck, CalendarDays, CalendarPlus, CheckCircle2, FileText, Handshake,
-  LayoutGrid, PieChart, UserPlus, Users, Wallet, Zap,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { CubukGrafik, HalkaGrafik } from "@/components/grafikler";
-import { RANDEVU_DURUMU, ayEtiketi, goreliZaman, tarihSaat } from "@/lib/etiketler";
-import { Bos, OzetKarti, Panel, Rozet, basHarf, degisim } from "./ortak";
+  ONCELIK, asamaRengi, ayEtiketi, gunEtiketi, kisaZaman, randevuTuruSinifi, saat, sayi, tl,
+} from "@/lib/etiketler";
+import { MenuIkonu } from "@/components/Ikon";
+import { BosDurum, KartBaslik } from "@/components/ui";
+import type { IkonAdi } from "@/lib/menu";
+import { GorevKutusu } from "./GorevKutusu";
 import type { PersonelOzeti } from "./tipler";
 
-const AKTIVITE_IKONU: Record<string, { ikon: LucideIcon; renk: string }> = {
-  musteri: { ikon: CheckCircle2, renk: "text-emerald-600" },
-  sahiplenme: { ikon: CheckCircle2, renk: "text-emerald-600" },
-  randevu: { ikon: CalendarDays, renk: "text-lacivert-600" },
-  teklif: { ikon: FileText, renk: "text-lacivert-700" },
-  tahsilat: { ikon: Wallet, renk: "text-emerald-600" },
-};
+interface Kpi {
+  ad: string;
+  deger: string;
+  vurgu: string;
+  not: string;
+  renk: string;
+  yol: string;
+  ikon: IkonAdi;
+}
 
-export function PersonelPaneli({ ozet, simdi }: { ozet: PersonelOzeti; simdi: number }) {
+function KpiKarti({ k }: { k: Kpi }) {
+  return (
+    <Link href={k.yol} className="card flex flex-col gap-2 p-5 text-metin no-underline hover:text-metin hover:shadow-kart">
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-[13px] font-medium text-soluk">{k.ad}</span>
+        <span className="grid h-[34px] w-[34px] flex-none place-items-center rounded-[9px] bg-altin-100 text-altin-metin">
+          <MenuIkonu ad={k.ikon} boyut={18} />
+        </span>
+      </span>
+      <span className="h-baslik text-[30px] font-extrabold leading-[1.1]">{k.deger}</span>
+      <span className="text-xs text-soluk">
+        <strong style={{ color: k.renk }}>{k.vurgu}</strong> {k.not}
+      </span>
+    </Link>
+  );
+}
+
+/** "40" gibi yuvarlak üst sınır ve 4 eşit çizgi */
+function eksen(maks: number) {
+  const adim = Math.max(1, Math.ceil(maks / 4 / 5) * 5 || 1);
+  const ust = Math.max(4, adim * 4);
+  return { ust, cizgiler: [ust, ust * 0.75, ust * 0.5, ust * 0.25] };
+}
+
+const AY_UZUN = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+export function PersonelPaneli({ ozet, simdi, donemAdi }: { ozet: PersonelOzeti; simdi: number; donemAdi: string }) {
   const k = ozet.kartlar;
-  const t = ozet.aylik_trend;
-  const yonetim = ozet.rol !== "satis_yoneticisi";
+  const yonetici = ozet.satis_yoneticileri !== null;
+  const p = ozet.performans;
 
-  const hizliIslemler = [
-    { ad: "Yeni Müşteri Ekle", yol: "/musteriler", ikon: Users },
-    { ad: "Randevu Oluştur", yol: "/randevular", ikon: CalendarPlus },
-    yonetim
-      ? { ad: "Yeni İş Ortağı", yol: "/berberler", ikon: Handshake }
-      : { ad: "Lead Havuzu", yol: "/lead-yonetimi", ikon: UserPlus },
-    { ad: "Raporları Görüntüle", yol: "/raporlar", ikon: BarChart3 },
+  const kpiler: Kpi[] = [
+    { ad: "Toplam müşteri", deger: sayi(k.toplam_musteri), vurgu: `+${sayi(k.donem_yeni_musteri)}`, not: `${donemAdi} eklendi`, renk: "#166A45", yol: "/musteriler", ikon: "musteriler" },
+    { ad: "Yeni müşteri adayları", deger: sayi(k.donem_yeni_aday), vurgu: sayi(k.havuz), not: "sahiplenilmeyi bekliyor", renk: "#9A4A0B", yol: "/musteri-adaylari", ikon: "adaylar" },
+    { ad: "Aktif satış süreçleri", deger: sayi(k.aktif_surec), vurgu: `+${sayi(k.donem_yeni_surec)}`, not: `${donemAdi} açıldı`, renk: "#166A45", yol: "/satis-yonetimi", ikon: "satis" },
+    { ad: `${donemAdi.charAt(0).toLocaleUpperCase("tr-TR")}${donemAdi.slice(1)} gerçekleşen randevular`, deger: sayi(k.donem_randevu), vurgu: sayi(k.donem_islem), not: "saç ekimi işlemi", renk: "#0F1E3D", yol: "/randevular", ikon: "randevular" },
+    yonetici
+      ? { ad: "Aktif iş ortakları", deger: sayi(k.aktif_is_ortagi), vurgu: sayi(k.donem_yeni_is_ortagi), not: "yeni iş ortağı", renk: "#166A45", yol: "/is-ortaklari", ikon: "ortaklar" }
+      : { ad: "Bekleyen görevler", deger: sayi(k.bekleyen_gorev), vurgu: "", not: "açık görev", renk: "#0F1E3D", yol: "/gorevler", ikon: "gorevler" },
   ];
 
-  return (
-    <div className="space-y-6">
-      {/* Özet kartları */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <OzetKarti
-          id="musteri"
-          deger={k.toplam_musteri}
-          ad={yonetim ? "Toplam Müşteri" : "Müşterilerim"}
-          ikon={Users}
-          ton="mavi"
-          yuzde={degisim(k.toplam_musteri, k.toplam_musteri_onceki)}
-          seri={t.map((x) => x.musteri)}
-        />
-        <OzetKarti
-          id="lead"
-          deger={k.yeni_lead}
-          ad="Yeni Lead"
-          ikon={UserPlus}
-          ton="mor"
-          yuzde={degisim(k.yeni_lead, k.yeni_lead_onceki)}
-          seri={t.map((x) => x.lead)}
-        />
-        <OzetKarti
-          id="randevu"
-          deger={k.bu_ay_randevu}
-          ad="Bu Ay Randevu"
-          ikon={CalendarCheck}
-          ton="yesil"
-          yuzde={degisim(k.bu_ay_randevu, k.onceki_ay_randevu)}
-          seri={t.map((x) => x.randevu)}
-        />
-        <OzetKarti
-          id="ortak"
-          deger={k.aktif_is_ortagi}
-          ad="Aktif İş Ortağı"
-          ikon={Handshake}
-          ton="altin"
-          yuzde={degisim(k.aktif_is_ortagi, k.aktif_is_ortagi_onceki)}
-          seri={t.map((x) => x.is_ortagi)}
-        />
-      </div>
+  const aylik = p.aylik ?? [];
+  const { ust, cizgiler } = eksen(Math.max(0, ...aylik.map((a) => a.onaylanan)));
+  const asamalar = ozet.asama_dagilimi ?? [];
+  const asamaMaks = Math.max(1, ...asamalar.map((a) => a.sayi));
+  const aktifToplam = asamalar.filter((a) => a.grup !== "kapanis").reduce((t, a) => t + a.sayi, 0);
+  const ayAdlari = aylik.map((a) => AY_UZUN[Number(a.ay.slice(5)) - 1]);
 
-      {(k.havuzdaki_lead > 0 || k.bekleyen_gorev > 0 || k.onay_bekleyen_tahsilat > 0) && (
-        <div className="flex flex-wrap gap-3 text-sm">
-          {k.havuzdaki_lead > 0 && (
-            <Link href="/lead-yonetimi" className="rounded-full border border-cizgi bg-white px-4 py-2 hover:border-lacivert-700">
-              Lead havuzunda sahiplenilmemiş <b>{k.havuzdaki_lead}</b> kayıt var
-            </Link>
-          )}
-          {k.bekleyen_gorev > 0 && (
-            <Link href="/gorevler" className="rounded-full border border-cizgi bg-white px-4 py-2 hover:border-lacivert-700">
-              Bekleyen görev: <b>{k.bekleyen_gorev}</b>
-            </Link>
-          )}
-          {k.onay_bekleyen_tahsilat > 0 && (
-            <Link href="/teklif-ve-odemeler" className="rounded-full border border-cizgi bg-white px-4 py-2 hover:border-lacivert-700">
-              Onay bekleyen tahsilat: <b>{k.onay_bekleyen_tahsilat}</b>
-            </Link>
-          )}
-        </div>
-      )}
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Özet kartları */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] sm:gap-4">
+        {kpiler.map((x) => (
+          <KpiKarti key={x.ad} k={x} />
+        ))}
+      </div>
 
       {/* Grafikler */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.75fr_1fr]">
-        <Panel
-          baslik="Satış Performansı"
-          ikon={BarChart3}
-          ek={<span className="rounded-lg border border-cizgi bg-zemin px-3 py-1.5 text-sm text-metin">Son 6 Ay</span>}
-        >
-          <CubukGrafik
-            aAdi="Teklif Sayısı"
-            bAdi="Satış Sayısı"
-            veri={t.map((x) => ({ etiket: ayEtiketi(x.ay), a: x.teklif, b: x.satis }))}
-          />
-        </Panel>
-        <Panel baslik="Satış Aşamaları" ikon={PieChart}>
-          <HalkaGrafik
-            dilimler={[
-              { ad: "Teklif Aşamasında", deger: ozet.asama_dagilimi.teklif, renk: "#2563eb" },
-              { ad: "Görüşmede", deger: ozet.asama_dagilimi.gorusme, renk: "#f97316" },
-              { ad: "Satışa Dönüştü", deger: ozet.asama_dagilimi.satis, renk: "#22c55e" },
-              { ad: "Diğer", deger: ozet.asama_dagilimi.diger, renk: "#b6bfd0" },
-            ]}
-          />
-        </Panel>
-      </div>
-
-      {/* Alt bölüm */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-[1.25fr_1.25fr_1fr]">
-        <Panel baslik="Yaklaşan Randevular" ikon={CalendarDays} baglanti="/randevular">
-          {ozet.yaklasan_randevular.length === 0 ? (
-            <Bos>Yaklaşan randevu bulunmuyor.</Bos>
-          ) : (
-            <ul className="divide-y divide-cizgi">
-              {ozet.yaklasan_randevular.map((r) => (
-                <li key={r.id} className="flex items-center gap-4 py-3">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-lacivert-900 text-sm font-bold text-altin-400">
-                    {basHarf(r.ad_soyad)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-semibold">{r.ad_soyad}</div>
-                    <div className="text-sm text-soluk">
-                      {tarihSaat(r.baslangic)} · {r.tur}
-                    </div>
-                  </div>
-                  <Rozet ton={r.durum === "onaylandi" ? "mavi" : "altin"}>
-                    {r.durum === "talep_edildi" ? "Bekliyor" : RANDEVU_DURUMU[r.durum]}
-                  </Rozet>
-                </li>
+      <div className="grid gap-5 xl:grid-cols-2">
+        <section className="card flex min-w-0 flex-col gap-[18px] p-5 sm:p-6" aria-labelledby="sp">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="sp" className="m-0 text-base font-semibold">Satış performansı</h2>
+              <p className="m-0 mt-1 text-[13px] text-soluk">Onaylanan satış sayısı, son 6 ay</p>
+            </div>
+            <div className="flex gap-4 text-xs text-ikincil">
+              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-lacivert-900" />Tamamlanan ay</span>
+              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-altin-500" />Bu ay (devam ediyor)</span>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-7">
+            <div>
+              <p className="m-0 text-xs text-soluk">Dönemde onaylanan</p>
+              <p className="h-baslik m-0 mt-0.5 text-2xl font-extrabold">{sayi(p.donem_onaylanan)} satış</p>
+            </div>
+            <div>
+              <p className="m-0 text-xs text-soluk">Dönemde tahsil edilen</p>
+              <p className="h-baslik m-0 mt-0.5 text-2xl font-extrabold">{tl(p.donem_tahsilat)}</p>
+            </div>
+            <div>
+              <p className="m-0 text-xs text-soluk">Dönüşüm oranı</p>
+              <p className="h-baslik m-0 mt-0.5 text-2xl font-extrabold">
+                {p.donusum_orani == null ? "—" : `%${String(p.donusum_orani).replace(".", ",")}`}
+              </p>
+            </div>
+          </div>
+          <div
+            role="img"
+            aria-label={`Aylık onaylanan satış: ${aylik.map((a, i) => `${ayAdlari[i]} ${a.onaylanan}`).join(", ")}`}
+            className="relative flex h-[200px] items-end gap-[18px] border-b border-girdi pl-8"
+          >
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex flex-col justify-between">
+              {cizgiler.map((c) => (
+                <span key={c} className="border-t border-dashed border-cizgi text-[11px] leading-[0] text-soluk">
+                  {Math.round(c)}
+                </span>
               ))}
-            </ul>
-          )}
-        </Panel>
-
-        <Panel baslik="Son Aktiviteler" ikon={Zap} baglanti={yonetim ? "/raporlar" : undefined}>
-          {ozet.son_aktiviteler.length === 0 ? (
-            <Bos>Henüz aktivite yok.</Bos>
-          ) : (
-            <ul className="space-y-1">
-              {ozet.son_aktiviteler.map((a) => {
-                const { ikon: I, renk } = AKTIVITE_IKONU[a.tur] ?? AKTIVITE_IKONU.musteri;
-                return (
-                  <li key={a.id} className="flex items-center gap-3 border-b border-cizgi py-2.5 last:border-0">
-                    <I className={`h-5 w-5 shrink-0 ${renk}`} aria-hidden="true" />
-                    <span className="min-w-0 flex-1 truncate text-[15px]">{a.aciklama}</span>
-                    <span className="whitespace-nowrap text-sm text-soluk">{goreliZaman(a.created_at, simdi)}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Panel>
-
-        <Panel baslik="Hızlı İşlemler" ikon={LayoutGrid} className="lg:col-span-2 xl:col-span-1">
-          <div className="grid grid-cols-2 gap-3">
-            {hizliIslemler.map(({ ad, yol, ikon: I }) => (
-              <Link
-                key={ad}
-                href={yol}
-                className="flex flex-col items-center justify-center gap-2 rounded-xl border border-cizgi bg-white px-3 py-5 text-center text-sm font-semibold text-metin transition hover:border-altin-500 hover:shadow-kart"
-              >
-                <I className="h-7 w-7 text-lacivert-700" aria-hidden="true" />
-                {ad}
-              </Link>
+              <span />
+            </div>
+            {aylik.map((a, i) => (
+              <div key={a.ay} className="relative flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+                <span className="text-xs font-bold">{a.onaylanan}</span>
+                <span
+                  className="w-full max-w-[44px] rounded-t-md"
+                  style={{
+                    height: `${Math.round((a.onaylanan / ust) * 170)}px`,
+                    background: i === aylik.length - 1 ? "#C9A86A" : "#0F1E3D",
+                  }}
+                />
+              </div>
             ))}
           </div>
-        </Panel>
+          <div className="-mt-2.5 flex gap-[18px] pl-8">
+            {aylik.map((a) => (
+              <span key={a.ay} className="flex-1 text-center text-xs text-soluk">
+                {ayEtiketi(a.ay).split(" ")[0]}
+              </span>
+            ))}
+          </div>
+        </section>
+
+        <section className="card flex min-w-0 flex-col gap-3.5 p-5 sm:p-6" aria-labelledby="sa">
+          <div className="flex items-start justify-between">
+            <div>
+              <h2 id="sa" className="m-0 text-base font-semibold">Satış aşamalarının dağılımı</h2>
+              <p className="m-0 mt-1 text-[13px] text-soluk">{sayi(aktifToplam)} aktif satış süreci</p>
+            </div>
+            <Link href="/satis-yonetimi" className="text-[13px] font-semibold">
+              Panoya git →
+            </Link>
+          </div>
+          <div className="flex flex-col gap-[9px]">
+            {asamalar.map((s) => (
+              <div key={s.sira} className="grid grid-cols-[minmax(0,150px)_1fr_32px] items-center gap-2.5 text-[13px]">
+                <span className="truncate text-lacivert-600">{s.ad}</span>
+                <span className="h-2.5 overflow-hidden rounded-full bg-cizgi-acik">
+                  <span className="block h-full rounded-full" style={{ width: `${(s.sayi / asamaMaks) * 100}%`, background: asamaRengi(s.sira) }} />
+                </span>
+                <span className="text-right font-bold">{s.sayi}</span>
+              </div>
+            ))}
+          </div>
+          <p className="m-0 mt-1 border-t border-cizgi-acik pt-3 text-xs text-soluk">
+            Dönemde kapanan: <strong className="text-[#A3261C]">{ozet.donem_kayip.kaybedildi} kaybedildi</strong> ·{" "}
+            <strong className="text-[#A3261C]">{ozet.donem_kayip.iptal} iptal</strong>
+          </p>
+        </section>
       </div>
+
+      {/* Listeler */}
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <section className="card p-5 sm:p-6" aria-labelledby="yr">
+          <KartBaslik baslik="Yaklaşan randevular" baglanti="/randevular" baglantiAdi="Takvim" />
+          {ozet.yaklasan_randevular.length === 0 ? (
+            <p className="m-0 py-6 text-center text-sm text-soluk">Yaklaşan randevu yok.</p>
+          ) : (
+            ozet.yaklasan_randevular.map((r) => (
+              <Link
+                key={r.id}
+                href={`/musteriler/${r.musteri_id}`}
+                className="flex items-center gap-3 border-t border-cizgi-acik py-3 text-metin no-underline first-of-type:border-0 hover:text-metin"
+              >
+                <span className="w-[52px] flex-none rounded-[10px] bg-zemin py-1.5 text-center">
+                  <span className="block text-[15px] font-bold">{saat(r.baslangic)}</span>
+                  <span className="block text-[11px] text-soluk">{gunEtiketi(r.baslangic, simdi)}</span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{r.ad_soyad}</span>
+                  <span className="block truncate text-xs text-soluk">{r.sorumlu ?? "—"}</span>
+                </span>
+                <span className={`tag ${randevuTuruSinifi(r.tur)}`}>{r.tur}</span>
+              </Link>
+            ))
+          )}
+        </section>
+
+        <section className="card p-5 sm:p-6" aria-labelledby="bg">
+          <KartBaslik baslik="Bekleyen görevler" sayi={k.bekleyen_gorev} baglanti="/gorevler" />
+          {ozet.bekleyen_gorevler.length === 0 ? (
+            <p className="m-0 py-6 text-center text-sm text-soluk">Bekleyen göreviniz yok.</p>
+          ) : (
+            ozet.bekleyen_gorevler.map((g) => {
+              const gecikti = g.son_tarih && new Date(g.son_tarih).getTime() < simdi + 86400000;
+              const [oAd, oSinif] = ONCELIK[g.oncelik] ?? ONCELIK.normal;
+              return (
+                <div key={g.id} className="flex items-start gap-3 border-t border-cizgi-acik py-3 first-of-type:border-0">
+                  <GorevKutusu id={g.id} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold leading-snug">{g.baslik}</span>
+                    <span className="mt-0.5 block text-xs" style={{ color: gecikti ? "#A3261C" : "#5B6478" }}>
+                      {g.son_tarih ? gunEtiketi(g.son_tarih, simdi) : "Tarihsiz"} · {g.sorumlu ?? "—"}
+                    </span>
+                  </span>
+                  <span className={`tag ${oSinif}`}>{oAd}</span>
+                </div>
+              );
+            })
+          )}
+        </section>
+
+        <section className="card p-5 sm:p-6 md:col-span-2 xl:col-span-1" aria-labelledby="si">
+          <KartBaslik baslik="Son işlemler" />
+          {ozet.son_islemler.length === 0 ? (
+            <p className="m-0 py-6 text-center text-sm text-soluk">Henüz işlem kaydı yok.</p>
+          ) : (
+            <ol className="m-0 mt-2.5 list-none p-0">
+              {ozet.son_islemler.map((l) => (
+                <li key={l.id} className="flex gap-3 pb-4">
+                  <span className="mt-[5px] h-2.5 w-2.5 flex-none rounded-full" style={{ background: islemRengi(l.tur) }} />
+                  <span className="min-w-0 flex-1 text-[13px] leading-normal text-lacivert-600">
+                    <strong className="text-metin">{l.kullanici ?? "Sistem"}</strong> {l.aciklama}
+                    <span className="block text-xs text-soluk">{kisaZaman(l.created_at, simdi)}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      </div>
+
+      {yonetici && (
+        <div className="grid gap-5 xl:grid-cols-2">
+          <section className="card min-w-0 pb-2 pt-6" aria-labelledby="sy">
+            <h2 id="sy" className="m-0 px-6 pb-3 text-base font-semibold">Satış yöneticileri · {donemAdi}</h2>
+            {ozet.satis_yoneticileri!.length === 0 ? (
+              <p className="m-0 px-6 pb-4 text-sm text-soluk">Henüz satış yöneticisi yok. Kullanıcılar ekranından davet edebilirsiniz.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="text-left text-xs text-soluk">
+                      <th className="border-b border-cizgi px-6 py-2.5 font-semibold">Satış yöneticisi</th>
+                      <th className="border-b border-cizgi px-2.5 py-2.5 font-semibold">Aktif süreç</th>
+                      <th className="border-b border-cizgi px-2.5 py-2.5 font-semibold">Onaylanan</th>
+                      <th className="border-b border-cizgi px-6 py-2.5 text-right font-semibold">Tahsilat</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ozet.satis_yoneticileri!.map((r) => (
+                      <tr key={r.id}>
+                        <td className="whitespace-nowrap border-b border-cizgi-acik px-6 py-3 font-semibold">{r.ad_soyad}</td>
+                        <td className="border-b border-cizgi-acik px-2.5 py-3">{r.aktif}</td>
+                        <td className="border-b border-cizgi-acik px-2.5 py-3">{r.onaylanan}</td>
+                        <td className="whitespace-nowrap border-b border-cizgi-acik px-6 py-3 text-right font-semibold">{tl(r.tahsilat)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+          <section className="card min-w-0 pb-2 pt-6" aria-labelledby="io">
+            <h2 id="io" className="m-0 px-6 pb-3 text-base font-semibold">En çok yönlendiren iş ortakları · {donemAdi}</h2>
+            {ozet.is_ortaklari!.length === 0 ? (
+              <p className="m-0 px-6 pb-4 text-sm text-soluk">Henüz aktif iş ortağı yok.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="text-left text-xs text-soluk">
+                      <th className="border-b border-cizgi px-6 py-2.5 font-semibold">İş ortağı</th>
+                      <th className="border-b border-cizgi px-2.5 py-2.5 font-semibold">Yönlendirme</th>
+                      <th className="border-b border-cizgi px-2.5 py-2.5 font-semibold">Satış</th>
+                      <th className="border-b border-cizgi px-6 py-2.5 text-right font-semibold">Bekleyen komisyon</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ozet.is_ortaklari!.map((o) => (
+                      <tr key={o.id}>
+                        <td className="whitespace-nowrap border-b border-cizgi-acik px-6 py-3 font-semibold">{o.ad}</td>
+                        <td className="border-b border-cizgi-acik px-2.5 py-3">{o.yonlendirme}</td>
+                        <td className="border-b border-cizgi-acik px-2.5 py-3">{o.satis}</td>
+                        <td className="whitespace-nowrap border-b border-cizgi-acik px-6 py-3 text-right font-semibold">{tl(o.bekleyen_komisyon)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function islemRengi(tur: string) {
+  return (
+    {
+      sahiplenme: "#1E4FB8",
+      atama: "#1E4FB8",
+      gorusme: "#C9A86A",
+      tahsilat: "#C2610C",
+      havuz: "#B42318",
+      musteri: "#8A93A6",
+    }[tur] ?? "#0F1E3D"
+  );
+}
+
+export function SistemHazir() {
+  return (
+    <div className="card">
+      <BosDurum
+        baslik="Sistem kullanıma hazır"
+        aciklama="İlk iş ortaklarınızı ve kullanıcılarınızı ekleyin. Müşteri kayıtları oluştukça özetler burada görünecek."
+        ikon={<MenuIkonu ad="raporlar" boyut={28} />}
+      >
+        <Link className="btn btn-s" href="/kullanicilar">
+          Kullanıcı Davet Et
+        </Link>
+        <Link className="btn btn-p" href="/is-ortaklari">
+          İş Ortağı Ekle
+        </Link>
+      </BosDurum>
     </div>
   );
 }
