@@ -1,0 +1,2 @@
+# partner
+saç ekim - crm
