@@ -229,3 +229,81 @@ export function sureMetni(iso: string, simdi: number) {
 }
 export const AY_ADLARI = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 export const AY_KISA = AYLAR;
+
+// ---------------------------------------------------------------------
+// İş ortakları, komisyonlar ve randevular
+// ---------------------------------------------------------------------
+export const ortakNo = (n: number | null | undefined) => (n ? `İO-${String(n).padStart(3, "0")}` : "—");
+export const anlasmaNo = (n: number | null | undefined) => (n ? `KA-${String(n).padStart(4, "0")}` : "—");
+export const odemeNo = (n: number | null | undefined) => (n ? `ÖDM-${String(n).padStart(4, "0")}` : "—");
+export const randevuNo = (n: number | null | undefined) => (n ? `RND-${String(n).padStart(4, "0")}` : "—");
+
+/** Arayüzdeki üç iş ortaklığı durumu */
+export const ORTAK_DURUM: Record<string, [string, string]> = {
+  aktif: ["Aktif", "t-green"],
+  askida: ["Askıda", "t-orange"],
+  pasif: ["Pasif", "t-gray"],
+};
+/** Veritabanı durumu → arayüz durumu */
+export const ortakDurumGrubu = (d: string) =>
+  d === "aktif" || d === "davet_bekliyor" ? "aktif" : d === "askiya_alindi" || d === "beklemede" ? "askida" : "pasif";
+export const ORTAK_DURUM_KODU: Record<string, string> = { aktif: "aktif", askida: "askiya_alindi", pasif: "sonlandirildi" };
+
+export const KOMISYON_MODELI: Record<string, string> = {
+  sabit: "Sabit Tutar",
+  yuzde: "Yüzde",
+  ozel: "Özel Anlaşma",
+  komisyonsuz: "Komisyonsuz",
+};
+export const HAK_EDIS_KOSULU: Record<string, string> = {
+  islem_tamamlandi: "İşlem tamamlandığında",
+  tahsilat_onaylandi: "Tahsilat onaylandığında",
+};
+/** "₺4.000 / satış", "%3 · son fiyat" */
+export function komisyonDegeri(model: string | null, tutarDeger: number | null, yuzde: number | null, aciklama?: string | null) {
+  if (model === "sabit") return `${tl(tutarDeger)} / satış`;
+  if (model === "yuzde") return `%${String(yuzde ?? 0).replace(".", ",")} · son fiyat`;
+  if (model === "komisyonsuz") return "Tanıtım ortaklığı";
+  if (model === "ozel") return aciklama || (tutarDeger ? `${tl(tutarDeger)} / satış` : "Özel");
+  return "—";
+}
+
+export const KOMISYON_DURUM: Record<string, [string, string]> = {
+  bekleyen: ["Bekliyor", "t-gray"],
+  hak_edildi: ["Hak Edildi", "t-gold"],
+  odendi: ["Ödendi", "t-green"],
+  iptal: ["İptal", "t-gray"],
+  itiraz: ["İtiraz Edildi", "t-red"],
+};
+export const komisyonEtiketi = (durum: string, itiraz?: boolean) => KOMISYON_DURUM[itiraz ? "itiraz" : durum] ?? ["—", "t-gray"];
+
+export const ODEME_KAYIT_DURUM: Record<string, [string, string]> = {
+  onay_bekliyor: ["Onay Bekliyor", "t-orange"],
+  odendi: ["Ödendi", "t-green"],
+  reddedildi: ["Reddedildi", "t-red"],
+};
+
+export const YONLENDIRME_DURUM: Record<string, [string, string]> = {
+  degerlendirme: ["Değerlendiriliyor", "t-gray"],
+  randevu: ["Randevu Aşamasında", "t-blue"],
+  satis: ["Satış Gerçekleşti", "t-green"],
+  sonuclanmadi: ["Sonuçlanmadı", "t-red"],
+};
+
+export const RANDEVU_YERLERI = ["Görüşme Odası", "Muayene Odası 1", "Muayene Odası 2", "Ameliyathane", "Görüntülü"] as const;
+export const IPTAL_NEDENLERI = ["Müşteri talebi", "Doktor uygun değil", "Müşteri gelmedi", "Sağlık durumu", "Diğer"] as const;
+/** Liste ve takvimdeki randevu durumu: Planlandı, Gerçekleşti, Gelmedi, İptal */
+export function randevuDurumu(durum: string, iptalNedeni?: string | null): [string, string] {
+  if (durum === "iptal") return iptalNedeni === "Müşteri gelmedi" ? ["Gelmedi", "t-orange"] : ["İptal", "t-red"];
+  if (durum === "tamamlandi") return ["Gerçekleşti", "t-green"];
+  if (durum === "talep_edildi") return ["Talep Edildi", "t-orange"];
+  return ["Planlandı", "t-blue"];
+}
+/** İstanbul saatine göre "YYYY-MM-DD" */
+export function gunKodu(d: Date | string | number) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date(d));
+}
+/** İstanbul saatinde (UTC+3, yaz saati yok) gün + "HH:MM" → ISO */
+export function istanbulIso(gun: string, saatDk: string) {
+  return new Date(`${gun}T${saatDk}:00+03:00`).toISOString();
+}
