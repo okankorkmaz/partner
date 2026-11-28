@@ -5,7 +5,24 @@ import Link from "next/link";
 import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
 import { davetiKabulEt, type DavetDurumu } from "../eylemler";
 
-export function DavetFormu({ token, eposta, sonTarih, rolAdi }: { token: string; eposta: string; sonTarih: string; rolAdi: string }) {
+export function DavetFormu({
+  token,
+  eposta,
+  sonTarih,
+  rolAdi,
+  adSoyad,
+  telefon,
+}: {
+  token: string;
+  eposta: string;
+  sonTarih: string;
+  rolAdi: string;
+  adSoyad?: string | null;
+  telefon?: string | null;
+}) {
+  const parcalar = (adSoyad ?? "").trim().split(/\s+/).filter(Boolean);
+  const ilkSoyad = parcalar.length > 1 ? parcalar.pop()! : "";
+  const ilkAd = parcalar.join(" ");
   const [d, gonder, bekliyor] = useActionState<DavetDurumu, FormData>(davetiKabulEt, {});
   const a = d.alan ?? {};
 
@@ -37,12 +54,12 @@ export function DavetFormu({ token, eposta, sonTarih, rolAdi }: { token: string;
       <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-[18px]">
         <div>
           <label className="lbl" htmlFor="ad">Ad <span className="req">*</span></label>
-          <input className="inp" id="ad" name="ad" defaultValue={d.deger?.ad} autoComplete="given-name" aria-invalid={a.ad || undefined} />
+          <input className="inp" id="ad" name="ad" defaultValue={d.deger?.ad ?? ilkAd} autoComplete="given-name" aria-invalid={a.ad || undefined} />
           {a.ad && <p className="errm">Ad zorunludur.</p>}
         </div>
         <div>
           <label className="lbl" htmlFor="soyad">Soyad <span className="req">*</span></label>
-          <input className="inp" id="soyad" name="soyad" defaultValue={d.deger?.soyad} autoComplete="family-name" aria-invalid={a.soyad || undefined} />
+          <input className="inp" id="soyad" name="soyad" defaultValue={d.deger?.soyad ?? ilkSoyad} autoComplete="family-name" aria-invalid={a.soyad || undefined} />
           {a.soyad && <p className="errm">Soyad zorunludur.</p>}
         </div>
         <div>
@@ -52,7 +69,7 @@ export function DavetFormu({ token, eposta, sonTarih, rolAdi }: { token: string;
         </div>
         <div>
           <label className="lbl" htmlFor="tel">Cep telefonu <span className="req">*</span></label>
-          <input className="inp" id="tel" name="tel" defaultValue={d.deger?.tel} inputMode="tel" placeholder="05XX XXX XX XX" autoComplete="tel" aria-invalid={a.tel || undefined} />
+          <input className="inp" id="tel" name="tel" defaultValue={d.deger?.tel ?? telefon ?? ""} inputMode="tel" placeholder="05XX XXX XX XX" autoComplete="tel" aria-invalid={a.tel || undefined} />
           {a.tel && <p className="errm">Telefonu 05XX XXX XX XX biçiminde girin.</p>}
         </div>
         <div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Kpi } from "@/components/ui";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -298,15 +299,7 @@ export function OrtakListesi({
   );
 }
 
-export function Kpi({ baslik, deger, alt, altSinif }: { baslik: string; deger: React.ReactNode; alt?: React.ReactNode; altSinif?: string }) {
-  return (
-    <div className="card px-[18px] py-4">
-      <p className="m-0 text-[13px] text-soluk">{baslik}</p>
-      <p className="h-baslik m-0 mt-1 text-[26px] font-extrabold">{deger}</p>
-      {alt && <p className={`m-0 mt-1 text-xs ${altSinif ?? "text-soluk"}`}>{alt}</p>}
-    </div>
-  );
-}
+export { Kpi };
 
 export function OrtakRozeti({ ad, buyuk }: { ad: string; buyuk?: boolean }) {
   return (

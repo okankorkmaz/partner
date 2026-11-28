@@ -100,9 +100,12 @@ function MenuIcerigi({
         href="/destek"
         title="Destek ve Hata Bildirimi"
         onClick={kapat}
-        className={`flex h-[42px] flex-none items-center gap-3 rounded-[10px] px-3 text-sm font-medium text-yan-metin no-underline hover:text-white ${dar ? "justify-center" : ""}`}
+        aria-current={aktifMi(yol, "/destek") ? "page" : undefined}
+        className={`flex h-[42px] flex-none items-center gap-3 rounded-[10px] px-3 text-sm font-medium no-underline hover:text-white ${dar ? "justify-center" : ""} ${
+          aktifMi(yol, "/destek") ? "bg-lacivert-800 text-white" : "text-yan-metin hover:bg-white/5"
+        }`}
       >
-        <MenuIkonu ad="destek" renk="#A9B4CC" />
+        <MenuIkonu ad="destek" renk={aktifMi(yol, "/destek") ? "#C9A86A" : "#A9B4CC"} />
         {!dar && <span>Destek ve Hata Bildirimi</span>}
       </Link>
       {!dar && <p className="m-0 mx-3 mt-2 text-[11px] text-[#8E9BB8]">Sürüm 1.0 · Tek şirket</p>}

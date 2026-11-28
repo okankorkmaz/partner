@@ -101,7 +101,7 @@ const DURUM_ADI: Record<string, string> = {
   sonlandirildi: "Pasif",
 };
 
-export default async function IsOrtagiKarti({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sekme?: string }> }) {
+export default async function IsOrtagiKarti({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sekme?: string; odeme?: string }> }) {
   const [{ id }, p] = await Promise.all([params, searchParams]);
   const profil = await oturumProfili();
   if (!yoneticiMi(profil)) redirect("/");
@@ -240,6 +240,7 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
             </div>
           </div>
           <DetayIslemleri
+            odemeAcik={p.odeme === "1"}
             ortak={{
               id: o.id,
               ad: o.ad,

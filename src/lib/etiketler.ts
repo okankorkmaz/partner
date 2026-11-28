@@ -150,11 +150,33 @@ export function randevuTuruSinifi(tur: string) {
 }
 export const TEKLIF_DURUMU: Record<string, [string, string]> = {
   taslak: ["Taslak", "t-gray"],
+  onay_bekliyor: ["Onay Bekliyor", "t-orange"],
   sunuldu: ["Sunuldu", "t-gold"],
   kabul: ["Kabul Edildi", "t-green"],
   ret: ["Reddedildi", "t-red"],
-  gecersiz: ["Geçersiz", "t-gray"],
+  gecersiz: ["Süresi Doldu", "t-gray"],
 };
+export const teklifNo = (n: number | null | undefined) => (n ? `TKL-${String(n).padStart(4, "0")}` : "—");
+export const tahsilatNo = (n: number | null | undefined) => (n ? `THS-${String(n).padStart(4, "0")}` : "—");
+export const destekNo = (n: number | null | undefined) => (n ? `DST-${String(n).padStart(4, "0")}` : "—");
+export const PLAN_DURUMU: Record<string, [string, string]> = {
+  odendi: ["Ödendi", "t-green"],
+  onay_bekliyor: ["Onay Bekliyor", "t-orange"],
+  kismen_odendi: ["Kısmen Ödendi", "t-blue"],
+  gecikti: ["Gecikti", "t-red"],
+  bekliyor: ["Bekliyor", "t-gray"],
+};
+export const TAHSILAT_YONTEMLERI = ["Nakit", "Havale / EFT", "Kredi kartı (fiziki POS)"] as const;
+export const PAKETLER: [string, number][] = [
+  ["FUE 3.000 greft", 120000],
+  ["FUE 4.000 greft", 165000],
+  ["FUE 5.000 greft", 195000],
+  ["DHI 3.000 greft", 140000],
+  ["Sakal ekimi", 70000],
+  ["Kaş ekimi", 45000],
+];
+export const DAHIL_HIZMETLER = ["Konaklama (2 gece)", "Havalimanı transferi", "PRP 1 seans", "Kontrol muayeneleri", "Bakım seti", "Tercüman"];
+export const ODEME_SECENEKLERI = ["Peşin", "Kapora + kalan işlem günü", "3 taksit"];
 export const TAHSILAT_DURUMU: Record<string, [string, string]> = {
   onay_bekliyor: ["Onay Bekliyor", "t-orange"],
   onaylandi: ["Onaylandı", "t-green"],
