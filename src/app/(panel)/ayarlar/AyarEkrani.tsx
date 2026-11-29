@@ -390,7 +390,7 @@ function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
             <select {...sec("dil")}>
               {DILLER.map((d) => (
                 <option key={d.kod} value={d.kod}>
-                  {d.ad}
+                  {cevir(d.ad)}
                 </option>
               ))}
             </select>

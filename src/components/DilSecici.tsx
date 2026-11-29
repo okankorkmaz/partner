@@ -5,7 +5,7 @@ import { Languages } from "lucide-react";
 import { aktifDil, cevir, DILLER } from "@/lib/i18n";
 import { dilDegistir } from "@/lib/eylemler/dil";
 
-/** Arayüz dili seçimi (Türkçe, English, Italiano, Français). Seçim çereze ve hesaba yazılır, sayfa yeni dille yeniden yüklenir. */
+/** Arayüz dili seçimi (Türkçe, İngilizce, İtalyanca, Fransızca; adlar etkin dile çevrilir). Seçim çereze ve hesaba yazılır, sayfa yeni dille yeniden yüklenir. */
 export function DilSecici({ koyu = false, menu = false }: { koyu?: boolean; menu?: boolean }) {
   const [bekliyor, baslat] = useTransition();
   const etkin = aktifDil();
@@ -33,7 +33,7 @@ export function DilSecici({ koyu = false, menu = false }: { koyu?: boolean; menu
               onClick={() => sec(d.kod)}
               className={`rounded-lg border px-2 py-1.5 text-[13px] font-semibold ${d.kod === etkin ? "border-lacivert-900 bg-lacivert-900 text-white" : "border-cizgi bg-white text-metin hover:bg-[#F4F5F8]"}`}
             >
-              {d.ad}
+              {cevir(d.ad)}
             </button>
           ))}
         </div>
@@ -51,7 +51,7 @@ export function DilSecici({ koyu = false, menu = false }: { koyu?: boolean; menu
         <button
           key={d.kod}
           type="button"
-          title={d.ad}
+          title={cevir(d.ad)}
           aria-pressed={d.kod === etkin}
           disabled={bekliyor}
           onClick={() => sec(d.kod)}

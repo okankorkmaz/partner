@@ -59,7 +59,7 @@ export const ITALYANCA: Record<string, string> = {
   "Ayarlar kaydedildi. Değişiklik denetim kaydına yazıldı.": "Impostazioni salvate. La modifica è stata registrata nel registro di audit.",
   "BÖLGE VE BİÇİM": "AREA E FORMATO",
   "Arayüz dili": "Lingua dell'interfaccia",
-  "Türkçe": "Türkçe",
+  "Türkçe": "Turco",
   "Saat dilimi": "Fuso orario",
   "İstanbul (UTC+3)": "Istanbul (UTC+3)",
   "Para birimi": "Valuta",
