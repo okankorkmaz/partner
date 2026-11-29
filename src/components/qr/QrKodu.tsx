@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { Copy, Download, Printer, QrCode, RefreshCw } from "lucide-react";
 import { qrKoduYenile } from "@/lib/eylemler/ortak";
+import { useMarka } from "@/components/MarkaSaglayici";
 
 const LACIVERT = "#0F1E3D";
 
@@ -31,6 +32,7 @@ export function QrKodu({
   aciklama?: string;
 }) {
   const router = useRouter();
+  const marka = useMarka();
   const [adres, setAdres] = useState("");
   const [svg, setSvg] = useState("");
   const [png, setPng] = useState("");
@@ -64,7 +66,7 @@ export function QrKodu({
 <style>@page{size:A5;margin:12mm}body{font-family:system-ui,sans-serif;color:${LACIVERT};text-align:center;margin:0;padding:24px}
 h1{font-size:26px;margin:0 0 6px}p{margin:0 0 6px;font-size:15px;line-height:1.5;color:#46516A}.qr{width:300px;height:300px;margin:22px auto;padding:14px;border:3px solid #C9A86A;border-radius:18px}
 .qr img{width:100%;height:100%}.alt{font-size:13px;color:#8A93A6;margin-top:14px}.marka{font-weight:800;font-size:18px;letter-spacing:.3px;margin-bottom:18px}</style></head>
-<body><div class="marka">Proje 1</div><h1>Ücretsiz saç analizi</h1><p>Telefonunuzun kamerasıyla okutun, formu doldurun.</p><p>Uzman ekibimiz sizi arasın.</p>
+<body><div class="marka">${kacis(marka)}</div><h1>Ücretsiz saç analizi</h1><p>Telefonunuzun kamerasıyla okutun, formu doldurun.</p><p>Uzman ekibimiz sizi arasın.</p>
 <div class="qr"><img src="${png}" alt="QR kod"></div><p><strong>${kacis(ortak)}</strong></p><p class="alt">${kacis(adres)}</p>
 <script>window.onload=function(){window.focus();window.print();}</script></body></html>`);
     w.document.close();

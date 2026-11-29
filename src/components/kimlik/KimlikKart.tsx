@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, Clock3 } from "lucide-react";
 import { LogoIsaret } from "../Logo";
+import { MarkaAdi } from "../MarkaSaglayici";
 
 /** Şifre ve davet ekranları için ortalanmış kart düzeni. */
 export function KimlikKart({
@@ -16,7 +17,7 @@ export function KimlikKart({
     <div className="flex min-h-dvh flex-col items-center justify-center gap-7 bg-zemin px-5 py-12 text-metin">
       <Link href="/giris" className="flex items-center gap-3 text-metin no-underline hover:text-metin">
         <LogoIsaret boyut={40} ters />
-        <span className="h-baslik text-xl font-extrabold">Proje 1</span>
+        <span className="h-baslik text-xl font-extrabold"><MarkaAdi /></span>
       </Link>
       <main
         className={`card w-full overflow-hidden ${genis ? "max-w-[600px]" : "max-w-[440px] p-7 sm:p-9"}`}
