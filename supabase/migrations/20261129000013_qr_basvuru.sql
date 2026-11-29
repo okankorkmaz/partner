@@ -6,7 +6,7 @@
 --    olarak (kaynak = 'berber') aday havuzuna düşer; komisyon akışı aynıdır.
 --  * KVKK açık rıza zamanı saklanır.
 --  * Kötüye kullanıma karşı IP (özet) ve kod başına saatlik sınır.
--- Bu dosya 011 (aday analizi) uygulanmış olsun olmasın çalışır.
+-- 011 (aday analizi) ve 012 (teklif kalemleri, döviz) sonrasında uygulanır; onlara bağımlı değildir.
 -- =====================================================================
 
 alter table public.musteriler
