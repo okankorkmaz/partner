@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import { cevir } from "@/lib/i18n";
 
 export const DONEMLER: [string, string][] = [
   ["bu-ay", "Bu ay"],
@@ -14,7 +15,7 @@ export function DonemSecici({ deger }: { deger: string }) {
   const yol = usePathname();
   return (
     <>
-      <label htmlFor="donem" className="sr-only-tr">Dönem</label>
+      <label htmlFor="donem" className="sr-only-tr">{cevir("Dönem")}</label>
       <select
         id="donem"
         className="inp w-auto font-medium"
@@ -23,7 +24,7 @@ export function DonemSecici({ deger }: { deger: string }) {
       >
         {DONEMLER.map(([k, ad]) => (
           <option key={k} value={k}>
-            {ad}
+            {cevir(ad)}
           </option>
         ))}
       </select>

@@ -1,3 +1,4 @@
+import { cevir } from "@/lib/i18n";
 /**
  * Saç dökülme derecesi çizimleri (başın üstten görünüşü, alın yukarıda).
  * Norwood 1-7 (erkek) ve Ludwig 1-3 (kadın) için sade, özgün SVG'ler.
@@ -41,7 +42,7 @@ function Bas({ id, children }: { id: string; children: React.ReactNode }) {
       {/* burun ucu (önü gösterir) */}
       <path d="M46 10.5 L50 4 L54 10.5 Z" fill={TEN} stroke={CIZGI} strokeWidth="1" strokeLinejoin="round" />
       <ellipse cx="50" cy="50" rx="32" ry="40" fill={SAC} />
-      <g clipPath={`url(#${id})`}>{children}</g>
+      <g clipPath={`url(#${id})`}>{cevir(children)}</g>
       <ellipse cx="50" cy="50" rx="32" ry="40" fill="none" stroke={CIZGI} strokeWidth="1.2" />
     </svg>
   );

@@ -12,6 +12,7 @@ import { IsOrtagiPaneli, type IsOrtagiPaneliVeri } from "@/components/ana-sayfa/
 import { MusteriPaneli } from "@/components/ana-sayfa/MusteriPaneli";
 import { DonemSecici } from "@/components/ana-sayfa/DonemSecici";
 import type { AnaSayfaOzeti, OrtakYonlendirmeleri, PersonelOzeti } from "@/components/ana-sayfa/tipler";
+import { cevir } from "@/lib/i18n";
 
 export default async function AnaSayfa({ searchParams }: { searchParams: Promise<{ donem?: string }> }) {
   const { donem: d } = await searchParams;
@@ -48,10 +49,10 @@ export default async function AnaSayfa({ searchParams }: { searchParams: Promise
         aciklama={
           personel ? (
             <>
-              Hoş geldiniz {hitapliAd(profil)}. {kapsam} {metin} dönemi özeti.
+              {cevir("Hoş geldiniz {0}. {1} {2} dönemi özeti.", hitapliAd(profil), kapsam, metin)}
             </>
           ) : (
-            <>Hoş geldiniz {hitapliAd(profil)}.</>
+            <>{cevir("Hoş geldiniz {0}.", hitapliAd(profil))}</>
           )
         }
       >
@@ -60,11 +61,11 @@ export default async function AnaSayfa({ searchParams }: { searchParams: Promise
             <DonemSecici deger={donem} />
             <Link className="btn btn-s" href="/raporlar">
               <MenuIkonu ad="raporlar" boyut={18} />
-              Raporlar
+              {cevir("Raporlar")}
             </Link>
             <Link className="btn btn-p" href="/musteriler?yeni=1">
               <Plus />
-              Yeni Müşteri
+              {cevir("Yeni Müşteri")}
             </Link>
           </>
         )}

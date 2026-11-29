@@ -4,8 +4,9 @@ import { Check, Lock, Minus } from "lucide-react";
 import { oturumProfili, yoneticiMi } from "@/lib/oturum";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { SayfaBasligi } from "@/components/ui";
+import { cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Rol ve Yetki Yönetimi" };
+export const generateMetadata = () => ({ title: cevir("Rol ve Yetki Yönetimi") });
 
 const YETKILER = ["Görüntüleme", "Oluşturma", "Düzenleme", "Silme", "Onaylama", "Dışa Aktarma", "Yönetme"];
 const HARF: Record<string, number> = { G: 0, O: 1, D: 2, S: 3, N: 4, A: 5, Y: 6 };
@@ -103,15 +104,15 @@ export default async function YetkiSayfasi({ searchParams }: { searchParams: Pro
         aciklama="Roller ve rollere bağlı yetki profilleri. Yetkiler veritabanı güvenlik kurallarıyla uygulanır."
         konum={[{ ad: "Ana Sayfa", yol: "/" }, { ad: "Kullanıcılar ve Yetkiler", yol: "/kullanicilar" }, { ad: sekme === "rol" ? "Rol Yönetimi" : "Yetki Profilleri" }]}
       />
-      <nav aria-label="Kullanıcılar ve Yetkiler bölümleri" className="flex flex-wrap border-b border-cizgi">
+      <nav aria-label={cevir("Kullanıcılar ve Yetkiler bölümleri")} className="flex flex-wrap border-b border-cizgi">
         <Link className="tab no-underline" href="/kullanicilar">
-          Kullanıcılar
+          {cevir("Kullanıcılar")}
         </Link>
         <Link className="tab no-underline" href="/kullanicilar/yetkiler" aria-current={sekme === "rol" ? "page" : undefined}>
-          Rol Yönetimi
+          {cevir("Rol Yönetimi")}
         </Link>
         <Link className="tab no-underline" href="/kullanicilar/yetkiler?sekme=profil" aria-current={sekme === "profil" ? "page" : undefined}>
-          Yetki Profilleri
+          {cevir("Yetki Profilleri")}
         </Link>
       </nav>
 
@@ -120,22 +121,22 @@ export default async function YetkiSayfasi({ searchParams }: { searchParams: Pro
           {ROLLER.map((r) => (
             <article key={r.kod} className={`card flex flex-col gap-3 p-5 ${r.kod === "musteri" ? "opacity-60" : ""}`}>
               <div className="flex items-start justify-between gap-2">
-                <h2 className="h-baslik m-0 text-[17px] font-bold">{r.ad}</h2>
-                <span className={`tag ${r.sinif}`}>{r.rozet}</span>
+                <h2 className="h-baslik m-0 text-[17px] font-bold">{cevir(r.ad)}</h2>
+                <span className={`tag ${r.sinif}`}>{cevir(r.rozet)}</span>
               </div>
-              <p className="m-0 text-[13px] leading-normal text-soluk">{r.aciklama}</p>
+              <p className="m-0 text-[13px] leading-normal text-soluk">{cevir(r.aciklama)}</p>
               <ul className="m-0 flex flex-col gap-1.5 p-0 text-[13px] text-ikincil">
                 {r.maddeler.map((m) => (
                   <li key={m} className="flex gap-2">
-                    <Check className="mt-0.5 h-3.5 w-3.5 flex-none text-altin-600" /> {m}
+                    <Check className="mt-0.5 h-3.5 w-3.5 flex-none text-altin-600" /> {cevir(m)}
                   </li>
                 ))}
               </ul>
               <div className="mt-auto flex items-center justify-between gap-2 border-t border-cizgi pt-3">
-                <span className="text-[13px] font-semibold">{r.kod === "musteri" ? "—" : `${sayilar[r.kod] ?? 0} kullanıcı`}</span>
+                <span className="text-[13px] font-semibold">{cevir(r.kod === "musteri" ? "—" : `${sayilar[r.kod] ?? 0} kullanıcı`)}</span>
                 {r.kod !== "musteri" && r.kod !== "ana_yonetici" && (
                   <Link className="btn btn-s btn-sm no-underline" href={`/kullanicilar/yetkiler?sekme=profil&profil=${r.kod}`}>
-                    Yetki profilini aç
+                    {cevir("Yetki profilini aç")}
                   </Link>
                 )}
               </div>
@@ -144,7 +145,7 @@ export default async function YetkiSayfasi({ searchParams }: { searchParams: Pro
         </div>
       ) : (
         <div className="flex flex-wrap items-start gap-5">
-          <nav aria-label="Yetki profilleri" className="card flex w-full gap-1 overflow-x-auto p-2 md:w-60 md:flex-none md:flex-col md:gap-0.5">
+          <nav aria-label={cevir("Yetki profilleri")} className="card flex w-full gap-1 overflow-x-auto p-2 md:w-60 md:flex-none md:flex-col md:gap-0.5">
             {PROFILLER.map((x) => {
               const aktif = x.kod === secili.kod;
               return (
@@ -155,8 +156,8 @@ export default async function YetkiSayfasi({ searchParams }: { searchParams: Pro
                   className={`flex flex-none items-center justify-between gap-2 whitespace-nowrap rounded-[10px] px-3 py-2.5 no-underline ${aktif ? "bg-lacivert-900 text-white" : "text-metin hover:bg-zemin"}`}
                 >
                   <span className="flex flex-col">
-                    <span className="text-sm font-semibold">{x.ad}</span>
-                    <span className={`text-xs ${aktif ? "text-yan-metin" : "text-soluk"}`}>{sayilar[x.kod] ?? 0} kullanıcı</span>
+                    <span className="text-sm font-semibold">{cevir(x.ad)}</span>
+                    <span className={`text-xs ${aktif ? "text-yan-metin" : "text-soluk"}`}>{cevir("{0} kullanıcı", sayilar[x.kod] ?? 0)}</span>
                   </span>
                   {x.kod === "ana_yonetici" && <Lock className={`h-4 w-4 ${aktif ? "text-altin-500" : "text-silik"}`} />}
                 </Link>
@@ -166,19 +167,19 @@ export default async function YetkiSayfasi({ searchParams }: { searchParams: Pro
           <section className="card min-w-0 flex-[999_1_600px] overflow-hidden">
             <div className="flex flex-wrap items-start justify-between gap-3 p-5">
               <div>
-                <h2 className="h-baslik m-0 text-lg font-bold">{secili.ad}</h2>
-                <p className="m-0 mt-0.5 text-[13px] text-soluk">{secili.aciklama}</p>
+                <h2 className="h-baslik m-0 text-lg font-bold">{cevir(secili.ad)}</h2>
+                <p className="m-0 mt-0.5 text-[13px] text-soluk">{cevir(secili.aciklama)}</p>
               </div>
-              {tam ? <span className="tag t-navy">Tam yetki · değiştirilemez</span> : <span className="tag t-gray">Role göre sabit</span>}
+              {tam ? <span className="tag t-navy">{cevir("Tam yetki · değiştirilemez")}</span> : <span className="tag t-gray">{cevir("Role göre sabit")}</span>}
             </div>
             <div className="overflow-x-auto">
               <table className="tb">
                 <thead>
                   <tr>
-                    <th>Modül</th>
+                    <th>{cevir("Modül")}</th>
                     {YETKILER.map((y) => (
                       <th key={y} className="text-center">
-                        {y}
+                        {cevir(y)}
                       </th>
                     ))}
                   </tr>
@@ -191,7 +192,7 @@ export default async function YetkiSayfasi({ searchParams }: { searchParams: Pro
               </table>
             </div>
             <p className="m-0 border-t border-cizgi px-5 py-3.5 text-xs text-soluk">
-              Bu sürümde yetkiler role göre sabittir ve veritabanı güvenlik kurallarıyla uygulanır. Profil düzenleme ve kullanıcıya özel yetki tanımlama sonraki sürümde eklenecek.
+              {cevir("Bu sürümde yetkiler role göre sabittir ve veritabanı güvenlik kurallarıyla uygulanır. Profil düzenleme ve kullanıcıya özel yetki tanımlama sonraki sürümde eklenecek.")}
             </p>
           </section>
         </div>
@@ -205,21 +206,21 @@ function GrupSatirlari({ grup, satirlar, acik }: { grup: string; satirlar: [stri
     <>
       <tr>
         <td colSpan={8} className="bg-zemin py-2 text-[11px] font-bold tracking-wider text-soluk">
-          {grup}
+          {cevir(grup)}
         </td>
       </tr>
       {satirlar.map(([modul, uygulanir, not]) => (
         <tr key={modul}>
           <td>
-            <span className="font-semibold">{modul}</span>
-            {not && <div className="text-xs text-soluk">{not}</div>}
+            <span className="font-semibold">{cevir(modul)}</span>
+            {not && <div className="text-xs text-soluk">{cevir(not)}</div>}
           </td>
           {YETKILER.map((y, i) => {
             const uygun = uygulanir.split("").some((h) => HARF[h] === i);
             return (
               <td key={y} className="text-center">
                 {!uygun ? (
-                  <span aria-label="Uygulanmaz" className="text-silik">
+                  <span aria-label={cevir("Uygulanmaz")} className="text-silik">
                     —
                   </span>
                 ) : acik(modul, i, uygulanir) ? (

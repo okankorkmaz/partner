@@ -16,6 +16,7 @@ import {
 } from "@/lib/etiketler";
 import type { AdayAnalizi } from "@/lib/eylemler/musteri";
 import { supabaseTarayici } from "@/lib/supabase/tarayici";
+import { cevir } from "@/lib/i18n";
 
 export const BOS_ANALIZ: AdayAnalizi = {
   sac_dokulme_derecesi: "",
@@ -71,7 +72,7 @@ export function AdayAnaliziAlanlari({
   return (
     <>
       <fieldset className="m-0 border-0 p-0">
-        <legend className="lbl">Saç dökülme derecesi (Norwood)</legend>
+        <legend className="lbl">{cevir("Saç dökülme derecesi (Norwood)")}</legend>
         <div className="flex flex-wrap gap-1.5" role="group">
           {NORWOOD_DERECELERI.map((d) => {
             const secili = deger.sac_dokulme_derecesi === d;
@@ -85,76 +86,76 @@ export function AdayAnaliziAlanlari({
                   secili ? "border-lacivert-900 bg-lacivert-900 text-white" : "border-girdi bg-white text-metin hover:bg-zemin"
                 }`}
               >
-                {d}
+                {cevir(d)}
               </button>
             );
           })}
         </div>
-        <p className="hint">1 hafif çekilme, 7 ileri düzey açıklık.</p>
+        <p className="hint">{cevir("1 hafif çekilme, 7 ileri düzey açıklık.")}</p>
       </fieldset>
       <div className="grid gap-[18px] sm:grid-cols-2">
         <div>
           <label className="lbl" htmlFor={`${onek}-sure`}>
-            Dökülme süresi
+            {cevir("Dökülme süresi")}
           </label>
           <select className="inp" id={`${onek}-sure`} value={deger.dokulme_suresi_yil} onChange={set("dokulme_suresi_yil")}>
-            <option value="">Seçin</option>
+            <option value="">{cevir("Seçin")}</option>
             {DOKULME_SURESI_SECENEKLERI.map(([k, ad]) => (
               <option key={k} value={k}>
-                {ad}
+                {cevir(ad)}
               </option>
             ))}
           </select>
         </div>
         <div>
           <label className="lbl" htmlFor={`${onek}-zaman`}>
-            İşlem zamanı tercihi
+            {cevir("İşlem zamanı tercihi")}
           </label>
           <select className="inp" id={`${onek}-zaman`} value={deger.islem_zamani} onChange={set("islem_zamani")}>
-            <option value="">Seçin</option>
+            <option value="">{cevir("Seçin")}</option>
             {Object.entries(ISLEM_ZAMANI).map(([k, ad]) => (
               <option key={k} value={k}>
-                {ad}
+                {cevir(ad)}
               </option>
             ))}
           </select>
         </div>
         <div>
           <label className="lbl" htmlFor={`${onek}-teknik`}>
-            Tercih edilen teknik
+            {cevir("Tercih edilen teknik")}
           </label>
           <select className="inp" id={`${onek}-teknik`} value={deger.tercih_edilen_teknik} onChange={set("tercih_edilen_teknik")}>
-            <option value="">Seçin</option>
+            <option value="">{cevir("Seçin")}</option>
             {Object.entries(TEKNIK_ADI).map(([k, ad]) => (
               <option key={k} value={k}>
-                {ad}
+                {cevir(ad)}
               </option>
             ))}
           </select>
         </div>
         <div>
           <label className="lbl" htmlFor={`${onek}-dil`}>
-            İletişim dili
+            {cevir("İletişim dili")}
           </label>
           <select className="inp" id={`${onek}-dil`} value={deger.dil} onChange={set("dil")}>
-            <option value="">Seçin</option>
+            <option value="">{cevir("Seçin")}</option>
             {DIL_SECENEKLERI.map((d) => (
               <option key={d} value={d}>
-                {d}
+                {cevir(d)}
               </option>
             ))}
-            {deger.dil && !DIL_SECENEKLERI.includes(deger.dil) && <option value={deger.dil}>{deger.dil}</option>}
+            {deger.dil && !DIL_SECENEKLERI.includes(deger.dil) && <option value={deger.dil}>{cevir(deger.dil)}</option>}
           </select>
         </div>
         <div className="sm:col-span-2">
           <label className="lbl" htmlFor={`${onek}-ulke`}>
-            Ülke
+            {cevir("Ülke")}
           </label>
           <input
             className="inp"
             id={`${onek}-ulke`}
             list={`${onek}-ulkeler`}
-            placeholder="Örn. Almanya"
+            placeholder={cevir("Örn. Almanya")}
             value={deger.ulke}
             onChange={set("ulke")}
             autoComplete="off"
@@ -194,7 +195,7 @@ export function FotografAlanlari({
 
   return (
     <fieldset className="m-0 border-0 p-0">
-      <legend className="lbl">Fotoğraflar</legend>
+      <legend className="lbl">{cevir("Fotoğraflar")}</legend>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {FOTO_ACILARI.map(([aci, ad]) => {
           const src = onizleme[aci] ?? mevcut[aci];
@@ -206,7 +207,7 @@ export function FotografAlanlari({
               >
                 {src ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={src} alt={`${ad} fotoğrafı`} className="h-full w-full object-cover" />
+                  <img src={src} alt={cevir(`${ad} fotoğrafı`)} className="h-full w-full object-cover" />
                 ) : (
                   <ImagePlus className="h-6 w-6" aria-hidden />
                 )}
@@ -226,12 +227,12 @@ export function FotografAlanlari({
                 />
               </label>
               <div className="flex items-center justify-between gap-1 text-xs text-soluk">
-                <span>{ad}</span>
+                <span>{cevir(ad)}</span>
                 {(secim[aci] || (mevcut[aci] && sil)) && (
                   <button
                     type="button"
                     className="btn btn-t btn-sm btn-ikon h-6 w-6 min-w-0 p-0"
-                    aria-label={`${ad} fotoğrafını kaldır`}
+                    aria-label={cevir(`${ad} fotoğrafını kaldır`)}
                     onClick={() => {
                       if (secim[aci]) {
                         const s = { ...secim };
@@ -248,7 +249,7 @@ export function FotografAlanlari({
           );
         })}
       </div>
-      {hata ? <p className="errm">{hata}</p> : <p className="hint">Ön, arka, sol ve sağ açılardan. JPG, PNG veya WEBP, en fazla 8 MB.</p>}
+      {hata ? <p className="errm">{cevir(hata)}</p> : <p className="hint">{cevir("Ön, arka, sol ve sağ açılardan. JPG, PNG veya WEBP, en fazla 8 MB.")}</p>}
     </fieldset>
   );
 }

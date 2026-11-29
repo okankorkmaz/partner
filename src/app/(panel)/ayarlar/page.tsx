@@ -5,8 +5,9 @@ import { HataDurum } from "@/components/ui";
 import { suAn } from "@/lib/etiketler";
 import type { GenelAyar, SirketAyari } from "@/lib/eylemler/ayar";
 import { AyarEkrani, type Bolum, type DenetimSatiri, type Etiket, type OzelAlan } from "./AyarEkrani";
+import { cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Ayarlar" };
+export const generateMetadata = () => ({ title: cevir("Ayarlar") });
 
 const BOLUMLER: Bolum[] = ["sirket", "genel", "etiket", "alan", "denetim"];
 

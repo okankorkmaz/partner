@@ -8,6 +8,7 @@ import { gunKodu, saat } from "@/lib/etiketler";
 import { useBilgi } from "@/components/pencere";
 import { cakisanlar as cakismaHesapla, type RandevuSatiri, type Secenekler } from "./ortak";
 import { DoktorPenceresi, RandevuDetayi, RandevuFormu } from "./Formlar";
+import { cevir } from "@/lib/i18n";
 
 const AY_UZUN = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 const GUN_KISA = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -30,7 +31,7 @@ const saatOndalik = (iso: string) => {
   const [h, m] = saat(iso).split(":").map(Number);
   return h + m / 60;
 };
-const gunAy = (g: string) => `${Number(g.slice(8))} ${AY_UZUN[Number(g.slice(5, 7)) - 1]}`;
+const gunAy = (g: string) => `${Number(g.slice(8))} ${cevir(AY_UZUN[Number(g.slice(5, 7)) - 1])}`;
 
 type Gorunum = "gun" | "hafta" | "ay";
 
@@ -84,11 +85,11 @@ export function Takvim({
   const haftaSonu = gunEkle(bas, 6);
   const aralik =
     gorunum === "gun"
-      ? `${gunAy(gun)} ${gun.slice(0, 4)}, ${GUN_UZUN[haftaGunu(gun)]}`
+      ? `${gunAy(gun)} ${gun.slice(0, 4)}, ${cevir(GUN_UZUN[haftaGunu(gun)])}`
       : gorunum === "ay"
-        ? `${AY_UZUN[Number(gun.slice(5, 7)) - 1]} ${gun.slice(0, 4)}`
+        ? `${cevir(AY_UZUN[Number(gun.slice(5, 7)) - 1])} ${gun.slice(0, 4)}`
         : bas.slice(5, 7) === haftaSonu.slice(5, 7)
-          ? `${Number(bas.slice(8))}–${Number(haftaSonu.slice(8))} ${AY_UZUN[Number(bas.slice(5, 7)) - 1]} ${bas.slice(0, 4)}`
+          ? `${Number(bas.slice(8))}–${Number(haftaSonu.slice(8))} ${cevir(AY_UZUN[Number(bas.slice(5, 7)) - 1])} ${bas.slice(0, 4)}`
           : `${gunAy(bas)} – ${gunAy(haftaSonu)} ${haftaSonu.slice(0, 4)}`;
 
   const personelListesi = [
@@ -137,23 +138,23 @@ export function Takvim({
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="h-baslik m-0 mb-1.5 text-2xl font-extrabold leading-tight sm:text-[28px]">Randevular</h1>
-          <p className="m-0 text-sm text-soluk">Ön görüşme, doktor muayenesi ve saç ekimi işlemi takvimi.</p>
+          <h1 className="h-baslik m-0 mb-1.5 text-2xl font-extrabold leading-tight sm:text-[28px]">{cevir("Randevular")}</h1>
+          <p className="m-0 text-sm text-soluk">{cevir("Ön görüşme, doktor muayenesi ve saç ekimi işlemi takvimi.")}</p>
         </div>
         <div className="flex flex-wrap gap-2.5">
           {yonetici && (
             <button className="btn btn-s" type="button" onClick={() => setDoktorlar(true)}>
               <Stethoscope />
-              Doktorlar
+              {cevir("Doktorlar")}
             </button>
           )}
           <Link className="btn btn-s" href="/randevular/liste">
             <List />
-            Liste Görünümü
+            {cevir("Liste Görünümü")}
           </Link>
           <button className="btn btn-p" type="button" onClick={() => setForm({ kayit: null })}>
             <Plus />
-            Yeni Randevu
+            {cevir("Yeni Randevu")}
           </button>
         </div>
       </div>
@@ -162,10 +163,10 @@ export function Takvim({
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-[#F2C4BF] bg-[#FBE7E5] px-4 py-3 text-sm text-[#7A1C14]">
           <AlertTriangle className="h-[18px] w-[18px]" />
           <span className="flex-1">
-            <strong>{cakismaSayisi} çakışma:</strong> {ilkCakisma.gorevli_adi ?? ilkCakisma.yer}, {gunAy(gunKodu(ilkCakisma.baslangic))} {saat(ilkCakisma.baslangic)} civarında aynı doktor veya oda için birden fazla randevu var.
+            <strong>{cevir("{0} çakışma:", cakismaSayisi)}</strong> {cevir(ilkCakisma.gorevli_adi ?? ilkCakisma.yer)}, {cevir(gunAy(gunKodu(ilkCakisma.baslangic)))} {cevir(saat(ilkCakisma.baslangic))}{cevir(" civarında aynı doktor veya oda için birden fazla randevu var.")}
           </span>
           <button className="btn btn-s btn-sm" type="button" onClick={() => setSecili(ilkCakisma.id)}>
-            İncele
+            {cevir("İncele")}
           </button>
         </div>
       )}
@@ -177,26 +178,26 @@ export function Takvim({
               <ChevronLeft />
             </Link>
             <Link className="btn btn-s btn-sm" href={adres({ t: bugun })}>
-              Bugün
+              {cevir("Bugün")}
             </Link>
             <Link className="btn btn-s btn-sm btn-ikon" href={adres({ t: sonraki })} aria-label="Sonraki">
               <ChevronRight />
             </Link>
           </div>
-          <h2 className="h-baslik m-0 text-lg font-bold">{aralik}</h2>
+          <h2 className="h-baslik m-0 text-lg font-bold">{cevir(aralik)}</h2>
           <span className="flex-1" />
           <label htmlFor="tk-p" className="sr-only-tr">
-            Doktor veya görevli
+            {cevir("Doktor veya görevli")}
           </label>
           <select id="tk-p" className="inp w-auto min-w-[200px]" value={personel} onChange={(e) => router.push(adres({ p: e.target.value }))}>
-            <option value="">Tüm doktor ve görevliler</option>
+            <option value="">{cevir("Tüm doktor ve görevliler")}</option>
             {personelListesi.map((p) => (
               <option key={p.k} value={p.k}>
-                {p.ad}
+                {cevir(p.ad)}
               </option>
             ))}
           </select>
-          <div role="group" aria-label="Takvim görünümü" className="flex overflow-hidden rounded-[10px] border border-girdi bg-white">
+          <div role="group" aria-label={cevir("Takvim görünümü")} className="flex overflow-hidden rounded-[10px] border border-girdi bg-white">
             {(
               [
                 ["gun", "Gün"],
@@ -210,7 +211,7 @@ export function Takvim({
                 aria-pressed={gorunum === k}
                 className={`flex h-9 items-center px-3.5 text-[13px] font-semibold no-underline ${gorunum === k ? "bg-lacivert-900 text-white hover:text-white" : "bg-white text-lacivert-600"}`}
               >
-                {a}
+                {cevir(a)}
               </Link>
             ))}
           </div>
@@ -219,12 +220,12 @@ export function Takvim({
           {Object.entries(STIL).map(([ad, s]) => (
             <span key={ad} className="flex items-center gap-1.5">
               <span className="h-3 w-3 rounded-[3px]" style={{ background: s.bg, borderLeft: `3px solid ${s.bl}` }} />
-              {ad}
+              {cevir(ad)}
             </span>
           ))}
           <span className="flex items-center gap-1.5">
             <span className="h-3 w-3 rounded-[3px] border-2 border-hata" />
-            Çakışma
+            {cevir("Çakışma")}
           </span>
         </div>
 
@@ -237,22 +238,22 @@ export function Takvim({
                   const vurgu = gorunum === "hafta" && c.bugun;
                   return (
                     <div key={c.k} className="border-l border-[#EEF0F4] px-2 py-2.5 text-center" style={{ background: vurgu ? "#0F1E3D" : "#fff" }}>
-                      <span className="block text-xs font-semibold text-soluk">{c.ust}</span>
+                      <span className="block text-xs font-semibold text-soluk">{cevir(c.ust)}</span>
                       <span className={`block font-bold ${gorunum === "hafta" ? "text-base" : "truncate text-sm"}`} style={{ color: vurgu ? "#C9A86A" : "#0F1E3D" }}>
-                        {c.alt}
+                        {cevir(c.alt)}
                       </span>
                     </div>
                   );
                 })}
               </div>
               {sutunlar.length === 0 ? (
-                <p className="m-0 px-6 py-10 text-center text-sm text-soluk">Bu gün için listelenecek doktor veya görevli yok.</p>
+                <p className="m-0 px-6 py-10 text-center text-sm text-soluk">{cevir("Bu gün için listelenecek doktor veya görevli yok.")}</p>
               ) : (
                 <div className="grid" style={{ gridTemplateColumns: `56px repeat(${sutunlar.length}, minmax(0,1fr))` }}>
                   <div>
                     {SAAT_ETIKETLERI.map((h) => (
                       <div key={h} className="h-14 border-t border-[#EEF0F4] pr-2 pt-1 text-right text-[11px] font-medium text-soluk">
-                        {h}
+                        {cevir(h)}
                       </div>
                     ))}
                   </div>
@@ -274,7 +275,7 @@ export function Takvim({
                             key={x.id}
                             type="button"
                             onClick={() => setSecili(x.id)}
-                            aria-label={`${x.ad_soyad}, ${x.tur}, ${saat(x.baslangic)}${cf ? ", çakışma" : ""}`}
+                            aria-label={cevir(`${x.ad_soyad}, ${x.tur}, ${saat(x.baslangic)}${cf ? ", çakışma" : ""}`)}
                             className="absolute flex cursor-pointer flex-col overflow-hidden rounded-lg px-2 py-1 text-left"
                             style={{
                               top,
@@ -289,11 +290,11 @@ export function Takvim({
                             }}
                           >
                             <span className="flex items-center gap-1 text-[11px] font-bold">
-                              {saat(x.baslangic)}–{saat(x.bitis)}
-                              {cf && <span className="text-hata">· Çakışma</span>}
+                              {cevir(saat(x.baslangic))}–{cevir(saat(x.bitis))}
+                              {cf && <span className="text-hata">{cevir("· Çakışma")}</span>}
                             </span>
-                            <span className="text-xs font-semibold leading-tight">{x.ad_soyad}</span>
-                            {gorunum === "hafta" && <span className="text-[11px] leading-tight opacity-85">{x.gorevli_adi}</span>}
+                            <span className="text-xs font-semibold leading-tight">{cevir(x.ad_soyad)}</span>
+                            {gorunum === "hafta" && <span className="text-[11px] leading-tight opacity-85">{cevir(x.gorevli_adi)}</span>}
                           </button>
                         );
                       })}
@@ -312,7 +313,7 @@ export function Takvim({
           <div className="grid grid-cols-7">
             {GUN_KISA.map((d) => (
               <div key={d} className="border-b border-cizgi p-2.5 text-center text-xs font-semibold text-soluk">
-                {d}
+                {cevir(d)}
               </div>
             ))}
             {Array.from({ length: Math.round((Date.parse(`${son}T12:00:00Z`) - Date.parse(`${bas}T12:00:00Z`)) / 86400000) }, (_, i) => {
@@ -339,7 +340,7 @@ export function Takvim({
                       .map(([t, n]) => (
                         <span key={t} className="flex items-center gap-[5px]">
                           <span className="h-[7px] w-[7px] rounded-full" style={{ background: stil(t).nokta }} />
-                          {n} {stil(t).kisa}
+                          {n} {cevir(stil(t).kisa)}
                         </span>
                       ))}
                   </span>

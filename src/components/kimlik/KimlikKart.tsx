@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, Clock3 } from "lucide-react";
 import { LogoIsaret } from "../Logo";
 import { MarkaAdi } from "../MarkaSaglayici";
+import { cevir } from "@/lib/i18n";
 
 /** Şifre ve davet ekranları için ortalanmış kart düzeni. */
 export function KimlikKart({
@@ -22,9 +23,9 @@ export function KimlikKart({
       <main
         className={`card w-full overflow-hidden ${genis ? "max-w-[600px]" : "max-w-[440px] p-7 sm:p-9"}`}
       >
-        {children}
+        {cevir(children)}
       </main>
-      {dipnot && <p className="m-0 text-xs text-soluk">{dipnot}</p>}
+      {dipnot && <p className="m-0 text-xs text-soluk">{cevir(dipnot)}</p>}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CheckCircle2, X } from "lucide-react";
+import { cevir } from "@/lib/i18n";
 
 function useEscKapat(acik: boolean, kapat: () => void) {
   useEffect(() => {
@@ -43,13 +44,13 @@ export function Pencere({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(15_30_61/0.45)] p-5"
       onMouseDown={(e) => e.target === e.currentTarget && kapat()}
     >
-      <div role="dialog" aria-modal="true" aria-label={baslik} className="max-h-full w-full overflow-y-auto rounded-2xl bg-white shadow-pencere" style={{ maxWidth: genislik }}>
+      <div role="dialog" aria-modal="true" aria-label={cevir(baslik)} className="max-h-full w-full overflow-y-auto rounded-2xl bg-white shadow-pencere" style={{ maxWidth: genislik }}>
         <div className="px-6 pb-1 pt-6">
-          <h2 className="h-baslik m-0 mb-2 text-lg font-bold">{baslik}</h2>
-          {aciklama && <div className="m-0 text-sm leading-relaxed text-ikincil">{aciklama}</div>}
+          <h2 className="h-baslik m-0 mb-2 text-lg font-bold">{cevir(baslik)}</h2>
+          {aciklama && <div className="m-0 text-sm leading-relaxed text-ikincil">{cevir(aciklama)}</div>}
         </div>
-        {children && <div className="px-6 pt-3">{children}</div>}
-        {altKisim && <div className="flex flex-wrap justify-end gap-2.5 px-6 py-5">{altKisim}</div>}
+        {children && <div className="px-6 pt-3">{cevir(children)}</div>}
+        {altKisim && <div className="flex flex-wrap justify-end gap-2.5 px-6 py-5">{cevir(altKisim)}</div>}
       </div>
     </div>
   );
@@ -81,15 +82,15 @@ export function Cekmece({
     <>
       <div className="flex items-start justify-between gap-3 border-b border-cizgi p-6">
         <div className="min-w-0">
-          <h2 className="h-baslik m-0 text-xl font-extrabold">{baslik}</h2>
-          {aciklama && <div className="mt-1 text-[13px] text-soluk">{aciklama}</div>}
+          <h2 className="h-baslik m-0 text-xl font-extrabold">{cevir(baslik)}</h2>
+          {aciklama && <div className="mt-1 text-[13px] text-soluk">{cevir(aciklama)}</div>}
         </div>
-        <button className="btn btn-t btn-sm btn-ikon" type="button" aria-label="Kapat" onClick={kapat}>
+        <button className="btn btn-t btn-sm btn-ikon" type="button" aria-label={cevir("Kapat")} onClick={kapat}>
           <X />
         </button>
       </div>
-      <div className="flex flex-1 flex-col gap-[18px] overflow-y-auto p-6">{children}</div>
-      {altKisim && <div className="flex flex-wrap justify-end gap-2.5 border-t border-cizgi px-6 py-4">{altKisim}</div>}
+      <div className="flex flex-1 flex-col gap-[18px] overflow-y-auto p-6">{cevir(children)}</div>
+      {altKisim && <div className="flex flex-wrap justify-end gap-2.5 border-t border-cizgi px-6 py-4">{cevir(altKisim)}</div>}
     </>
   );
   const sinif = "flex h-full w-full flex-col bg-white shadow-[-20px_0_50px_rgb(15_30_61/0.2)]";
@@ -127,7 +128,7 @@ export function useBilgi() {
       className="fixed bottom-24 right-4 z-[60] flex items-center gap-3 rounded-xl bg-lacivert-900 px-[18px] py-3.5 text-sm text-white shadow-acilir sm:bottom-6 sm:right-6"
     >
       <CheckCircle2 className="h-5 w-5 text-altin-500" />
-      {metin}
+      {cevir(metin)}
     </div>
   ) : null;
   return { goster, bilesen };
@@ -204,7 +205,7 @@ export function AcilirMenu({
       style={{ position: "fixed", top: 0, left: 0, width: genislik, visibility: "hidden" }}
       className="z-[60] rounded-xl border border-cizgi bg-white p-1.5 text-left shadow-acilir"
     >
-      {children}
+      {cevir(children)}
     </div>,
     document.body,
   );

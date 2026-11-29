@@ -22,6 +22,7 @@ import { KAYNAK_SECENEKLERI, musteriNo } from "@/lib/etiketler";
 import { cepTelefonuGecerli } from "@/lib/sifre";
 import { Cekmece, useBilgi } from "@/components/pencere";
 import type { Rol } from "@/lib/etiketler";
+import { cevir } from "@/lib/i18n";
 
 function useYeniBaglantisi() {
   const sp = useSearchParams();
@@ -40,7 +41,7 @@ export function YeniMusteriDugmesi({ kucuk }: { kucuk?: boolean }) {
       scroll={false}
     >
       <Plus />
-      Yeni Müşteri
+      {cevir("Yeni Müşteri")}
     </Link>
   );
 }
@@ -203,21 +204,21 @@ function YeniMusteriFormu({
       altKisim={
         <>
           <button className="btn btn-s" type="button" onClick={kapat}>
-            Vazgeç
+            {cevir("Vazgeç")}
           </button>
           <button
             className="btn btn-p"
             type="submit"
             disabled={!!mukerrer || bekliyor}
           >
-            {bekliyor ? "Kaydediliyor…" : "Müşteriyi Kaydet"}
+            {cevir(bekliyor ? "Kaydediliyor…" : "Müşteriyi Kaydet")}
           </button>
         </>
       }
     >
       <div>
         <label className="lbl" htmlFor="n-ad">
-          Ad Soyad <span className="req">*</span>
+          {cevir("Ad Soyad ")}<span className="req">*</span>
         </label>
         <input
           className="inp"
@@ -228,42 +229,42 @@ function YeniMusteriFormu({
           autoFocus
           autoComplete="off"
         />
-        {e.ad && <p className="errm">Ad soyad zorunludur.</p>}
+        {e.ad && <p className="errm">{cevir("Ad soyad zorunludur.")}</p>}
       </div>
       <div>
         <label className="lbl" htmlFor="n-tel">
-          Telefon <span className="req">*</span>
+          {cevir("Telefon ")}<span className="req">*</span>
         </label>
         <input
           className="inp"
           id="n-tel"
           inputMode="tel"
-          placeholder="05XX XXX XX XX"
+          placeholder={cevir("05XX XXX XX XX")}
           value={f.tel}
           onChange={set("tel")}
           aria-invalid={e.tel || !!mukerrer}
           autoComplete="off"
         />
         {e.tel && !mukerrer && (
-          <p className="errm">Telefonu 05XX XXX XX XX biçiminde girin.</p>
+          <p className="errm">{cevir("Telefonu 05XX XXX XX XX biçiminde girin.")}</p>
         )}
         {mukerrer && (
           <div
             role="alert"
             className="mt-2 rounded-[10px] border border-[#F5D2AE] bg-[#FDEEDF] px-3 py-2.5 text-[13px] leading-normal text-[#6E3507]"
           >
-            <strong>Bu telefonla kayıtlı müşteri var:</strong> {mukerrer.ad} (
-            {musteriNo(mukerrer.musteri_no)}).{" "}
-            {mukerrer.erisim
+            <strong>{cevir("Bu telefonla kayıtlı müşteri var:")}</strong> {cevir(mukerrer.ad)} (
+            {cevir(musteriNo(mukerrer.musteri_no))}).{" "}
+            {cevir(mukerrer.erisim
               ? "Yeni kayıt açmak yerine mevcut müşteriye yeni satış süreci ekleyin."
-              : "Kayıt başka bir satış yöneticisinde. Sorumlusu ve yöneticiler bilgilendirilir."}
+              : "Kayıt başka bir satış yöneticisinde. Sorumlusu ve yöneticiler bilgilendirilir.")}
             {mukerrer.erisim && (
               <div className="mt-1.5">
                 <Link
                   href={`/musteriler/${mukerrer.id}`}
                   className="font-semibold"
                 >
-                  Mevcut kaydı aç →
+                  {cevir("Mevcut kaydı aç →")}
                 </Link>
               </div>
             )}
@@ -272,20 +273,20 @@ function YeniMusteriFormu({
       </div>
       <div>
         <label className="lbl" htmlFor="n-em">
-          E-posta
+          {cevir("E-posta")}
         </label>
         <input
           className="inp"
           id="n-em"
           type="email"
-          placeholder="İsteğe bağlı"
+          placeholder={cevir("İsteğe bağlı")}
           value={f.eposta}
           onChange={set("eposta")}
         />
       </div>
       <div>
         <label className="lbl" htmlFor="n-src">
-          İlk başvuru kaynağı <span className="req">*</span>
+          {cevir("İlk başvuru kaynağı ")}<span className="req">*</span>
         </label>
         <select
           className="inp"
@@ -294,19 +295,19 @@ function YeniMusteriFormu({
           onChange={set("kaynak")}
           aria-invalid={e.kaynak}
         >
-          <option value="">Seçin</option>
+          <option value="">{cevir("Seçin")}</option>
           {KAYNAK_SECENEKLERI.map(([k, ad]) => (
             <option key={k} value={k}>
-              {ad}
+              {cevir(ad)}
             </option>
           ))}
         </select>
-        {e.kaynak && <p className="errm">Kaynak seçin.</p>}
+        {e.kaynak && <p className="errm">{cevir("Kaynak seçin.")}</p>}
       </div>
       {f.kaynak === "berber" && (
         <div>
           <label className="lbl" htmlFor="n-io">
-            Yönlendiren iş ortağı <span className="req">*</span>
+            {cevir("Yönlendiren iş ortağı ")}<span className="req">*</span>
           </label>
           <select
             className="inp"
@@ -315,32 +316,32 @@ function YeniMusteriFormu({
             onChange={set("ortak")}
             aria-invalid={e.ortak}
           >
-            <option value="">Seçin</option>
+            <option value="">{cevir("Seçin")}</option>
             {ortaklar.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.ad}
+                {cevir(o.ad)}
               </option>
             ))}
           </select>
           {e.ortak && (
             <p className="errm">
-              İş ortağı seçin. Komisyon bu ilişkiye göre hesaplanır.
+              {cevir("İş ortağı seçin. Komisyon bu ilişkiye göre hesaplanır.")}
             </p>
           )}
           {ortaklar.length === 0 && (
-            <p className="hint">Henüz aktif iş ortağı yok.</p>
+            <p className="hint">{cevir("Henüz aktif iş ortağı yok.")}</p>
           )}
         </div>
       )}
       <div className="border-t border-cizgi pt-[18px]">
-        <h3 className="m-0 text-sm font-semibold">Saç analizi</h3>
-        <p className="hint mt-0.5">İsteğe bağlı. Sonradan müşteri sayfasından da girilebilir.</p>
+        <h3 className="m-0 text-sm font-semibold">{cevir("Saç analizi")}</h3>
+        <p className="hint mt-0.5">{cevir("İsteğe bağlı. Sonradan müşteri sayfasından da girilebilir.")}</p>
       </div>
       <AdayAnaliziAlanlari deger={analiz} degistir={setAnaliz} onek="n" />
       <FotografAlanlari secim={fotolar} degistir={setFotolar} onek="n" />
       <div className="border-t border-cizgi pt-[18px]">
         <label className="lbl" htmlFor="n-sy">
-          Sorumlu satış yöneticisi
+          {cevir("Sorumlu satış yöneticisi")}
         </label>
         <select
           className="inp"
@@ -348,13 +349,13 @@ function YeniMusteriFormu({
           value={f.sorumlu}
           onChange={set("sorumlu")}
         >
-          <option value="">Atanmasın (ortak havuza düşer)</option>
+          <option value="">{cevir("Atanmasın (ortak havuza düşer)")}</option>
           {satisci ? (
-            <option value="ben">Bana ata</option>
+            <option value="ben">{cevir("Bana ata")}</option>
           ) : (
             satiscilar.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.ad_soyad}
+                {cevir(s.ad_soyad)}
               </option>
             ))
           )}
@@ -362,19 +363,19 @@ function YeniMusteriFormu({
       </div>
       <div>
         <label className="lbl" htmlFor="n-not">
-          İlk not
+          {cevir("İlk not")}
         </label>
         <textarea
           className="inp"
           id="n-not"
-          placeholder="Başvuru özeti"
+          placeholder={cevir("Başvuru özeti")}
           value={f.not}
           onChange={set("not")}
         />
       </div>
       {hata && (
         <p className="errm" role="alert">
-          {hata}
+          {cevir(hata)}
         </p>
       )}
     </Cekmece>

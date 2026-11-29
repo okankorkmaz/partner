@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
 import { KimlikKart } from "@/components/kimlik/KimlikKart";
 import { SifremiUnuttumFormu } from "./SifremiUnuttumFormu";
+import { cevir } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Şifremi Unuttum" };
+export const generateMetadata = () => ({ title: cevir("Şifremi Unuttum") });
 
 export default function SifremiUnuttum() {
   return (

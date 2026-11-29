@@ -11,6 +11,7 @@ import { MenuIkonu } from "@/components/Ikon";
 import { gorevToplu, gorunumKaydet } from "@/lib/eylemler/gorev";
 import { acikMi, gecikmisMi, gorevNo, kalanSure, type GorevSatiri, type Gorunum, type Kisi } from "./ortak";
 import { GorevDetayi, GorevFormu, useDurumDegistir } from "./Formlar";
+import { cevir } from "@/lib/i18n";
 
 const ONCELIK_RENK: Record<string, string> = { yuksek: "#B42318", normal: "#1E4FB8", dusuk: "#8A93A6" };
 const ONCELIK_SIRA: Record<string, number> = { yuksek: 0, normal: 1, dusuk: 2 };
@@ -163,18 +164,18 @@ export function GorevEkrani({
         style={{ opacity: surukle === g.id ? 0.45 : 1, borderLeft: `4px solid ${ONCELIK_RENK[g.oncelik] ?? "#8A93A6"}` }}
       >
         <button type="button" draggable={false} className="block w-full border-0 bg-transparent p-0 text-left text-sm font-bold text-metin hover:underline" onClick={() => setSecili(g.id)}>
-          {g.baslik}
+          {cevir(g.baslik)}
         </button>
-        {g.musteri_adi && <div className="mt-0.5 truncate text-xs text-ikincil">{g.musteri_adi}</div>}
+        {g.musteri_adi && <div className="mt-0.5 truncate text-xs text-ikincil">{cevir(g.musteri_adi)}</div>}
         {(g.durum === "beklemede" || g.durum === "iptal") && g.durum_gerekcesi && (
-          <div className={`mt-1 truncate text-xs ${g.durum === "iptal" ? "text-hata" : "text-altin-metin"}`} title={g.durum_gerekcesi}>
-            {g.durum_gerekcesi}
+          <div className={`mt-1 truncate text-xs ${g.durum === "iptal" ? "text-hata" : "text-altin-metin"}`} title={cevir(g.durum_gerekcesi)}>
+            {cevir(g.durum_gerekcesi)}
           </div>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-          {g.son_tarih && <span className={gecikti ? "font-semibold text-hata" : "text-soluk"}>{acikMi(g) ? kalanSure(g.son_tarih, simdi) : tarihSaat(g.son_tarih).slice(0, 10)}</span>}
+          {g.son_tarih && <span className={gecikti ? "font-semibold text-hata" : "text-soluk"}>{cevir(acikMi(g) ? kalanSure(g.son_tarih, simdi) : tarihSaat(g.son_tarih).slice(0, 10))}</span>}
           {g.alt_toplam > 0 && (
-            <span className="text-soluk" title="Tamamlanan / toplam alt görev">
+            <span className="text-soluk" title={cevir("Tamamlanan / toplam alt görev")}>
               ☑ {g.alt_tamam}/{g.alt_toplam}
             </span>
           )}
@@ -188,10 +189,10 @@ export function GorevEkrani({
         </div>
         <div className="mt-2 flex items-center justify-between gap-2 border-t border-cizgi-acik pt-2">
           <span className="flex min-w-0 items-center gap-1.5">
-            {g.sorumlu_adi ? <Avatar ad={g.sorumlu_adi} boyut={22} /> : <span className="h-[22px] w-[22px] rounded-full border border-dashed border-silik" title="Atanmamış" />}
-            <span className="truncate text-xs text-soluk">{g.sorumlu_adi ?? "Atanmamış"}</span>
+            {g.sorumlu_adi ? <Avatar ad={g.sorumlu_adi} boyut={22} /> : <span className="h-[22px] w-[22px] rounded-full border border-dashed border-silik" title={cevir("Atanmamış")} />}
+            <span className="truncate text-xs text-soluk">{cevir(g.sorumlu_adi ?? "Atanmamış")}</span>
           </span>
-          {g.kategori && <span className="truncate text-[11px] text-silik">{g.kategori}</span>}
+          {g.kategori && <span className="truncate text-[11px] text-silik">{cevir(g.kategori)}</span>}
         </div>
       </article>
     );
@@ -217,9 +218,9 @@ export function GorevEkrani({
             "Arşivlenen görevler listelerde görünmez; geçmişleri korunur."
           ) : (
             <>
-              {acikSayisi} açık görev
-              {gecikenSayisi > 0 && <span className="font-semibold text-hata"> · {gecikenSayisi} gecikmiş</span>}
-              {bugunSayisi > 0 && <> · {bugunSayisi} bugün teslim</>}
+              {acikSayisi}{cevir(" açık görev")}
+              {gecikenSayisi > 0 && <span className="font-semibold text-hata">{cevir(" · {0} gecikmiş", gecikenSayisi)}</span>}
+              {bugunSayisi > 0 && <>{cevir(" · {0} bugün teslim", bugunSayisi)}</>}
             </>
           )
         }
@@ -227,17 +228,17 @@ export function GorevEkrani({
       >
         {arsiv ? (
           <Link className="btn btn-s" href="/gorevler">
-            Görevlere Dön
+            {cevir("Görevlere Dön")}
           </Link>
         ) : (
           <>
             <Link className="btn btn-t" href="/gorevler?arsiv=1">
               <Archive />
-              Arşiv
+              {cevir("Arşiv")}
             </Link>
             <button className="btn btn-p" type="button" onClick={() => setForm({ kayit: null })}>
               <Plus />
-              Yeni Görev
+              {cevir("Yeni Görev")}
             </button>
           </>
         )}
@@ -249,8 +250,8 @@ export function GorevEkrani({
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-soluk" aria-hidden="true" />
             <input
               className="inp pl-9"
-              aria-label="Görevlerde ara"
-              placeholder="Görev, müşteri veya no"
+              aria-label={cevir("Görevlerde ara")}
+              placeholder={cevir("Görev, müşteri veya no")}
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
@@ -259,59 +260,59 @@ export function GorevEkrani({
             />
           </div>
           <label htmlFor="gr-kp" className="sr-only-tr">
-            Kapsam
+            {cevir("Kapsam")}
           </label>
           <select id="gr-kp" className="inp w-auto min-w-[160px]" value={kapsam} onChange={(e) => (setKapsam(e.target.value), setSayfa(1))}>
-            <option value="">{yonetici ? "Tüm görevler" : "Bana atanan ve oluşturduklarım"}</option>
-            <option value="bana">Bana atananlar</option>
-            <option value="olusturdugum">Oluşturduklarım</option>
+            <option value="">{cevir(yonetici ? "Tüm görevler" : "Bana atanan ve oluşturduklarım")}</option>
+            <option value="bana">{cevir("Bana atananlar")}</option>
+            <option value="olusturdugum">{cevir("Oluşturduklarım")}</option>
           </select>
           {yonetici && (
             <>
               <label htmlFor="gr-s" className="sr-only-tr">
-                Sorumlu
+                {cevir("Sorumlu")}
               </label>
               <select id="gr-s" className="inp w-auto min-w-[160px]" value={sorumlu} onChange={(e) => (setSorumlu(e.target.value), setSayfa(1))}>
-                <option value="">Tüm sorumlular</option>
+                <option value="">{cevir("Tüm sorumlular")}</option>
                 {personel.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.ad}
+                    {cevir(p.ad)}
                   </option>
                 ))}
               </select>
             </>
           )}
           <label htmlFor="gr-k" className="sr-only-tr">
-            Kategori
+            {cevir("Kategori")}
           </label>
           <select id="gr-k" className="inp w-auto min-w-[140px]" value={kategori} onChange={(e) => (setKategori(e.target.value), setSayfa(1))}>
-            <option value="">Tüm kategoriler</option>
+            <option value="">{cevir("Tüm kategoriler")}</option>
             {kategoriler.map((k) => (
-              <option key={k}>{k}</option>
+              <option key={k}>{cevir(k)}</option>
             ))}
           </select>
           <label htmlFor="gr-o" className="sr-only-tr">
-            Öncelik
+            {cevir("Öncelik")}
           </label>
           <select id="gr-o" className="inp w-auto min-w-[130px]" value={oncelik} onChange={(e) => (setOncelik(e.target.value), setSayfa(1))}>
-            <option value="">Tüm öncelikler</option>
+            <option value="">{cevir("Tüm öncelikler")}</option>
             {Object.entries(ONCELIK).map(([k, [ad]]) => (
               <option key={k} value={k}>
-                {ad}
+                {cevir(ad)}
               </option>
             ))}
           </select>
           {gorunum !== "pano" && (
             <>
               <label htmlFor="gr-d" className="sr-only-tr">
-                Durum
+                {cevir("Durum")}
               </label>
               <select id="gr-d" className="inp w-auto min-w-[140px]" value={durumF} onChange={(e) => (setDurumF(e.target.value), setSayfa(1))}>
-                <option value="acik">Açık görevler</option>
-                <option value="">Tüm durumlar</option>
+                <option value="acik">{cevir("Açık görevler")}</option>
+                <option value="">{cevir("Tüm durumlar")}</option>
                 {Object.entries(GOREV_DURUMU).map(([k, [ad]]) => (
                   <option key={k} value={k}>
-                    {ad}
+                    {cevir(ad)}
                   </option>
                 ))}
               </select>
@@ -319,16 +320,16 @@ export function GorevEkrani({
           )}
           <label className="flex min-h-10 cursor-pointer items-center gap-2 text-[13px] font-semibold text-ikincil">
             <input type="checkbox" className="h-4 w-4 accent-lacivert-900" checked={geciken} onChange={(e) => (setGeciken(e.target.checked), setSayfa(1))} />
-            Yalnızca gecikenler
+            {cevir("Yalnızca gecikenler")}
           </label>
           {filtreVar && (
             <button className="btn btn-t btn-sm" type="button" onClick={temizle}>
               <X />
-              Temizle
+              {cevir("Temizle")}
             </button>
           )}
           <span className="flex-1" />
-          <div role="group" aria-label="Görünüm" className="flex overflow-hidden rounded-[10px] border border-girdi bg-white">
+          <div role="group" aria-label={cevir("Görünüm")} className="flex overflow-hidden rounded-[10px] border border-girdi bg-white">
             {(
               [
                 ["liste", "Liste", List],
@@ -344,7 +345,7 @@ export function GorevEkrani({
                 className={`flex h-9 items-center gap-1.5 border-0 px-3.5 text-[13px] font-semibold ${gorunum === k ? "bg-lacivert-900 text-white" : "bg-white text-lacivert-600"}`}
               >
                 <Ik className="h-4 w-4" />
-                {ad}
+                {cevir(ad)}
               </button>
             ))}
           </div>
@@ -358,7 +359,7 @@ export function GorevEkrani({
                 {!arsiv && (
                   <button className="btn btn-p" type="button" onClick={() => setForm({ kayit: null })}>
                     <Plus />
-                    Yeni Görev
+                    {cevir("Yeni Görev")}
                   </button>
                 )}
               </BosDurum>
@@ -369,48 +370,48 @@ export function GorevEkrani({
             <>
               {isaretli.size > 0 && (
                 <div className="flex flex-wrap items-center gap-2.5 border-b border-cizgi bg-altin-100 px-4 py-2.5 text-[13px]">
-                  <strong>{isaretli.size} görev seçildi</strong>
+                  <strong>{cevir("{0} görev seçildi", isaretli.size)}</strong>
                   <select
-                    aria-label="Toplu durum değiştir"
+                    aria-label={cevir("Toplu durum değiştir")}
                     className="inp h-9 w-auto"
                     value=""
                     onChange={(e) => e.target.value && setToplu({ alan: "durum", deger: e.target.value })}
                   >
-                    <option value="">Durum değiştir…</option>
+                    <option value="">{cevir("Durum değiştir…")}</option>
                     {Object.entries(GOREV_DURUMU).map(([k, [ad]]) => (
                       <option key={k} value={k}>
-                        {ad}
+                        {cevir(ad)}
                       </option>
                     ))}
                   </select>
                   <select
-                    aria-label="Toplu sorumlu değiştir"
+                    aria-label={cevir("Toplu sorumlu değiştir")}
                     className="inp h-9 w-auto"
                     value=""
                     onChange={(e) => e.target.value && setToplu({ alan: "sorumlu_id", deger: e.target.value })}
                   >
-                    <option value="">Sorumlu değiştir…</option>
+                    <option value="">{cevir("Sorumlu değiştir…")}</option>
                     {personel.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.ad}
+                        {cevir(p.ad)}
                       </option>
                     ))}
                   </select>
                   <select
-                    aria-label="Toplu öncelik değiştir"
+                    aria-label={cevir("Toplu öncelik değiştir")}
                     className="inp h-9 w-auto"
                     value=""
                     onChange={(e) => e.target.value && setToplu({ alan: "oncelik", deger: e.target.value })}
                   >
-                    <option value="">Öncelik değiştir…</option>
+                    <option value="">{cevir("Öncelik değiştir…")}</option>
                     {Object.entries(ONCELIK).map(([k, [ad]]) => (
                       <option key={k} value={k}>
-                        {ad}
+                        {cevir(ad)}
                       </option>
                     ))}
                   </select>
                   <button className="btn btn-t btn-sm" type="button" onClick={() => setIsaretli(new Set())}>
-                    Seçimi kaldır
+                    {cevir("Seçimi kaldır")}
                   </button>
                 </div>
               )}
@@ -421,18 +422,18 @@ export function GorevEkrani({
                       <th className="w-10">
                         <input
                           type="checkbox"
-                          aria-label="Bu sayfadaki tüm görevleri seç"
+                          aria-label={cevir("Bu sayfadaki tüm görevleri seç")}
                           className="h-4 w-4 accent-lacivert-900"
                           checked={sayfaTumu}
                           onChange={(e) => sayfadakiler.forEach((g) => isaretle(g.id, e.target.checked))}
                         />
                       </th>
-                      <th>Görev</th>
-                      <th>Sorumlu</th>
-                      <th>Kategori</th>
-                      <th>Öncelik</th>
-                      <th>Durum</th>
-                      <th>Son teslim</th>
+                      <th>{cevir("Görev")}</th>
+                      <th>{cevir("Sorumlu")}</th>
+                      <th>{cevir("Kategori")}</th>
+                      <th>{cevir("Öncelik")}</th>
+                      <th>{cevir("Durum")}</th>
+                      <th>{cevir("Son teslim")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -443,15 +444,15 @@ export function GorevEkrani({
                       return (
                         <tr key={g.id} className="cursor-pointer" onClick={() => setSecili(g.id)}>
                           <td onClick={(e) => e.stopPropagation()}>
-                            <input type="checkbox" aria-label={`${g.baslik}: seç`} className="h-4 w-4 accent-lacivert-900" checked={isaretli.has(g.id)} onChange={(e) => isaretle(g.id, e.target.checked)} />
+                            <input type="checkbox" aria-label={cevir(`${g.baslik}: seç`)} className="h-4 w-4 accent-lacivert-900" checked={isaretli.has(g.id)} onChange={(e) => isaretle(g.id, e.target.checked)} />
                           </td>
                           <td className="max-w-[360px]">
                             <span className="flex items-start gap-2">
                               {acikMi(g) && (
                                 <input
                                   type="checkbox"
-                                  aria-label={`${g.baslik}: tamamlandı olarak işaretle`}
-                                  title="Tamamlandı olarak işaretle"
+                                  aria-label={cevir(`${g.baslik}: tamamlandı olarak işaretle`)}
+                                  title={cevir("Tamamlandı olarak işaretle")}
                                   className="mt-0.5 h-[18px] w-[18px] flex-none rounded-full accent-lacivert-900"
                                   checked={false}
                                   onClick={(e) => e.stopPropagation()}
@@ -460,16 +461,16 @@ export function GorevEkrani({
                               )}
                               <span className="min-w-0">
                                 <button type="button" className={`border-0 bg-transparent p-0 text-left font-semibold ${acikMi(g) ? "text-metin" : "text-soluk line-through"}`} onClick={() => setSecili(g.id)}>
-                                  {g.baslik}
+                                  {cevir(g.baslik)}
                                 </button>
                                 <span className="flex flex-wrap items-center gap-x-2 text-xs font-normal text-soluk">
-                                  <span>{gorevNo(g.gorev_no)}</span>
+                                  <span>{cevir(gorevNo(g.gorev_no))}</span>
                                   {g.musteri_id && g.musteri_adi && (
                                     <Link href={`/musteriler/${g.musteri_id}`} onClick={(e) => e.stopPropagation()}>
-                                      {g.musteri_adi}
+                                      {cevir(g.musteri_adi)}
                                     </Link>
                                   )}
-                                  {g.alt_toplam > 0 && <span title="Tamamlanan / toplam alt görev">☑ {g.alt_tamam}/{g.alt_toplam}</span>}
+                                  {g.alt_toplam > 0 && <span title={cevir("Tamamlanan / toplam alt görev")}>☑ {g.alt_tamam}/{g.alt_toplam}</span>}
                                   {g.yorum_sayisi > 0 && (
                                     <span className="inline-flex items-center gap-1">
                                       <MessageSquare className="h-3 w-3" />
@@ -481,14 +482,14 @@ export function GorevEkrani({
                               </span>
                             </span>
                           </td>
-                          <td>{g.sorumlu_adi ?? <span className="text-soluk">Atanmamış</span>}</td>
-                          <td className="text-[13px] text-ikincil">{g.kategori ?? "—"}</td>
+                          <td>{cevir(g.sorumlu_adi) ?? <span className="text-soluk">{cevir("Atanmamış")}</span>}</td>
+                          <td className="text-[13px] text-ikincil">{cevir(g.kategori ?? "—")}</td>
                           <td>
-                            <span className={`tag ${os}`}>{oa}</span>
+                            <span className={`tag ${os}`}>{cevir(oa)}</span>
                           </td>
                           <td>
-                            <span className={`tag ${ds}`} title={g.durum_gerekcesi ?? undefined}>
-                              {da}
+                            <span className={`tag ${ds}`} title={cevir(g.durum_gerekcesi ?? undefined)}>
+                              {cevir(da)}
                             </span>
                           </td>
                           <td className="whitespace-nowrap tabular-nums">
@@ -496,9 +497,9 @@ export function GorevEkrani({
                               <>
                                 <span className={gecikti ? "font-semibold text-hata" : ""}>
                                   {gecikti && <AlertTriangle className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />}
-                                  {tarihSaat(g.son_tarih)}
+                                  {cevir(tarihSaat(g.son_tarih))}
                                 </span>
-                                {acikMi(g) && <span className={`block text-xs ${gecikti ? "text-hata" : "text-soluk"}`}>{kalanSure(g.son_tarih, simdi)}</span>}
+                                {acikMi(g) && <span className={`block text-xs ${gecikti ? "text-hata" : "text-soluk"}`}>{cevir(kalanSure(g.son_tarih, simdi))}</span>}
                               </>
                             ) : (
                               <span className="text-soluk">—</span>
@@ -512,12 +513,12 @@ export function GorevEkrani({
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[13px] text-soluk">
                 <span>
-                  {sayfadakiler.length} görev gösteriliyor · toplam {listede.length}
+                  {cevir("{0} görev gösteriliyor · toplam {1}", sayfadakiler.length, listede.length)}
                 </span>
                 {sayfaSayisi > 1 && (
-                  <nav aria-label="Sayfalama" className="flex items-center gap-1">
+                  <nav aria-label={cevir("Sayfalama")} className="flex items-center gap-1">
                     <button className="btn btn-s btn-sm" type="button" disabled={sayfa === 1} onClick={() => setSayfa(sayfa - 1)}>
-                      Önceki
+                      {cevir("Önceki")}
                     </button>
                     {Array.from({ length: sayfaSayisi }, (_, i) => i + 1)
                       .filter((s) => s === 1 || s === sayfaSayisi || Math.abs(s - sayfa) <= 1)
@@ -527,7 +528,7 @@ export function GorevEkrani({
                         </button>
                       ))}
                     <button className="btn btn-s btn-sm" type="button" disabled={sayfa === sayfaSayisi} onClick={() => setSayfa(sayfa + 1)}>
-                      Sonraki
+                      {cevir("Sonraki")}
                     </button>
                   </nav>
                 )}
@@ -545,7 +546,7 @@ export function GorevEkrani({
                 return (
                   <section
                     key={k}
-                    aria-label={ad}
+                    aria-label={cevir(ad)}
                     onDragOver={(e) => {
                       e.preventDefault();
                       if (uzerinde !== k) setUzerinde(k);
@@ -562,16 +563,16 @@ export function GorevEkrani({
                     style={{ background: sicak ? "#FFF8EB" : k === "iptal" ? "#FBF3F2" : "#EBEDF2", borderColor: sicak ? "#C9A86A" : "transparent" }}
                   >
                     <header className="flex items-center justify-between gap-2 px-1 pt-0.5">
-                      <span className="text-[13px] font-bold">{ad}</span>
+                      <span className="text-[13px] font-bold">{cevir(ad)}</span>
                       <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-ikincil">{kolon.length}</span>
                     </header>
                     {kolon.map((g) => kart(g, !arsiv))}
-                    {kolon.length === 0 && <p className="m-0 rounded-[10px] border border-dashed border-girdi px-2 py-5 text-center text-xs text-silik">Görev yok · buraya bırakın</p>}
+                    {kolon.length === 0 && <p className="m-0 rounded-[10px] border border-dashed border-girdi px-2 py-5 text-center text-xs text-silik">{cevir("Görev yok · buraya bırakın")}</p>}
                   </section>
                 );
               })}
             </div>
-            <p className="m-0 mt-2 px-1 text-xs text-soluk">Kartı başka bir sütuna sürükleyerek durumunu değiştirin. Beklemede ve İptal Edildi için neden istenir.</p>
+            <p className="m-0 mt-2 px-1 text-xs text-soluk">{cevir("Kartı başka bir sütuna sürükleyerek durumunu değiştirin. Beklemede ve İptal Edildi için neden istenir.")}</p>
           </div>
         )}
 
@@ -579,28 +580,28 @@ export function GorevEkrani({
         {gorunum === "takvim" && (
           <>
             <div className="flex flex-wrap items-center gap-2 border-b border-[#EEF0F4] px-4 py-2.5">
-              <button className="btn btn-s btn-sm btn-ikon" type="button" aria-label="Önceki ay" onClick={() => setAy(gunEkle(ayBasi, -1).slice(0, 7))}>
+              <button className="btn btn-s btn-sm btn-ikon" type="button" aria-label={cevir("Önceki ay")} onClick={() => setAy(gunEkle(ayBasi, -1).slice(0, 7))}>
                 <ChevronLeft />
               </button>
-              <button className="btn btn-s btn-sm btn-ikon" type="button" aria-label="Sonraki ay" onClick={() => setAy(sonrakiAyBasi.slice(0, 7))}>
+              <button className="btn btn-s btn-sm btn-ikon" type="button" aria-label={cevir("Sonraki ay")} onClick={() => setAy(sonrakiAyBasi.slice(0, 7))}>
                 <ChevronRight />
               </button>
               <strong className="text-[15px]">
-                {AY_UZUN[Number(ay.slice(5, 7)) - 1]} {ay.slice(0, 4)}
+                {cevir(AY_UZUN[Number(ay.slice(5, 7)) - 1])} {cevir(ay.slice(0, 4))}
               </strong>
               {ay !== bugun.slice(0, 7) && (
                 <button className="btn btn-t btn-sm" type="button" onClick={() => setAy(bugun.slice(0, 7))}>
-                  Bugün
+                  {cevir("Bugün")}
                 </button>
               )}
               <span className="flex-1" />
-              <span className="text-xs text-soluk">Görevler son teslim tarihine göre gösterilir{tarihsiz > 0 && ` · ${tarihsiz} görevin tarihi yok`}</span>
+              <span className="text-xs text-soluk">{cevir("Görevler son teslim tarihine göre gösterilir")}{cevir(tarihsiz > 0 && ` · ${tarihsiz} görevin tarihi yok`)}</span>
             </div>
             <div className="overflow-x-auto">
               <div className="grid min-w-[720px] grid-cols-7">
                 {GUN_KISA.map((d) => (
                   <div key={d} className="border-b border-cizgi p-2.5 text-center text-xs font-semibold text-soluk">
-                    {d}
+                    {cevir(d)}
                   </div>
                 ))}
                 {takvimGunleri.map((gun) => {
@@ -622,11 +623,11 @@ export function GorevEkrani({
                               key={g.id}
                               type="button"
                               onClick={() => setSecili(g.id)}
-                              title={`${g.baslik} · ${g.sorumlu_adi ?? "Atanmamış"}`}
+                              title={cevir(`${g.baslik} · ${g.sorumlu_adi ?? "Atanmamış"}`)}
                               className={`truncate rounded-md border-0 px-1.5 py-1 text-left text-[11px] font-semibold ${acikMi(g) ? "" : "line-through opacity-60"}`}
                               style={{ background: gecikti ? "#FBE7E5" : "#EEF2FA", color: gecikti ? "#B42318" : "#0F1E3D", borderLeft: `3px solid ${ONCELIK_RENK[g.oncelik]}` }}
                             >
-                              {g.baslik}
+                              {cevir(g.baslik)}
                             </button>
                           );
                         })}
@@ -692,7 +693,7 @@ export function GorevEkrani({
           className={`fixed bottom-24 right-4 z-[60] flex max-w-[420px] items-center gap-3 rounded-xl px-[18px] py-3.5 text-sm text-white shadow-acilir sm:bottom-6 sm:right-6 ${mesaj.hata ? "bg-hata" : "bg-lacivert-900"}`}
         >
           {mesaj.hata && <AlertTriangle className="h-5 w-5 flex-none" />}
-          {mesaj.m}
+          {cevir(mesaj.m)}
         </div>
       )}
     </>
@@ -727,13 +728,13 @@ function TopluIslem({
       baslik="Toplu işlemi onaylayın"
       aciklama={
         <>
-          Seçilen <strong>{sayi} görevin</strong> {ne} <strong>{hedef}</strong> olarak değiştirilecek. Her değişiklik işlem geçmişine yazılır.
+          {cevir("Seçilen ")}<strong>{cevir("{0} görevin", sayi)}</strong> {cevir(ne)} <strong>{cevir(hedef)}</strong>{cevir(" olarak değiştirilecek. Her değişiklik işlem geçmişine yazılır.")}
         </>
       }
       altKisim={
         <>
           <button className="btn btn-s" type="button" onClick={kapat}>
-            Vazgeç
+            {cevir("Vazgeç")}
           </button>
           <button
             className="btn btn-p"
@@ -750,7 +751,7 @@ function TopluIslem({
               });
             }}
           >
-            {bekliyor ? "Uygulanıyor…" : "Onayla"}
+            {cevir(bekliyor ? "Uygulanıyor…" : "Onayla")}
           </button>
         </>
       }
@@ -758,14 +759,14 @@ function TopluIslem({
       {nedenGerekli && (
         <>
           <label className="lbl" htmlFor="tp-n">
-            Neden <span className="req">*</span>
+            {cevir("Neden ")}<span className="req">*</span>
           </label>
           <textarea id="tp-n" className="inp" value={gerekce} onChange={(e) => setGerekce(e.target.value)} autoFocus />
         </>
       )}
       {hata && (
         <p className="errm" role="alert">
-          {hata}
+          {cevir(hata)}
         </p>
       )}
     </Pencere>

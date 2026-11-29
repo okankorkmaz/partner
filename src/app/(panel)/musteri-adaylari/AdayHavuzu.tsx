@@ -8,6 +8,7 @@ import { musteriAta, musteriSahiplen } from "@/lib/eylemler/musteri";
 import { adayNo, asamaSinifi, KAYNAK_ADI, musteriNo, tarihSaat, telefonBicim } from "@/lib/etiketler";
 import { Pencere } from "@/components/pencere";
 import { BosDurum } from "@/components/ui";
+import { cevir, yerel } from "@/lib/i18n";
 
 export type Aday = {
   id: string;
@@ -151,14 +152,14 @@ export function AdayHavuzu({
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="h-baslik m-0 mb-1.5 text-2xl font-extrabold sm:text-[28px]">Müşteri Adayları</h1>
+          <h1 className="h-baslik m-0 mb-1.5 text-2xl font-extrabold sm:text-[28px]">{cevir("Müşteri Adayları")}</h1>
           <p className="m-0 text-sm text-soluk">
-            Henüz sahiplenilmemiş adaylar ortak havuzda bekler. {yonetici ? "Adayları satış yöneticilerine atayabilirsiniz." : "Sahiplendiğinizde iletişim bilgileri açılır."}
+            {cevir("Henüz sahiplenilmemiş adaylar ortak havuzda bekler. {0}", yonetici ? "Adayları satış yöneticilerine atayabilirsiniz." : "Sahiplendiğinizde iletişim bilgileri açılır.")}
           </p>
         </div>
         {!yonetici && (
           <span className={`rounded-full border px-3.5 py-2 text-[13px] ${sinirDoldu ? "border-[#F5D2AE] bg-[#FDEEDF] text-[#6E3507]" : "border-cizgi bg-white text-ikincil"}`}>
-            Bugünkü sahiplenme:{" "}
+            {cevir("Bugünkü sahiplenme:")}{" "}
             <strong className="text-metin">
               {bugun} / {sinir}
             </strong>
@@ -173,12 +174,12 @@ export function AdayHavuzu({
         <Kpi baslik="Ortalama sahiplenme süresi" deger={sureMetni(ozet?.ort_sahiplenme_dk)} />
       </div>
 
-      <div role="tablist" aria-label="Aday listeleri" className="flex border-b border-cizgi">
+      <div role="tablist" aria-label={cevir("Aday listeleri")} className="flex border-b border-cizgi">
         <button className="tab" role="tab" type="button" aria-selected={sekme === "havuz"} onClick={() => setSekme("havuz")}>
-          Ortak Havuz <span className="rounded-full bg-altin-500 px-2 py-0.5 text-xs text-lacivert-900">{havuz.length}</span>
+          {cevir("Ortak Havuz ")}<span className="rounded-full bg-altin-500 px-2 py-0.5 text-xs text-lacivert-900">{havuz.length}</span>
         </button>
         <button className="tab" role="tab" type="button" aria-selected={sekme === "benim"} onClick={() => setSekme("benim")}>
-          {yonetici ? "Son Sahiplenilenler" : "Sahiplendiklerim"} <span className="rounded-full bg-[#EEF0F4] px-2 py-0.5 text-xs text-ikincil">{sahiplenilen.length}</span>
+          {cevir(yonetici ? "Son Sahiplenilenler" : "Sahiplendiklerim")} <span className="rounded-full bg-[#EEF0F4] px-2 py-0.5 text-xs text-ikincil">{sahiplenilen.length}</span>
         </button>
       </div>
 
@@ -186,36 +187,36 @@ export function AdayHavuzu({
         {sekme === "havuz" && (
           <div className="flex flex-wrap items-center gap-2.5 border-b border-cizgi px-4 py-3.5">
             <label className="sr-only-tr" htmlFor="pi">
-              İş ortağı
+              {cevir("İş ortağı")}
             </label>
             <select id="pi" className="inp w-auto min-w-[170px] flex-[1_1_170px] sm:flex-none" value={ortak} onChange={(e) => setOrtak(e.target.value)}>
-              <option value="">Tüm iş ortakları</option>
-              <option value="-">İş ortağı olmayanlar</option>
+              <option value="">{cevir("Tüm iş ortakları")}</option>
+              <option value="-">{cevir("İş ortağı olmayanlar")}</option>
               {ortaklar.map((o) => (
-                <option key={o}>{o}</option>
+                <option key={o}>{cevir(o)}</option>
               ))}
             </select>
             <label className="sr-only-tr" htmlFor="pf">
-              Form durumu
+              {cevir("Form durumu")}
             </label>
             <select id="pf" className="inp w-auto min-w-[170px] flex-[1_1_170px] sm:flex-none" value={form} onChange={(e) => setForm(e.target.value)}>
-              <option value="">Tüm form durumları</option>
-              <option value="tam">Tamamlandı</option>
-              <option value="eksik">Eksik</option>
+              <option value="">{cevir("Tüm form durumları")}</option>
+              <option value="tam">{cevir("Tamamlandı")}</option>
+              <option value="eksik">{cevir("Eksik")}</option>
             </select>
             <label className="sr-only-tr" htmlFor="pd">
-              Başvuru tarihi
+              {cevir("Başvuru tarihi")}
             </label>
             <select id="pd" className="inp w-auto min-w-[140px] flex-[1_1_140px] sm:flex-none" value={donem} onChange={(e) => setDonem(e.target.value)}>
-              <option value="1">Bugün</option>
-              <option value="7">Son 7 gün</option>
-              <option value="30">Son 30 gün</option>
-              <option value="tum">Tümü</option>
+              <option value="1">{cevir("Bugün")}</option>
+              <option value="7">{cevir("Son 7 gün")}</option>
+              <option value="30">{cevir("Son 30 gün")}</option>
+              <option value="tum">{cevir("Tümü")}</option>
             </select>
             <span className="flex-1" />
             <span className="flex items-center gap-1.5 text-xs text-soluk">
               <RefreshCw className="h-3.5 w-3.5" />
-              Liste canlı güncellenir
+              {cevir("Liste canlı güncellenir")}
             </span>
           </div>
         )}
@@ -229,13 +230,13 @@ export function AdayHavuzu({
                 <table className="tb">
                   <thead>
                     <tr>
-                      <th>Aday</th>
-                      <th>Telefon</th>
-                      <th>İş ortağı</th>
-                      <th>Başvuru tarihi</th>
-                      <th>Bekleme</th>
-                      <th>Form durumu</th>
-                      <th>İşlem</th>
+                      <th>{cevir("Aday")}</th>
+                      <th>{cevir("Telefon")}</th>
+                      <th>{cevir("İş ortağı")}</th>
+                      <th>{cevir("Başvuru tarihi")}</th>
+                      <th>{cevir("Bekleme")}</th>
+                      <th>{cevir("Form durumu")}</th>
+                      <th>{cevir("İşlem")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -245,25 +246,25 @@ export function AdayHavuzu({
                         <tr key={r.id}>
                           <td>
                             <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-left text-sm font-semibold text-baglanti underline" onClick={() => setDetay(r)}>
-                              {r.ad_maskeli}
+                              {cevir(r.ad_maskeli)}
                             </button>
-                            <div className="text-xs text-soluk">{adayNo(r.musteri_no)}</div>
+                            <div className="text-xs text-soluk">{cevir(adayNo(r.musteri_no))}</div>
                           </td>
                           <td>
                             <span className="inline-flex items-center gap-1.5 tabular-nums text-soluk">
                               <Lock className="h-3.5 w-3.5" />
-                              {r.telefon_maskeli}
+                              {cevir(r.telefon_maskeli)}
                             </span>
                           </td>
-                          <td>{r.is_ortagi ?? <span className="text-silik">{KAYNAK_ADI[r.kaynak] ?? "—"}</span>}</td>
-                          <td>{tarihSaat(r.created_at)}</td>
-                          <td className={uzun ? "font-bold text-[#9A4A0B]" : ""}>{bekleme(r.created_at, simdi)}</td>
+                          <td>{cevir(r.is_ortagi) ?? <span className="text-silik">{cevir(KAYNAK_ADI[r.kaynak] ?? "—")}</span>}</td>
+                          <td>{cevir(tarihSaat(r.created_at))}</td>
+                          <td className={uzun ? "font-bold text-[#9A4A0B]" : ""}>{cevir(bekleme(r.created_at, simdi))}</td>
                           <td>
-                            <span className={`tag ${r.form_tamamlandi ? "t-green" : "t-orange"}`}>{r.form_tamamlandi ? "Tamamlandı" : "Eksik"}</span>
+                            <span className={`tag ${r.form_tamamlandi ? "t-green" : "t-orange"}`}>{cevir(r.form_tamamlandi ? "Tamamlandı" : "Eksik")}</span>
                           </td>
                           <td>
                             <button className={`btn btn-sm ${yonetici ? "btn-s" : "btn-g"}`} type="button" onClick={() => islemAc(r)} disabled={sinirDoldu}>
-                              {yonetici ? "Ata" : "Sahiplen"}
+                              {cevir(yonetici ? "Ata" : "Sahiplen")}
                             </button>
                           </td>
                         </tr>
@@ -277,17 +278,17 @@ export function AdayHavuzu({
                   <li key={r.id} className="rounded-[14px] border border-cizgi bg-white p-3.5">
                     <div className="flex items-start justify-between gap-2">
                       <button type="button" className="border-0 bg-transparent p-0 text-left" onClick={() => setDetay(r)}>
-                        <span className="block text-[15px] font-bold text-metin">{r.ad_maskeli}</span>
-                        <span className="mt-0.5 block text-[13px] text-soluk">{r.telefon_maskeli}</span>
+                        <span className="block text-[15px] font-bold text-metin">{cevir(r.ad_maskeli)}</span>
+                        <span className="mt-0.5 block text-[13px] text-soluk">{cevir(r.telefon_maskeli)}</span>
                       </button>
-                      <span className={`tag ${r.form_tamamlandi ? "t-green" : "t-orange"}`}>{r.form_tamamlandi ? "Tamamlandı" : "Eksik"}</span>
+                      <span className={`tag ${r.form_tamamlandi ? "t-green" : "t-orange"}`}>{cevir(r.form_tamamlandi ? "Tamamlandı" : "Eksik")}</span>
                     </div>
                     <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-soluk">
                       <span>
-                        {r.is_ortagi ?? KAYNAK_ADI[r.kaynak]} · {bekleme(r.created_at, simdi)}
+                        {cevir(r.is_ortagi ?? KAYNAK_ADI[r.kaynak])} · {cevir(bekleme(r.created_at, simdi))}
                       </span>
                       <button className={`btn btn-sm ${yonetici ? "btn-s" : "btn-g"}`} type="button" onClick={() => islemAc(r)} disabled={sinirDoldu}>
-                        {yonetici ? "Ata" : "Sahiplen"}
+                        {cevir(yonetici ? "Ata" : "Sahiplen")}
                       </button>
                     </div>
                   </li>
@@ -304,14 +305,14 @@ export function AdayHavuzu({
               <table className="tb">
                 <thead>
                   <tr>
-                    <th>Ad Soyad</th>
-                    <th>Telefon</th>
-                    <th>İş ortağı</th>
-                    {yonetici && <th>Sahiplenen</th>}
-                    <th>Sahiplenme</th>
-                    <th>İlk iletişim</th>
-                    <th>Satış aşaması</th>
-                    <th>İşlem</th>
+                    <th>{cevir("Ad Soyad")}</th>
+                    <th>{cevir("Telefon")}</th>
+                    <th>{cevir("İş ortağı")}</th>
+                    {yonetici && <th>{cevir("Sahiplenen")}</th>}
+                    <th>{cevir("Sahiplenme")}</th>
+                    <th>{cevir("İlk iletişim")}</th>
+                    <th>{cevir("Satış aşaması")}</th>
+                    <th>{cevir("İşlem")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -329,18 +330,18 @@ export function AdayHavuzu({
                     return (
                       <tr key={r.id} className={yeni ? "bg-[#FFFBF3]" : ""}>
                         <td>
-                          <span className="font-semibold">{r.ad_soyad}</span>
-                          <div className="text-xs text-soluk">{musteriNo(r.musteri_no)}</div>
+                          <span className="font-semibold">{cevir(r.ad_soyad)}</span>
+                          <div className="text-xs text-soluk">{cevir(musteriNo(r.musteri_no))}</div>
                         </td>
-                        <td className="tabular-nums">{telefonBicim(r.telefon)}</td>
-                        <td>{r.is_ortagi_adi ?? "—"}</td>
-                        {yonetici && <td>{r.sorumlu_adi ?? "—"}</td>}
-                        <td>{tarihSaat(r.sahiplenme_tarihi)}</td>
-                        <td className={`font-semibold ${ilk[1]}`}>{ilk[0]}</td>
-                        <td>{r.asama_adi ? <span className={`tag ${asamaSinifi(r.asama_sira)}`}>{r.asama_adi}</span> : "—"}</td>
+                        <td className="tabular-nums">{cevir(telefonBicim(r.telefon))}</td>
+                        <td>{cevir(r.is_ortagi_adi ?? "—")}</td>
+                        {yonetici && <td>{cevir(r.sorumlu_adi ?? "—")}</td>}
+                        <td>{cevir(tarihSaat(r.sahiplenme_tarihi))}</td>
+                        <td className={`font-semibold ${ilk[1]}`}>{cevir(ilk[0])}</td>
+                        <td>{r.asama_adi ? <span className={`tag ${asamaSinifi(r.asama_sira)}`}>{cevir(r.asama_adi)}</span> : "—"}</td>
                         <td>
                           <Link className="btn btn-s btn-sm" href={`/musteriler/${r.id}`}>
-                            Müşteri Kartı
+                            {cevir("Müşteri Kartı")}
                           </Link>
                         </td>
                       </tr>
@@ -351,68 +352,68 @@ export function AdayHavuzu({
             </div>
           ))}
         <div className="flex flex-wrap justify-between gap-3 border-t border-cizgi px-4 py-3 text-[13px] text-soluk">
-          <span>{sekme === "havuz" ? `${liste.length} aday havuzda` : `${sahiplenilen.length} aday ${yonetici ? "son 7 günde sahiplenildi" : "size atanmış"}`}</span>
-          <span>Sahiplenilen adayla 24 saat içinde ilk iletişim kurulmazsa aday havuza geri döner.</span>
+          <span>{cevir(sekme === "havuz" ? `${liste.length} aday havuzda` : `${sahiplenilen.length} aday ${yonetici ? "son 7 günde sahiplenildi" : "size atanmış"}`)}</span>
+          <span>{cevir("Sahiplenilen adayla 24 saat içinde ilk iletişim kurulmazsa aday havuza geri döner.")}</span>
         </div>
       </section>
 
       {/* ADAY DETAYI */}
       {detay && (
         <div className="fixed inset-0 z-40 flex justify-end bg-[rgb(15_30_61/0.45)]" onMouseDown={(e) => e.target === e.currentTarget && setDetay(null)}>
-          <aside role="dialog" aria-modal="true" aria-label="Müşteri adayı detayı" className="flex h-full w-full max-w-[440px] flex-col bg-white shadow-[-20px_0_50px_rgb(15_30_61/0.2)]">
+          <aside role="dialog" aria-modal="true" aria-label={cevir("Müşteri adayı detayı")} className="flex h-full w-full max-w-[440px] flex-col bg-white shadow-[-20px_0_50px_rgb(15_30_61/0.2)]">
             <div className="flex items-start justify-between gap-3 border-b border-cizgi p-6">
               <div>
-                <p className="m-0 text-xs font-semibold text-soluk">Müşteri Adayı Detayı · {adayNo(detay.musteri_no)}</p>
-                <h2 className="h-baslik m-0 mt-1 text-xl font-extrabold">{detay.ad_maskeli}</h2>
+                <p className="m-0 text-xs font-semibold text-soluk">{cevir("Müşteri Adayı Detayı · {0}", adayNo(detay.musteri_no))}</p>
+                <h2 className="h-baslik m-0 mt-1 text-xl font-extrabold">{cevir(detay.ad_maskeli)}</h2>
               </div>
-              <button className="btn btn-t btn-sm btn-ikon" type="button" aria-label="Kapat" onClick={() => setDetay(null)}>
+              <button className="btn btn-t btn-sm btn-ikon" type="button" aria-label={cevir("Kapat")} onClick={() => setDetay(null)}>
                 <X />
               </button>
             </div>
             <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-6">
               <div className="flex items-center gap-2 rounded-[10px] bg-altin-100 px-3 py-2.5 text-[13px] text-altin-metin">
                 <Lock className="h-4 w-4" />
-                Telefon ve tam ad {yonetici ? "atama" : "sahiplenme"} sonrası açılır.
+                {cevir("Telefon ve tam ad ")}{cevir(yonetici ? "atama" : "sahiplenme")}{cevir(" sonrası açılır.")}
               </div>
               <dl className="kv m-0">
                 <div>
-                  <dt>İş ortağı</dt>
-                  <dd>{detay.is_ortagi ?? "—"}</dd>
+                  <dt>{cevir("İş ortağı")}</dt>
+                  <dd>{cevir(detay.is_ortagi ?? "—")}</dd>
                 </div>
                 <div>
-                  <dt>Başvuru kaynağı</dt>
-                  <dd>{KAYNAK_ADI[detay.kaynak] ?? detay.kaynak}</dd>
+                  <dt>{cevir("Başvuru kaynağı")}</dt>
+                  <dd>{cevir(KAYNAK_ADI[detay.kaynak] ?? detay.kaynak)}</dd>
                 </div>
                 <div>
-                  <dt>Başvuru tarihi</dt>
-                  <dd>{tarihSaat(detay.created_at)}</dd>
+                  <dt>{cevir("Başvuru tarihi")}</dt>
+                  <dd>{cevir(tarihSaat(detay.created_at))}</dd>
                 </div>
                 <div>
-                  <dt>Form durumu</dt>
+                  <dt>{cevir("Form durumu")}</dt>
                   <dd>
-                    <span className={`tag ${detay.form_tamamlandi ? "t-green" : "t-orange"}`}>{detay.form_tamamlandi ? "Tamamlandı" : "Eksik"}</span>
+                    <span className={`tag ${detay.form_tamamlandi ? "t-green" : "t-orange"}`}>{cevir(detay.form_tamamlandi ? "Tamamlandı" : "Eksik")}</span>
                   </dd>
                 </div>
                 <div>
-                  <dt>Telefon</dt>
-                  <dd className="tabular-nums">{detay.telefon_maskeli}</dd>
+                  <dt>{cevir("Telefon")}</dt>
+                  <dd className="tabular-nums">{cevir(detay.telefon_maskeli)}</dd>
                 </div>
                 <div>
-                  <dt>İlgilendiği işlem</dt>
-                  <dd>{detay.talep ?? "—"}</dd>
+                  <dt>{cevir("İlgilendiği işlem")}</dt>
+                  <dd>{cevir(detay.talep ?? "—")}</dd>
                 </div>
                 <div>
-                  <dt>Şehir</dt>
-                  <dd>{detay.sehir ?? "—"}</dd>
+                  <dt>{cevir("Şehir")}</dt>
+                  <dd>{cevir(detay.sehir ?? "—")}</dd>
                 </div>
               </dl>
             </div>
             <div className="flex justify-end gap-2.5 border-t border-cizgi px-6 py-4">
               <button className="btn btn-s" type="button" onClick={() => setDetay(null)}>
-                Kapat
+                {cevir("Kapat")}
               </button>
               <button className={`btn ${yonetici ? "btn-p" : "btn-g"}`} type="button" onClick={() => islemAc(detay)} disabled={sinirDoldu}>
-                {yonetici ? "Ata" : "Sahiplen"}
+                {cevir(yonetici ? "Ata" : "Sahiplen")}
               </button>
             </div>
           </aside>
@@ -432,10 +433,10 @@ export function AdayHavuzu({
         altKisim={
           <>
             <button className="btn btn-s" type="button" onClick={() => setOnay(null)} disabled={bekliyor}>
-              Vazgeç
+              {cevir("Vazgeç")}
             </button>
             <button className={`btn ${yonetici ? "btn-p" : "btn-g"}`} type="button" aria-busy={bekliyor} disabled={bekliyor} onClick={() => onay && (yonetici ? ata(onay) : sahiplen(onay))}>
-              {bekliyor ? (yonetici ? "Atanıyor…" : "Sahipleniliyor…") : yonetici ? "Ata" : "Sahiplen"}
+              {cevir(bekliyor ? (yonetici ? "Atanıyor…" : "Sahipleniliyor…") : yonetici ? "Ata" : "Sahiplen")}
             </button>
           </>
         }
@@ -444,33 +445,33 @@ export function AdayHavuzu({
           <div className="flex flex-col gap-3">
             <dl className="m-0 grid grid-cols-2 gap-3 rounded-xl bg-zemin p-3.5 text-sm">
               <div>
-                <dt className="text-xs text-soluk">İş ortağı</dt>
-                <dd className="m-0 font-semibold">{onay.is_ortagi ?? "—"}</dd>
+                <dt className="text-xs text-soluk">{cevir("İş ortağı")}</dt>
+                <dd className="m-0 font-semibold">{cevir(onay.is_ortagi ?? "—")}</dd>
               </div>
               <div>
-                <dt className="text-xs text-soluk">Başvuru</dt>
-                <dd className="m-0 font-semibold">{tarihSaat(onay.created_at)}</dd>
+                <dt className="text-xs text-soluk">{cevir("Başvuru")}</dt>
+                <dd className="m-0 font-semibold">{cevir(tarihSaat(onay.created_at))}</dd>
               </div>
             </dl>
             {yonetici && (
               <div>
                 <label className="lbl" htmlFor="ata-s">
-                  Satış yöneticisi <span className="req">*</span>
+                  {cevir("Satış yöneticisi ")}<span className="req">*</span>
                 </label>
                 <select id="ata-s" className="inp" value={atanan} onChange={(e) => setAtanan(e.target.value)}>
-                  <option value="">Seçin</option>
+                  <option value="">{cevir("Seçin")}</option>
                   {satiscilar.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.ad_soyad}
+                      {cevir(s.ad_soyad)}
                     </option>
                   ))}
                 </select>
-                {satiscilar.length === 0 && <p className="hint">Aktif satış yöneticisi yok. Önce Kullanıcılar ekranından davet edin.</p>}
+                {satiscilar.length === 0 && <p className="hint">{cevir("Aktif satış yöneticisi yok. Önce Kullanıcılar ekranından davet edin.")}</p>}
               </div>
             )}
             {hata && (
               <p className="errm m-0" role="alert">
-                {hata}
+                {cevir(hata)}
               </p>
             )}
           </div>
@@ -488,7 +489,7 @@ export function AdayHavuzu({
           <span className="flex gap-3">
             <AlertTriangle className="h-5 w-5 flex-none text-[#9A4A0B]" />
             <span>
-              {onay?.ad_maskeli} birkaç saniye önce <strong>{cakisma}</strong> tarafından sahiplenildi. Aynı aday yalnızca bir satış yöneticisine atanabilir. Liste güncellendi.
+              {cevir(onay?.ad_maskeli)}{cevir(" birkaç saniye önce ")}<strong>{cevir(cakisma)}</strong>{cevir(" tarafından sahiplenildi. Aynı aday yalnızca bir satış yöneticisine atanabilir. Liste güncellendi.")}
             </span>
           </span>
         }
@@ -502,14 +503,14 @@ export function AdayHavuzu({
               router.refresh();
             }}
           >
-            Tamam
+            {cevir("Tamam")}
           </button>
         }
       />
 
       {bilgi && (
         <div role="status" className="fixed bottom-24 right-4 z-[60] flex items-center gap-3 rounded-xl bg-lacivert-900 px-[18px] py-3.5 text-sm text-white shadow-acilir sm:bottom-6 sm:right-6">
-          <span>{bilgi}</span>
+          <span>{cevir(bilgi)}</span>
           {!yonetici && (
             <button
               type="button"
@@ -519,7 +520,7 @@ export function AdayHavuzu({
                 setBilgi("");
               }}
             >
-              Görüntüle
+              {cevir("Görüntüle")}
             </button>
           )}
         </div>
@@ -531,8 +532,8 @@ export function AdayHavuzu({
 function Kpi({ baslik, deger, uyari }: { baslik: string; deger: number | string; uyari?: boolean }) {
   return (
     <div className="card p-4 sm:p-5">
-      <p className="m-0 text-[13px] text-soluk">{baslik}</p>
-      <p className={`h-baslik m-0 mt-1.5 text-2xl font-extrabold ${uyari ? "text-[#9A4A0B]" : ""}`}>{typeof deger === "number" ? deger.toLocaleString("tr-TR") : deger}</p>
+      <p className="m-0 text-[13px] text-soluk">{cevir(baslik)}</p>
+      <p className={`h-baslik m-0 mt-1.5 text-2xl font-extrabold ${uyari ? "text-[#9A4A0B]" : ""}`}>{cevir(typeof deger === "number" ? deger.toLocaleString(yerel()) : deger)}</p>
     </div>
   );
 }

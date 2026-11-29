@@ -19,6 +19,7 @@ import { tarihSaat, gunKodu } from "@/lib/etiketler";
 import { csvIndir } from "@/lib/csv";
 import { Cekmece, Pencere, useBilgi } from "@/components/pencere";
 import { BosDurum, SayfaBasligi } from "@/components/ui";
+import { cevir, DILLER } from "@/lib/i18n";
 
 export type Bolum = "sirket" | "genel" | "etiket" | "alan" | "denetim";
 export type Etiket = { id: number; ad: string; renk: string; kullanim: string; created_at: string; olusturan: string; kayit: number };
@@ -56,8 +57,8 @@ const renkBul = (hex: string) => ETIKET_RENKLERI.find((r) => r[2].toLowerCase() 
 function Bolumbasligi({ children, sag }: { children: React.ReactNode; sag?: React.ReactNode }) {
   return (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-      <p className="m-0 text-[11px] font-bold tracking-wider text-soluk">{children}</p>
-      {sag}
+      <p className="m-0 text-[11px] font-bold tracking-wider text-soluk">{cevir(children)}</p>
+      {cevir(sag)}
     </div>
   );
 }
@@ -66,10 +67,10 @@ function Alan({ id, etiket, zorunlu, ipucu, children }: { id: string; etiket: st
   return (
     <div>
       <label className="lbl" htmlFor={id}>
-        {etiket} {zorunlu && <span className="req">*</span>}
+        {cevir(etiket)} {zorunlu && <span className="req">*</span>}
       </label>
-      {children}
-      {ipucu && <p className="hint">{ipucu}</p>}
+      {cevir(children)}
+      {ipucu && <p className="hint">{cevir(ipucu)}</p>}
     </div>
   );
 }
@@ -103,7 +104,7 @@ export function AyarEkrani({
         konum={[{ ad: "Ana Sayfa", yol: "/" }, { ad: "Ayarlar", yol: "/ayarlar" }, { ad: baslik }]}
       />
       <div className="flex flex-wrap items-start gap-5">
-        <nav aria-label="Ayar bölümleri" className="card flex w-full gap-1 overflow-x-auto p-2 md:w-60 md:flex-none md:flex-col md:gap-0.5">
+        <nav aria-label={cevir("Ayar bölümleri")} className="card flex w-full gap-1 overflow-x-auto p-2 md:w-60 md:flex-none md:flex-col md:gap-0.5">
           {bolumler.map(([k, ad, Ikon]) => {
             const aktif = k === bolum;
             return (
@@ -114,7 +115,7 @@ export function AyarEkrani({
                 className={`flex h-[42px] flex-none items-center gap-2.5 whitespace-nowrap rounded-[10px] px-3 text-sm font-semibold no-underline ${aktif ? "bg-lacivert-900 text-white" : "text-ikincil hover:bg-zemin"}`}
               >
                 <Ikon className={`h-[18px] w-[18px] ${aktif ? "text-altin-500" : "text-soluk"}`} strokeWidth={1.8} />
-                {ad}
+                {cevir(ad)}
               </Link>
             );
           })}
@@ -173,15 +174,15 @@ function SirketBolumu({ ilk }: { ilk: Partial<SirketAyari> }) {
       }}
     >
       <div>
-        <Bolumbasligi>ŞİRKET BİLGİLERİ</Bolumbasligi>
+        <Bolumbasligi>{cevir("ŞİRKET BİLGİLERİ")}</Bolumbasligi>
         <div className="grid gap-4 sm:grid-cols-2">
           <Alan id="s-unvan" etiket="Ticari unvan" zorunlu>
             <input {...g("unvan")} aria-invalid={bos(f.unvan) || undefined} />
-            {bos(f.unvan) && <p className="errm">Ticari unvan zorunludur.</p>}
+            {bos(f.unvan) && <p className="errm">{cevir("Ticari unvan zorunludur.")}</p>}
           </Alan>
           <Alan id="s-marka" etiket="Marka adı" zorunlu>
             <input {...g("marka")} aria-invalid={bos(f.marka) || undefined} />
-            {bos(f.marka) && <p className="errm">Marka adı zorunludur.</p>}
+            {bos(f.marka) && <p className="errm">{cevir("Marka adı zorunludur.")}</p>}
           </Alan>
           <Alan id="s-vergi_dairesi" etiket="Vergi dairesi">
             <input {...g("vergi_dairesi")} />
@@ -191,7 +192,7 @@ function SirketBolumu({ ilk }: { ilk: Partial<SirketAyari> }) {
           </Alan>
           <Alan id="s-telefon" etiket="Telefon" zorunlu>
             <input {...g("telefon")} inputMode="tel" aria-invalid={bos(f.telefon) || undefined} />
-            {bos(f.telefon) && <p className="errm">Telefon zorunludur.</p>}
+            {bos(f.telefon) && <p className="errm">{cevir("Telefon zorunludur.")}</p>}
           </Alan>
           <Alan id="s-e_posta" etiket="E-posta">
             <input {...g("e_posta")} type="email" />
@@ -199,7 +200,7 @@ function SirketBolumu({ ilk }: { ilk: Partial<SirketAyari> }) {
           <div className="sm:col-span-2">
             <Alan id="s-adres" etiket="Adres" zorunlu>
               <input {...g("adres")} aria-invalid={bos(f.adres) || undefined} />
-              {bos(f.adres) && <p className="errm">Adres zorunludur.</p>}
+              {bos(f.adres) && <p className="errm">{cevir("Adres zorunludur.")}</p>}
             </Alan>
           </div>
         </div>
@@ -209,40 +210,40 @@ function SirketBolumu({ ilk }: { ilk: Partial<SirketAyari> }) {
         <Bolumbasligi
           sag={
             <button className="btn btn-s btn-sm" type="button" onClick={() => setKlinik({ i: -1, k: { ad: "", odalar: "", saatler: "", aktif: true } })}>
-              <Plus /> Klinik / Oda Ekle
+              <Plus />{cevir(" Klinik / Oda Ekle")}
             </button>
           }
         >
-          KLİNİK VE ODALAR
+          {cevir("KLİNİK VE ODALAR")}
         </Bolumbasligi>
         {f.klinikler.length === 0 ? (
-          <p className="m-0 rounded-[10px] bg-zemin px-4 py-6 text-center text-sm text-soluk">Henüz klinik eklenmedi.</p>
+          <p className="m-0 rounded-[10px] bg-zemin px-4 py-6 text-center text-sm text-soluk">{cevir("Henüz klinik eklenmedi.")}</p>
         ) : (
           <div className="overflow-x-auto rounded-[10px] border border-cizgi">
             <table className="tb">
               <thead>
                 <tr>
-                  <th>Klinik</th>
-                  <th>Odalar</th>
-                  <th>Çalışma saatleri</th>
-                  <th>Durum</th>
+                  <th>{cevir("Klinik")}</th>
+                  <th>{cevir("Odalar")}</th>
+                  <th>{cevir("Çalışma saatleri")}</th>
+                  <th>{cevir("Durum")}</th>
                   <th>
-                    <span className="sr-only-tr">İşlem</span>
+                    <span className="sr-only-tr">{cevir("İşlem")}</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {f.klinikler.map((k, i) => (
                   <tr key={i}>
-                    <td className="font-semibold">{k.ad}</td>
-                    <td>{k.odalar || "—"}</td>
-                    <td>{k.saatler || "—"}</td>
+                    <td className="font-semibold">{cevir(k.ad)}</td>
+                    <td>{cevir(k.odalar || "—")}</td>
+                    <td>{cevir(k.saatler || "—")}</td>
                     <td>
-                      <span className={`tag ${k.aktif ? "t-green" : "t-gray"}`}>{k.aktif ? "Aktif" : "Pasif"}</span>
+                      <span className={`tag ${k.aktif ? "t-green" : "t-gray"}`}>{cevir(k.aktif ? "Aktif" : "Pasif")}</span>
                     </td>
                     <td className="text-right">
                       <button className="btn btn-t btn-sm" type="button" onClick={() => setKlinik({ i, k })}>
-                        Düzenle
+                        {cevir("Düzenle")}
                       </button>
                     </td>
                   </tr>
@@ -255,7 +256,7 @@ function SirketBolumu({ ilk }: { ilk: Partial<SirketAyari> }) {
 
       <div className="flex justify-end border-t border-cizgi pt-4">
         <button className="btn btn-p" type="submit" disabled={bekliyor}>
-          {bekliyor ? "Kaydediliyor…" : "Kaydet"}
+          {cevir(bekliyor ? "Kaydediliyor…" : "Kaydet")}
         </button>
       </div>
 
@@ -277,11 +278,11 @@ function SirketBolumu({ ilk }: { ilk: Partial<SirketAyari> }) {
                   kaydetVe(yeni, "Klinik kaldırıldı.");
                 }}
               >
-                Kaldır
+                {cevir("Kaldır")}
               </button>
             )}
             <button className="btn btn-s" type="button" onClick={() => setKlinik(null)}>
-              Vazgeç
+              {cevir("Vazgeç")}
             </button>
             <button
               className="btn btn-p"
@@ -298,7 +299,7 @@ function SirketBolumu({ ilk }: { ilk: Partial<SirketAyari> }) {
                 kaydetVe(yeni, klinik.i === -1 ? "Klinik eklendi." : "Klinik güncellendi.");
               }}
             >
-              Kaydet
+              {cevir("Kaydet")}
             </button>
           </>
         }
@@ -315,14 +316,14 @@ function SirketBolumu({ ilk }: { ilk: Partial<SirketAyari> }) {
               <input
                 id="k-saat"
                 className="inp"
-                placeholder="Pzt–Cmt 08:00–19:00"
+                placeholder={cevir("Pzt–Cmt 08:00–19:00")}
                 value={klinik.k.saatler}
                 onChange={(e) => setKlinik({ ...klinik, k: { ...klinik.k, saatler: e.target.value } })}
               />
             </Alan>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="h-4 w-4 accent-lacivert-900" checked={klinik.k.aktif} onChange={(e) => setKlinik({ ...klinik, k: { ...klinik.k, aktif: e.target.checked } })} />
-              Aktif
+              {cevir("Aktif")}
             </label>
           </div>
         )}
@@ -336,6 +337,7 @@ function SirketBolumu({ ilk }: { ilk: Partial<SirketAyari> }) {
 function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
   const bas: GenelAyar = {
     saat_dilimi: "Europe/Istanbul",
+    dil: ilk.dil === "en" ? "en" : "tr",
     para_birimi: ilk.para_birimi ?? "TRY",
     tarih_bicimi: ilk.tarih_bicimi ?? "kisa",
     ilk_iletisim_saat: Number(ilk.ilk_iletisim_saat ?? 24),
@@ -374,21 +376,25 @@ function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
       }}
     >
       <div>
-        <Bolumbasligi>BÖLGE VE BİÇİM</Bolumbasligi>
+        <Bolumbasligi>{cevir("BÖLGE VE BİÇİM")}</Bolumbasligi>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Alan id="g-dil" etiket="Arayüz dili">
-            <select id="g-dil" className="inp" disabled>
-              <option>Türkçe</option>
+            <select {...sec("dil")}>
+              {DILLER.map((d) => (
+                <option key={d.kod} value={d.kod}>
+                  {cevir(d.ad)}
+                </option>
+              ))}
             </select>
           </Alan>
           <Alan id="g-saat" etiket="Saat dilimi">
             <select id="g-saat" className="inp" disabled>
-              <option>İstanbul (UTC+3)</option>
+              <option>{cevir("İstanbul (UTC+3)")}</option>
             </select>
           </Alan>
           <Alan id="g-para_birimi" etiket="Para birimi">
             <select {...sec("para_birimi")} disabled>
-              <option value="TRY">Türk lirası (₺)</option>
+              <option value="TRY">{cevir("Türk lirası (₺)")}</option>
             </select>
           </Alan>
           <Alan id="g-tarih_bicimi" etiket="Tarih biçimi">
@@ -397,17 +403,17 @@ function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
             </select>
           </Alan>
         </div>
-        <p className="hint">Bu sürümde arayüz Türkçe, İstanbul saati, ₺ ve gün.ay.yıl biçimiyle çalışır.</p>
+        <p className="hint">{cevir("Arayüz dili, kendi dilini seçmemiş kullanıcılar ile giriş ve QR başvuru ekranları için varsayılandır. Her kullanıcı profil menüsünden kendi dilini seçebilir. Saat İstanbul saatidir.")}</p>
       </div>
 
       <div>
-        <Bolumbasligi>MÜŞTERİ ADAYI KURALLARI</Bolumbasligi>
+        <Bolumbasligi>{cevir("MÜŞTERİ ADAYI KURALLARI")}</Bolumbasligi>
         <div className="grid gap-4 sm:grid-cols-3">
           <Alan id="g-ilk_iletisim_saat" etiket="İlk iletişim süresi" ipucu="Süre dolarsa aday havuza geri döner.">
             <select {...sec("ilk_iletisim_saat", true)}>
               {[12, 24, 48].map((s) => (
                 <option key={s} value={s}>
-                  {s} saat
+                  {cevir("{0} saat", s)}
                 </option>
               ))}
             </select>
@@ -417,14 +423,14 @@ function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
           </Alan>
           <Alan id="g-mukerrer" etiket="Mükerrer kontrol" ipucu="Bu sürümde değiştirilemez.">
             <select id="g-mukerrer" className="inp" disabled>
-              <option>Telefon numarası</option>
+              <option>{cevir("Telefon numarası")}</option>
             </select>
           </Alan>
         </div>
       </div>
 
       <div>
-        <Bolumbasligi>TEKLİF VE TAHSİLAT</Bolumbasligi>
+        <Bolumbasligi>{cevir("TEKLİF VE TAHSİLAT")}</Bolumbasligi>
         <div className="grid gap-4 sm:grid-cols-3">
           <Alan id="g-indirim_esigi" etiket="Yönetici onayı gereken indirim" ipucu="Bu oranın üzerindeki indirimler yönetici onayına düşer.">
             <div className="relative">
@@ -436,38 +442,38 @@ function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
             <select {...sec("teklif_gecerlilik_gun", true)}>
               {[7, 14, 30].map((s) => (
                 <option key={s} value={s}>
-                  {s} gün
+                  {cevir("{0} gün", s)}
                 </option>
               ))}
             </select>
           </Alan>
           <Alan id="g-komisyon_odeme_gunu" etiket="Komisyon ödeme günü">
             <select {...sec("komisyon_odeme_gunu")}>
-              <option value="ilk_is_gunu">Her ayın ilk iş günü</option>
-              <option value="ayin_15i">Her ayın 15’i</option>
+              <option value="ilk_is_gunu">{cevir("Her ayın ilk iş günü")}</option>
+              <option value="ayin_15i">{cevir("Her ayın 15’i")}</option>
             </select>
           </Alan>
         </div>
         <label className="mt-4 flex items-start gap-2.5 rounded-[10px] bg-zemin px-3.5 py-3 text-sm">
           <input type="checkbox" className="mt-0.5 h-4 w-4 accent-lacivert-900" checked disabled />
           <span>
-            <strong>Tahsilatlar yönetici onayı gerektirir</strong>
-            <span className="block text-[13px] text-soluk">Kaydı oluşturan kişi kendi kaydını onaylayamaz. Bu kural kapatılamaz.</span>
+            <strong>{cevir("Tahsilatlar yönetici onayı gerektirir")}</strong>
+            <span className="block text-[13px] text-soluk">{cevir("Kaydı oluşturan kişi kendi kaydını onaylayamaz. Bu kural kapatılamaz.")}</span>
           </span>
         </label>
       </div>
 
       <div>
-        <Bolumbasligi>GÜVENLİK VE BİLDİRİMLER</Bolumbasligi>
+        <Bolumbasligi>{cevir("GÜVENLİK VE BİLDİRİMLER")}</Bolumbasligi>
         <div className="grid gap-4 sm:grid-cols-2">
           <Alan id="g-oturum" etiket="Oturum zaman aşımı">
             <select id="g-oturum" className="inp" disabled>
-              <option>Kimlik doğrulama ayarlarına göre</option>
+              <option>{cevir("Kimlik doğrulama ayarlarına göre")}</option>
             </select>
           </Alan>
           <Alan id="g-giris" etiket="Başarısız giriş sınırı">
             <select id="g-giris" className="inp" disabled>
-              <option>Kimlik doğrulama ayarlarına göre</option>
+              <option>{cevir("Kimlik doğrulama ayarlarına göre")}</option>
             </select>
           </Alan>
         </div>
@@ -480,19 +486,19 @@ function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
           ].map((l) => (
             <label key={l} className="flex items-center gap-2.5">
               <input type="checkbox" className="h-4 w-4 accent-lacivert-900" checked disabled />
-              {l}
+              {cevir(l)}
             </label>
           ))}
-          <p className="hint m-0">Oturum ve giriş güvenliği kimlik doğrulama hizmetinde yönetilir. Bildirimler yalnızca sistem içinde, ilgili yöneticilere gösterilir.</p>
+          <p className="hint m-0">{cevir("Oturum ve giriş güvenliği kimlik doğrulama hizmetinde yönetilir. Bildirimler yalnızca sistem içinde, ilgili yöneticilere gösterilir.")}</p>
         </div>
       </div>
 
       <div className="flex justify-end gap-2.5 border-t border-cizgi pt-4">
         <button className="btn btn-s" type="button" disabled={!degisti || bekliyor} onClick={() => setF(bas)}>
-          Vazgeç
+          {cevir("Vazgeç")}
         </button>
         <button className="btn btn-p" type="submit" disabled={!degisti || bekliyor}>
-          {bekliyor ? "Kaydediliyor…" : "Ayarları Kaydet"}
+          {cevir(bekliyor ? "Kaydediliyor…" : "Ayarları Kaydet")}
         </button>
       </div>
       {bilgi.bilesen}
@@ -503,7 +509,7 @@ function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
 // ---------------------------------------------------------------------
 function RenkSecici({ deger, sec }: { deger: string; sec: (r: string) => void }) {
   return (
-    <div role="radiogroup" aria-label="Etiket rengi" className="flex h-11 items-center gap-2">
+    <div role="radiogroup" aria-label={cevir("Etiket rengi")} className="flex h-11 items-center gap-2">
       {ETIKET_RENKLERI.map(([ad, , metin]) => {
         const secili = deger.toLowerCase() === metin.toLowerCase();
         return (
@@ -512,8 +518,8 @@ function RenkSecici({ deger, sec }: { deger: string; sec: (r: string) => void })
             type="button"
             role="radio"
             aria-checked={secili}
-            aria-label={ad}
-            title={ad}
+            aria-label={cevir(ad)}
+            title={cevir(ad)}
             onClick={() => sec(metin)}
             className={`h-7 w-7 rounded-full ring-2 ring-offset-2 ${secili ? "ring-altin-500" : "ring-transparent"}`}
             style={{ background: metin }}
@@ -557,27 +563,27 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
       >
         <div className="min-w-[200px] flex-1">
           <label className="lbl" htmlFor="e-ad">
-            Yeni etiket <span className="req">*</span>
+            {cevir("Yeni etiket ")}<span className="req">*</span>
           </label>
-          <input id="e-ad" className="inp" placeholder="Örn. Yurt dışı" value={f.ad} aria-invalid={!!yeniHata || undefined} onChange={(e) => setF({ ...f, ad: e.target.value })} />
-          {yeniHata && <p className="errm">{yeniHata}</p>}
+          <input id="e-ad" className="inp" placeholder={cevir("Örn. Yurt dışı")} value={f.ad} aria-invalid={!!yeniHata || undefined} onChange={(e) => setF({ ...f, ad: e.target.value })} />
+          {yeniHata && <p className="errm">{cevir(yeniHata)}</p>}
         </div>
         <div>
-          <span className="lbl">Renk</span>
+          <span className="lbl">{cevir("Renk")}</span>
           <RenkSecici deger={f.renk} sec={(renk) => setF({ ...f, renk })} />
         </div>
         <div className="min-w-[160px]">
           <label className="lbl" htmlFor="e-kul">
-            Kullanım alanı
+            {cevir("Kullanım alanı")}
           </label>
           <select id="e-kul" className="inp" value={f.kullanim} onChange={(e) => setF({ ...f, kullanim: e.target.value })}>
-            <option>Müşteri</option>
-            <option>Müşteri adayı</option>
-            <option>Görev</option>
+            <option>{cevir("Müşteri")}</option>
+            <option>{cevir("Müşteri adayı")}</option>
+            <option>{cevir("Görev")}</option>
           </select>
         </div>
         <button className="btn btn-p mt-[26px]" type="submit" disabled={bekliyor}>
-          Etiket Ekle
+          {cevir("Etiket Ekle")}
         </button>
       </form>
       {etiketler.length === 0 ? (
@@ -587,12 +593,12 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
           <table className="tb">
             <thead>
               <tr>
-                <th>Etiket</th>
-                <th>Kullanım alanı</th>
-                <th className="text-right">Kayıt</th>
-                <th>Oluşturan</th>
+                <th>{cevir("Etiket")}</th>
+                <th>{cevir("Kullanım alanı")}</th>
+                <th className="text-right">{cevir("Kayıt")}</th>
+                <th>{cevir("Oluşturan")}</th>
                 <th>
-                  <span className="sr-only-tr">İşlem</span>
+                  <span className="sr-only-tr">{cevir("İşlem")}</span>
                 </th>
               </tr>
             </thead>
@@ -603,12 +609,12 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
                   <tr key={e.id}>
                     <td>
                       <span className="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold" style={{ background: zemin, color: metin }}>
-                        {e.ad}
+                        {cevir(e.ad)}
                       </span>
                     </td>
-                    <td>{e.kullanim}</td>
+                    <td>{cevir(e.kullanim)}</td>
                     <td className="num text-right">{e.kayit}</td>
-                    <td>{e.olusturan}</td>
+                    <td>{cevir(e.olusturan)}</td>
                     <td className="text-right">
                       <span className="inline-flex gap-1">
                         <button
@@ -619,10 +625,10 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
                             setDuzenle(e);
                           }}
                         >
-                          Düzenle
+                          {cevir("Düzenle")}
                         </button>
                         <button className="btn btn-t btn-sm text-hata" type="button" onClick={() => setSil(e)}>
-                          Sil
+                          {cevir("Sil")}
                         </button>
                       </span>
                     </td>
@@ -642,7 +648,7 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
         altKisim={
           <>
             <button className="btn btn-s" type="button" onClick={() => setDuzenle(null)}>
-              Vazgeç
+              {cevir("Vazgeç")}
             </button>
             <button
               className="btn btn-p"
@@ -662,7 +668,7 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
                 })
               }
             >
-              Kaydet
+              {cevir("Kaydet")}
             </button>
           </>
         }
@@ -673,19 +679,19 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
               <input id="ed-ad" className="inp" value={duzenle.ad} onChange={(e) => setDuzenle({ ...duzenle, ad: e.target.value })} />
             </Alan>
             <div>
-              <span className="lbl">Renk</span>
+              <span className="lbl">{cevir("Renk")}</span>
               <RenkSecici deger={duzenle.renk} sec={(renk) => setDuzenle({ ...duzenle, renk })} />
             </div>
             <Alan id="ed-kul" etiket="Kullanım alanı">
               <select id="ed-kul" className="inp" value={duzenle.kullanim} onChange={(e) => setDuzenle({ ...duzenle, kullanim: e.target.value })}>
-                <option>Müşteri</option>
-                <option>Müşteri adayı</option>
-                <option>Görev</option>
+                <option>{cevir("Müşteri")}</option>
+                <option>{cevir("Müşteri adayı")}</option>
+                <option>{cevir("Görev")}</option>
               </select>
             </Alan>
             {hata && (
               <p className="errm m-0" role="alert">
-                {hata}
+                {cevir(hata)}
               </p>
             )}
           </div>
@@ -700,7 +706,7 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
         altKisim={
           <>
             <button className="btn btn-s" type="button" onClick={() => setSil(null)}>
-              Vazgeç
+              {cevir("Vazgeç")}
             </button>
             <button
               className="btn btn-d"
@@ -715,7 +721,7 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
                 })
               }
             >
-              Etiketi Sil
+              {cevir("Etiketi Sil")}
             </button>
           </>
         }
@@ -742,8 +748,8 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
     <section className="card overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-3 p-5">
         <div>
-          <h2 className="m-0 text-base font-semibold">Müşteri özel alanları</h2>
-          <p className="m-0 mt-0.5 max-w-[560px] text-[13px] text-soluk">Müşteri kartındaki “Müşteri bilgileri” bölümü için ek alanlar. Sırayı oklarla değiştirin.</p>
+          <h2 className="m-0 text-base font-semibold">{cevir("Müşteri özel alanları")}</h2>
+          <p className="m-0 mt-0.5 max-w-[560px] text-[13px] text-soluk">{cevir("Müşteri kartındaki “Müşteri bilgileri” bölümü için ek alanlar. Sırayı oklarla değiştirin.")}</p>
         </div>
         <button
           className="btn btn-p"
@@ -755,7 +761,7 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
             setAcik(true);
           }}
         >
-          <Plus /> Alan Ekle
+          <Plus />{cevir(" Alan Ekle")}
         </button>
       </div>
       {alanlar.length === 0 ? (
@@ -766,14 +772,14 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
             <thead>
               <tr>
                 <th className="w-[72px]">
-                  <span className="sr-only-tr">Sıra</span>
+                  <span className="sr-only-tr">{cevir("Sıra")}</span>
                 </th>
-                <th>Alan adı</th>
-                <th>Tür</th>
-                <th>Seçenekler</th>
-                <th>Zorunlu</th>
-                <th>İş ortağı görür</th>
-                <th>Durum</th>
+                <th>{cevir("Alan adı")}</th>
+                <th>{cevir("Tür")}</th>
+                <th>{cevir("Seçenekler")}</th>
+                <th>{cevir("Zorunlu")}</th>
+                <th>{cevir("İş ortağı görür")}</th>
+                <th>{cevir("Durum")}</th>
               </tr>
             </thead>
             <tbody>
@@ -781,13 +787,13 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
                 <tr key={a.id} className={a.aktif ? "" : "opacity-60"}>
                   <td>
                     <span className="inline-flex">
-                      <button className="btn btn-t btn-sm px-1.5" type="button" aria-label={`${a.ad} yukarı`} disabled={i === 0 || bekliyor} onClick={() => baslat(async () => void (await ozelAlanSira(a.id, -1)))}>
+                      <button className="btn btn-t btn-sm px-1.5" type="button" aria-label={cevir(`${a.ad} yukarı`)} disabled={i === 0 || bekliyor} onClick={() => baslat(async () => void (await ozelAlanSira(a.id, -1)))}>
                         <ArrowUp />
                       </button>
                       <button
                         className="btn btn-t btn-sm px-1.5"
                         type="button"
-                        aria-label={`${a.ad} aşağı`}
+                        aria-label={cevir(`${a.ad} aşağı`)}
                         disabled={i === alanlar.length - 1 || bekliyor}
                         onClick={() => baslat(async () => void (await ozelAlanSira(a.id, 1)))}
                       >
@@ -795,15 +801,15 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
                       </button>
                     </span>
                   </td>
-                  <td className="font-semibold">{a.ad}</td>
-                  <td>{a.tur}</td>
-                  <td className="max-w-[260px] text-ikincil">{a.secenekler.length ? a.secenekler.join(", ") : "—"}</td>
-                  <td>{a.zorunlu ? "Evet" : "Hayır"}</td>
-                  <td>{a.ortak_gorur ? "Evet" : "Hayır"}</td>
+                  <td className="font-semibold">{cevir(a.ad)}</td>
+                  <td>{cevir(a.tur)}</td>
+                  <td className="max-w-[260px] text-ikincil">{cevir(a.secenekler.length ? a.secenekler.join(", ") : "—")}</td>
+                  <td>{cevir(a.zorunlu ? "Evet" : "Hayır")}</td>
+                  <td>{cevir(a.ortak_gorur ? "Evet" : "Hayır")}</td>
                   <td>
                     <button
                       type="button"
-                      title={a.aktif ? "Pasife al" : "Etkinleştir"}
+                      title={cevir(a.aktif ? "Pasife al" : "Etkinleştir")}
                       disabled={bekliyor}
                       onClick={() =>
                         baslat(async () => {
@@ -812,7 +818,7 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
                         })
                       }
                     >
-                      <span className={`tag ${a.aktif ? "t-green" : "t-gray"}`}>{a.aktif ? "Aktif" : "Pasif"}</span>
+                      <span className={`tag ${a.aktif ? "t-green" : "t-gray"}`}>{cevir(a.aktif ? "Aktif" : "Pasif")}</span>
                     </button>
                   </td>
                 </tr>
@@ -822,7 +828,7 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
         </div>
       )}
       <p className="m-0 border-t border-cizgi px-5 py-3.5 text-xs text-soluk">
-        Alanlar silinmez; pasife alınan alan eski kayıtlarda görünmeye devam eder. Durum etiketine tıklayarak alanı pasife alabilir veya etkinleştirebilirsiniz.
+        {cevir("Alanlar silinmez; pasife alınan alan eski kayıtlarda görünmeye devam eder. Durum etiketine tıklayarak alanı pasife alabilir veya etkinleştirebilirsiniz.")}
       </p>
 
       <Cekmece
@@ -851,10 +857,10 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
         altKisim={
           <>
             <button className="btn btn-s" type="button" onClick={() => setAcik(false)} disabled={bekliyor}>
-              Vazgeç
+              {cevir("Vazgeç")}
             </button>
             <button className="btn btn-p" type="submit" disabled={bekliyor}>
-              {bekliyor ? "Ekleniyor…" : "Alanı Ekle"}
+              {cevir(bekliyor ? "Ekleniyor…" : "Alanı Ekle")}
             </button>
           </>
         }
@@ -862,12 +868,12 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
         <div className="flex flex-col gap-4">
           <Alan id="x-ad" etiket="Alan adı" zorunlu>
             <input id="x-ad" className="inp" value={f.ad} aria-invalid={adHata || undefined} onChange={(e) => setF({ ...f, ad: e.target.value })} />
-            {adHata && <p className="errm">Alan adı zorunludur.</p>}
+            {adHata && <p className="errm">{cevir("Alan adı zorunludur.")}</p>}
           </Alan>
           <Alan id="x-tur" etiket="Alan türü" zorunlu>
             <select id="x-tur" className="inp" value={f.tur} onChange={(e) => setF({ ...f, tur: e.target.value })}>
               {["Metin", "Sayı", "Tarih", "Seçim listesi", "Evet / Hayır"].map((t) => (
-                <option key={t}>{t}</option>
+                <option key={t}>{cevir(t)}</option>
               ))}
             </select>
           </Alan>
@@ -876,28 +882,28 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
               <textarea
                 id="x-sec"
                 className="inp min-h-[110px] py-2.5"
-                placeholder="Her satıra bir seçenek"
+                placeholder={cevir("Her satıra bir seçenek")}
                 value={f.secenekler}
                 aria-invalid={secHata || undefined}
                 onChange={(e) => setF({ ...f, secenekler: e.target.value })}
               />
-              {secHata && <p className="errm">En az iki seçenek girin.</p>}
+              {secHata && <p className="errm">{cevir("En az iki seçenek girin.")}</p>}
             </Alan>
           )}
           <label className="flex items-center gap-2.5 text-sm">
             <input type="checkbox" className="h-4 w-4 accent-lacivert-900" checked={f.zorunlu} onChange={(e) => setF({ ...f, zorunlu: e.target.checked })} />
-            Zorunlu alan
+            {cevir("Zorunlu alan")}
           </label>
           <label className="flex items-start gap-2.5 text-sm">
             <input type="checkbox" className="mt-0.5 h-4 w-4 accent-lacivert-900" checked={f.ortak_gorur} onChange={(e) => setF({ ...f, ortak_gorur: e.target.checked })} />
             <span>
-              İş ortağı görebilir
-              <span className="block text-[13px] text-soluk">Sağlık bilgisi içeren alanlarda kapalı bırakın.</span>
+              {cevir("İş ortağı görebilir")}
+              <span className="block text-[13px] text-soluk">{cevir("Sağlık bilgisi içeren alanlarda kapalı bırakın.")}</span>
             </span>
           </label>
           {hata && (
             <p className="errm m-0" role="alert">
-              {hata}
+              {cevir(hata)}
             </p>
           )}
         </div>
@@ -974,31 +980,31 @@ function DenetimBolumu({ kayitlar, simdi }: { kayitlar: DenetimSatiri[]; simdi: 
     <section className="card overflow-hidden">
       <div className="flex flex-wrap items-center gap-2.5 border-b border-cizgi p-4">
         <label className="sr-only" htmlFor="a-mod">
-          Modül
+          {cevir("Modül")}
         </label>
         <select id="a-mod" className="inp w-auto min-w-[150px]" value={modul} onChange={(e) => setModul(e.target.value)}>
-          <option value="">Tüm modüller</option>
+          <option value="">{cevir("Tüm modüller")}</option>
           {moduller.map((m) => (
-            <option key={m}>{m}</option>
+            <option key={m}>{cevir(m)}</option>
           ))}
         </select>
         <label className="sr-only" htmlFor="a-kisi">
-          Kullanıcı
+          {cevir("Kullanıcı")}
         </label>
         <select id="a-kisi" className="inp w-auto min-w-[160px]" value={kisi} onChange={(e) => setKisi(e.target.value)}>
-          <option value="">Tüm kullanıcılar</option>
+          <option value="">{cevir("Tüm kullanıcılar")}</option>
           {kisiler.map((m) => (
-            <option key={m}>{m}</option>
+            <option key={m}>{cevir(m)}</option>
           ))}
         </select>
         <span className="flex items-center gap-1.5">
           <label className="sr-only" htmlFor="a-bas">
-            Başlangıç
+            {cevir("Başlangıç")}
           </label>
           <input id="a-bas" type="date" className="inp w-[150px]" value={bas} max={bit} onChange={(e) => setBas(e.target.value)} />
           <span>–</span>
           <label className="sr-only" htmlFor="a-bit">
-            Bitiş
+            {cevir("Bitiş")}
           </label>
           <input id="a-bit" type="date" className="inp w-[150px]" value={bit} min={bas} onChange={(e) => setBit(e.target.value)} />
         </span>
@@ -1014,7 +1020,7 @@ function DenetimBolumu({ kayitlar, simdi }: { kayitlar: DenetimSatiri[]; simdi: 
             ])
           }
         >
-          <Download className="h-4 w-4" /> Dışa Aktar
+          <Download className="h-4 w-4" />{cevir(" Dışa Aktar")}
         </button>
       </div>
       {liste.length === 0 ? (
@@ -1024,13 +1030,13 @@ function DenetimBolumu({ kayitlar, simdi }: { kayitlar: DenetimSatiri[]; simdi: 
           <table className="tb">
             <thead>
               <tr>
-                <th>Zaman</th>
-                <th>Kullanıcı</th>
-                <th>Modül</th>
-                <th>İşlem</th>
-                <th>Kayıt</th>
-                <th>Eski değer</th>
-                <th>Yeni değer</th>
+                <th>{cevir("Zaman")}</th>
+                <th>{cevir("Kullanıcı")}</th>
+                <th>{cevir("Modül")}</th>
+                <th>{cevir("İşlem")}</th>
+                <th>{cevir("Kayıt")}</th>
+                <th>{cevir("Eski değer")}</th>
+                <th>{cevir("Yeni değer")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1039,20 +1045,20 @@ function DenetimBolumu({ kayitlar, simdi }: { kayitlar: DenetimSatiri[]; simdi: 
                 const [ad, sinif] = ISLEM[d.islem] ?? [d.islem, "t-gray"];
                 return (
                   <tr key={d.id}>
-                    <td className="whitespace-nowrap">{tarihSaat(d.created_at)}</td>
-                    <td className="whitespace-nowrap">{d.kullanici}</td>
-                    <td>{MODUL[d.tablo] ?? d.tablo}</td>
+                    <td className="whitespace-nowrap">{cevir(tarihSaat(d.created_at))}</td>
+                    <td className="whitespace-nowrap">{cevir(d.kullanici)}</td>
+                    <td>{cevir(MODUL[d.tablo] ?? d.tablo)}</td>
                     <td>
-                      <span className={`tag ${sinif}`}>{ad}</span>
+                      <span className={`tag ${sinif}`}>{cevir(ad)}</span>
                     </td>
-                    <td className="max-w-[200px] truncate" title={kayitAdi(d)}>
-                      {kayitAdi(d)}
+                    <td className="max-w-[200px] truncate" title={cevir(kayitAdi(d))}>
+                      {cevir(kayitAdi(d))}
                     </td>
-                    <td className="max-w-[240px] truncate text-soluk" title={eski}>
-                      {eski}
+                    <td className="max-w-[240px] truncate text-soluk" title={cevir(eski)}>
+                      {cevir(eski)}
                     </td>
-                    <td className="max-w-[240px] truncate" title={yeni}>
-                      {yeni}
+                    <td className="max-w-[240px] truncate" title={cevir(yeni)}>
+                      {cevir(yeni)}
                     </td>
                   </tr>
                 );
@@ -1062,7 +1068,7 @@ function DenetimBolumu({ kayitlar, simdi }: { kayitlar: DenetimSatiri[]; simdi: 
         </div>
       )}
       <p className="m-0 border-t border-cizgi px-5 py-3.5 text-xs text-soluk">
-        Denetim kayıtları değiştirilemez ve silinemez. Son 500 işlem içinde filtrelenir{liste.length > 200 ? "; ilk 200 satır gösteriliyor, tamamı için dışa aktarın" : ""}.
+        {cevir("Denetim kayıtları değiştirilemez ve silinemez. Son 500 işlem içinde filtrelenir{0}.", liste.length > 200 ? "; ilk 200 satır gösteriliyor, tamamı için dışa aktarın" : "")}
       </p>
     </section>
   );

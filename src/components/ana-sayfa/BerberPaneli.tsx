@@ -2,13 +2,14 @@ import Link from "next/link";
 import { tarih, tl } from "@/lib/etiketler";
 import { KartBaslik } from "@/components/ui";
 import type { BerberOzeti } from "./tipler";
+import { cevir } from "@/lib/i18n";
 
 function Kart({ ad, deger, not }: { ad: string; deger: string; not?: string }) {
   return (
     <div className="card flex flex-col gap-2 p-5">
-      <span className="text-[13px] font-medium text-soluk">{ad}</span>
-      <span className="h-baslik text-[30px] font-extrabold leading-[1.1]">{deger}</span>
-      {not && <span className="text-xs text-soluk">{not}</span>}
+      <span className="text-[13px] font-medium text-soluk">{cevir(ad)}</span>
+      <span className="h-baslik text-[30px] font-extrabold leading-[1.1]">{cevir(deger)}</span>
+      {not && <span className="text-xs text-soluk">{cevir(not)}</span>}
     </div>
   );
 }
@@ -30,15 +31,15 @@ export function BerberPaneli({ ozet }: { ozet: BerberOzeti }) {
         <section className="card p-5 sm:p-6">
           <KartBaslik baslik="Son yönlendirmelerim" baglanti="/yonlendirmelerim" />
           {ozet.son_yonlendirmeler.length === 0 ? (
-            <p className="m-0 py-6 text-center text-sm text-soluk">Henüz yönlendirdiğiniz müşteri yok.</p>
+            <p className="m-0 py-6 text-center text-sm text-soluk">{cevir("Henüz yönlendirdiğiniz müşteri yok.")}</p>
           ) : (
             ozet.son_yonlendirmeler.map((y) => (
               <div key={y.id} className="flex items-center gap-3 border-t border-cizgi-acik py-3 first-of-type:border-0">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold">{y.ad_soyad}</span>
-                  <span className="block text-xs text-soluk">{tarih(y.created_at)}</span>
+                  <span className="block truncate text-sm font-semibold">{cevir(y.ad_soyad)}</span>
+                  <span className="block text-xs text-soluk">{cevir(tarih(y.created_at))}</span>
                 </span>
-                <span className="tag t-blue">{y.asama ?? "Yeni Talep"}</span>
+                <span className="tag t-blue">{cevir(y.asama ?? "Yeni Talep")}</span>
               </div>
             ))
           )}
@@ -47,19 +48,19 @@ export function BerberPaneli({ ozet }: { ozet: BerberOzeti }) {
           <section className="card p-5 sm:p-6">
             <KartBaslik baslik="Komisyon özeti" baglanti="/komisyonlarim" />
             <dl className="kv m-0">
-              <div><dt>Bekleyen</dt><dd>{tl(kom("bekleyen"))}</dd></div>
-              <div><dt>Hak edilen</dt><dd>{tl(kom("hak_edildi"))}</dd></div>
-              <div className="border-0!"><dt>Ödenen</dt><dd>{tl(kom("odendi"))}</dd></div>
+              <div><dt>{cevir("Bekleyen")}</dt><dd>{cevir(tl(kom("bekleyen")))}</dd></div>
+              <div><dt>{cevir("Hak edilen")}</dt><dd>{cevir(tl(kom("hak_edildi")))}</dd></div>
+              <div className="border-0!"><dt>{cevir("Ödenen")}</dt><dd>{cevir(tl(kom("odendi")))}</dd></div>
             </dl>
           </section>
           {ozet.yonlendirme_kodu && (
             <section className="card p-5 sm:p-6">
               <KartBaslik baslik="Yönlendirme kodum" />
               <p className="m-0 rounded-[10px] bg-zemin px-4 py-3 text-center font-mono text-lg font-bold tracking-widest">
-                {ozet.yonlendirme_kodu}
+                {cevir(ozet.yonlendirme_kodu)}
               </p>
               <p className="m-0 mt-2 text-xs text-soluk">
-                Yönlendirme bağlantınız <Link href="/yonlendirmelerim">Yönlendirdiğim Müşteriler</Link> ekranında yer alacak.
+                {cevir("Yönlendirme bağlantınız ")}<Link href="/yonlendirmelerim">{cevir("Yönlendirdiğim Müşteriler")}</Link>{cevir(" ekranında yer alacak.")}
               </p>
             </section>
           )}

@@ -6,6 +6,7 @@ import { Check, Minus } from "lucide-react";
 import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
 import { SIFRE_KURALLARI } from "@/lib/sifre";
 import { yeniSifreKaydet, type YeniSifreDurumu } from "../sifremi-unuttum/eylemler";
+import { cevir } from "@/lib/i18n";
 
 export function YeniSifreFormu({ token, eposta }: { token: string; eposta: string }) {
   const [durum, gonder, bekliyor] = useActionState<YeniSifreDurumu, FormData>(yeniSifreKaydet, {});
@@ -18,10 +19,10 @@ export function YeniSifreFormu({ token, eposta }: { token: string; eposta: strin
     return (
       <div role="status" className="text-center">
         <BasariSimgesi />
-        <h1 className="h-baslik m-0 mb-2 text-[22px] font-extrabold">Şifreniz güncellendi</h1>
-        <p className="m-0 mb-6 text-sm text-soluk">Diğer cihazlardaki oturumlarınız kapatıldı.</p>
+        <h1 className="h-baslik m-0 mb-2 text-[22px] font-extrabold">{cevir("Şifreniz güncellendi")}</h1>
+        <p className="m-0 mb-6 text-sm text-soluk">{cevir("Diğer cihazlardaki oturumlarınız kapatıldı.")}</p>
         <Link className="btn btn-p btn-tam" href="/giris">
-          Giriş Yap
+          {cevir("Giriş Yap")}
         </Link>
       </div>
     );
@@ -29,13 +30,13 @@ export function YeniSifreFormu({ token, eposta }: { token: string; eposta: strin
 
   return (
     <>
-      <h1 className="h-baslik m-0 mb-2 text-2xl font-extrabold">Yeni şifre belirleyin</h1>
+      <h1 className="h-baslik m-0 mb-2 text-2xl font-extrabold">{cevir("Yeni şifre belirleyin")}</h1>
       <p className="m-0 mb-6 text-sm text-soluk">
-        Hesap: <strong className="text-metin">{eposta}</strong>
+        {cevir("Hesap: ")}<strong className="text-metin">{cevir(eposta)}</strong>
       </p>
       {durum.hata && (
         <p role="alert" className="mb-4 rounded-[10px] border border-[#F2C4BF] bg-[#FBE7E5] px-3.5 py-3 text-[13px] text-[#7A1C14]">
-          {durum.hata}
+          {cevir(durum.hata)}
         </p>
       )}
       <form
@@ -50,7 +51,7 @@ export function YeniSifreFormu({ token, eposta }: { token: string; eposta: strin
         <input type="hidden" name="token" value={token} />
         <div>
           <label className="lbl" htmlFor="p1">
-            Yeni şifre <span className="req">*</span>
+            {cevir("Yeni şifre ")}<span className="req">*</span>
           </label>
           <input className="inp" id="p1" name="sifre" type="password" autoComplete="new-password" value={p1} onChange={(e) => setP1(e.target.value)} />
           <ul className="m-0 mt-3 grid list-none grid-cols-2 gap-2 p-0 text-xs">
@@ -59,7 +60,7 @@ export function YeniSifreFormu({ token, eposta }: { token: string; eposta: strin
               return (
                 <li key={k.ad} className="flex items-center gap-1.5 font-medium" style={{ color: ok ? "#166A45" : denendi ? "#B42318" : "#5B6478" }}>
                   {ok ? <Check className="h-3.5 w-3.5" strokeWidth={2.6} /> : <Minus className="h-3.5 w-3.5" strokeWidth={2.6} />}
-                  {k.ad}
+                  {cevir(k.ad)}
                 </li>
               );
             })}
@@ -67,13 +68,13 @@ export function YeniSifreFormu({ token, eposta }: { token: string; eposta: strin
         </div>
         <div>
           <label className="lbl" htmlFor="p2">
-            Yeni şifre (tekrar) <span className="req">*</span>
+            {cevir("Yeni şifre (tekrar) ")}<span className="req">*</span>
           </label>
           <input className="inp" id="p2" name="tekrar" type="password" autoComplete="new-password" value={p2} onChange={(e) => setP2(e.target.value)} aria-invalid={uyusmuyor || undefined} />
-          {uyusmuyor && <p className="errm">Şifreler eşleşmiyor.</p>}
+          {uyusmuyor && <p className="errm">{cevir("Şifreler eşleşmiyor.")}</p>}
         </div>
         <button className="btn btn-p btn-tam" type="submit" disabled={bekliyor}>
-          {bekliyor ? "Kaydediliyor…" : "Şifreyi Kaydet"}
+          {cevir(bekliyor ? "Kaydediliyor…" : "Şifreyi Kaydet")}
         </button>
       </form>
     </>

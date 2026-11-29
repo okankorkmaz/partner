@@ -5,8 +5,9 @@ import { gunKodu, suAn } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
 import { RANDEVU_ALANLARI, secenekleriGetir, type RandevuSatiri } from "./ortak";
 import { Takvim } from "./Takvim";
+import { cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Randevular" };
+export const generateMetadata = () => ({ title: cevir("Randevular") });
 
 const gunEkle = (gun: string, n: number) => new Date(Date.parse(`${gun}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 /** Pazartesi = 0 */

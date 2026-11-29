@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import { Copy, Download, Printer, QrCode, RefreshCw } from "lucide-react";
 import { qrKoduYenile } from "@/lib/eylemler/ortak";
 import { useMarka } from "@/components/MarkaSaglayici";
+import { aktifDil, cevir } from "@/lib/i18n";
 
 const LACIVERT = "#0F1E3D";
 
@@ -62,12 +63,12 @@ export function QrKodu({
   const yazdir = () => {
     const w = window.open("", "_blank", "width=720,height=960");
     if (!w) return setMesaj("Yazdırma penceresi açılamadı. Tarayıcınızın açılır pencere iznini kontrol edin.");
-    w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>QR Kod – ${kacis(ortak)}</title>
+    w.document.write(`<!doctype html><html lang="${aktifDil()}"><head><meta charset="utf-8"><title>${kacis(cevir("QR Kod"))} – ${kacis(ortak)}</title>
 <style>@page{size:A5;margin:12mm}body{font-family:system-ui,sans-serif;color:${LACIVERT};text-align:center;margin:0;padding:24px}
 h1{font-size:26px;margin:0 0 6px}p{margin:0 0 6px;font-size:15px;line-height:1.5;color:#46516A}.qr{width:300px;height:300px;margin:22px auto;padding:14px;border:3px solid #C9A86A;border-radius:18px}
 .qr img{width:100%;height:100%}.alt{font-size:13px;color:#8A93A6;margin-top:14px}.marka{font-weight:800;font-size:18px;letter-spacing:.3px;margin-bottom:18px}</style></head>
-<body><div class="marka">${kacis(marka)}</div><h1>Ücretsiz saç analizi</h1><p>Telefonunuzun kamerasıyla okutun, formu doldurun.</p><p>Uzman ekibimiz sizi arasın.</p>
-<div class="qr"><img src="${png}" alt="QR kod"></div><p><strong>${kacis(ortak)}</strong></p><p class="alt">${kacis(adres)}</p>
+<body><div class="marka">${kacis(marka)}</div><h1>${kacis(cevir("Ücretsiz saç analizi"))}</h1><p>${kacis(cevir("Telefonunuzun kamerasıyla okutun, formu doldurun."))}</p><p>${kacis(cevir("Uzman ekibimiz sizi arasın."))}</p>
+<div class="qr"><img src="${png}" alt="${kacis(cevir("QR kod"))}"></div><p><strong>${kacis(ortak)}</strong></p><p class="alt">${kacis(adres)}</p>
 <script>window.onload=function(){window.focus();window.print();}</script></body></html>`);
     w.document.close();
   };
@@ -93,7 +94,7 @@ h1{font-size:26px;margin:0 0 6px}p{margin:0 0 6px;font-size:15px;line-height:1.5
   return (
     <section className="card p-5" aria-labelledby="qr-baslik">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-        <div className="mx-auto h-[168px] w-[168px] flex-none rounded-xl border-2 border-altin-500 bg-white p-2 sm:mx-0" aria-label="QR kod">
+        <div className="mx-auto h-[168px] w-[168px] flex-none rounded-xl border-2 border-altin-500 bg-white p-2 sm:mx-0" aria-label={cevir("QR kod")}>
           {svg ? (
             <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
           ) : (
@@ -105,45 +106,45 @@ h1{font-size:26px;margin:0 0 6px}p{margin:0 0 6px;font-size:15px;line-height:1.5
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div>
             <h2 id="qr-baslik" className="m-0 mb-1 text-base font-semibold">
-              {baslik}
+              {cevir(baslik)}
             </h2>
-            <p className="m-0 text-sm leading-relaxed text-soluk">{aciklama}</p>
+            <p className="m-0 text-sm leading-relaxed text-soluk">{cevir(aciklama)}</p>
           </div>
-          <p className="m-0 break-all rounded-lg bg-zemin px-3 py-2 font-mono text-xs text-metin">{adres || "…"}</p>
+          <p className="m-0 break-all rounded-lg bg-zemin px-3 py-2 font-mono text-xs text-metin">{cevir(adres || "…")}</p>
           <div className="flex flex-wrap gap-2">
             <a className="btn btn-s btn-sm" href={png || undefined} download={dosyaAdi} aria-disabled={!png}>
               <Download />
-              PNG İndir
+              {cevir("PNG İndir")}
             </a>
             <button className="btn btn-s btn-sm" type="button" onClick={yazdir} disabled={!png}>
               <Printer />
-              Yazdır
+              {cevir("Yazdır")}
             </button>
             <button className="btn btn-s btn-sm" type="button" onClick={kopyala} disabled={!adres}>
               <Copy />
-              Bağlantıyı Kopyala
+              {cevir("Bağlantıyı Kopyala")}
             </button>
             {yenilenecekOrtak &&
               (onay ? (
                 <span className="inline-flex items-center gap-2 text-xs">
-                  Eski QR geçersiz olacak.
+                  {cevir("Eski QR geçersiz olacak.")}
                   <button className="btn btn-p btn-sm" type="button" onClick={kodYenile} disabled={bekliyor}>
-                    Onayla
+                    {cevir("Onayla")}
                   </button>
                   <button className="btn btn-t btn-sm" type="button" onClick={() => setOnay(false)}>
-                    Vazgeç
+                    {cevir("Vazgeç")}
                   </button>
                 </span>
               ) : (
                 <button className="btn btn-t btn-sm" type="button" onClick={() => setOnay(true)}>
                   <RefreshCw />
-                  Kodu Yenile
+                  {cevir("Kodu Yenile")}
                 </button>
               ))}
           </div>
           {mesaj && (
             <p role="status" className="m-0 text-xs text-soluk">
-              {mesaj}
+              {cevir(mesaj)}
             </p>
           )}
         </div>

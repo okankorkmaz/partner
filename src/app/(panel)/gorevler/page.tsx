@@ -6,8 +6,9 @@ import { suAn } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
 import { GOREV_ALANLARI, type GorevSatiri, type Gorunum, type Kisi } from "./ortak";
 import { GorevEkrani } from "./GorevEkrani";
+import { cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Görevler" };
+export const generateMetadata = () => ({ title: cevir("Görevler") });
 
 export default async function Gorevler({ searchParams }: { searchParams: Promise<{ g?: string; arsiv?: string; yeni?: string }> }) {
   const sp = await searchParams;

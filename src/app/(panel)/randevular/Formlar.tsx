@@ -8,15 +8,16 @@ import { cakismaKontrol, doktorDurum, doktorKaydet, randevuGerceklesti, randevuI
 import { Cekmece, Pencere } from "@/components/pencere";
 import { IPTAL_NEDENLERI, RANDEVU_YERLERI, gunKodu, randevuDurumu, randevuNo, randevuTuruSinifi, saat, surecNo, tarih, tarihSaat } from "@/lib/etiketler";
 import type { RandevuSatiri, Secenekler } from "./ortak";
+import { cevir, yerel } from "@/lib/i18n";
 
 const AY_UZUN = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 /** "28 Kasım 2026 · 10:30–11:15" */
 export function randevuZamani(r: Pick<RandevuSatiri, "baslangic" | "bitis">) {
   const g = gunKodu(r.baslangic);
-  return `${Number(g.slice(8))} ${AY_UZUN[Number(g.slice(5, 7)) - 1]} ${g.slice(0, 4)} · ${saat(r.baslangic)}–${saat(r.bitis)}`;
+  return `${Number(g.slice(8))} ${cevir(AY_UZUN[Number(g.slice(5, 7)) - 1])} ${g.slice(0, 4)} · ${saat(r.baslangic)}–${saat(r.bitis)}`;
 }
 export const sureDk = (r: Pick<RandevuSatiri, "baslangic" | "bitis">) => Math.round((Date.parse(r.bitis) - Date.parse(r.baslangic)) / 60000);
-export const sureMetin = (dk: number) => (dk >= 60 ? `${dk % 60 ? (dk / 60).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) : dk / 60} saat` : `${dk} dk`);
+export const sureMetin = (dk: number) => (dk >= 60 ? `${dk % 60 ? (dk / 60).toLocaleString(yerel(), { maximumFractionDigits: 1 }) : dk / 60} saat` : `${dk} dk`);
 
 const SAATLER = Array.from({ length: 41 }, (_, i) => {
   const dk = 8 * 60 + i * 15;
@@ -126,31 +127,31 @@ export function RandevuFormu({
       altKisim={
         <>
           <button className="btn btn-s" type="button" onClick={kapat}>
-            Vazgeç
+            {cevir("Vazgeç")}
           </button>
           <button className="btn btn-p" type="submit" disabled={engel || bekliyor}>
-            Randevuyu Kaydet
+            {cevir("Randevuyu Kaydet")}
           </button>
         </>
       }
     >
       <div>
         <label className="lbl" htmlFor="rf-m">
-          Müşteri <span className="req">*</span>
+          {cevir("Müşteri ")}<span className="req">*</span>
         </label>
         <select id="rf-m" className="inp" aria-invalid={denendi && !f.musteri_id} value={f.musteri_id} disabled={!!kayit} onChange={(e) => degistir({ musteri_id: e.target.value }, false)}>
-          <option value="">Müşteri seçin</option>
+          <option value="">{cevir("Müşteri seçin")}</option>
           {musteriler.map((m) => (
             <option key={m.id} value={m.id}>
-              {m.ad}
+              {cevir(m.ad)}
             </option>
           ))}
         </select>
-        {denendi && !f.musteri_id && <p className="errm">Müşteri seçin.</p>}
+        {denendi && !f.musteri_id && <p className="errm">{cevir("Müşteri seçin.")}</p>}
       </div>
       <div>
         <label className="lbl" htmlFor="rf-t">
-          Randevu türü <span className="req">*</span>
+          {cevir("Randevu türü ")}<span className="req">*</span>
         </label>
         <select
           id="rf-t"
@@ -164,7 +165,7 @@ export function RandevuFormu({
         >
           {secenekler.turler.map((t) => (
             <option key={t.id} value={t.id}>
-              {t.ad}
+              {cevir(t.ad)}
             </option>
           ))}
         </select>
@@ -172,28 +173,28 @@ export function RandevuFormu({
       <div className="grid grid-cols-3 gap-3">
         <div>
           <label className="lbl" htmlFor="rf-g">
-            Gün <span className="req">*</span>
+            {cevir("Gün ")}<span className="req">*</span>
           </label>
           <input id="rf-g" className="inp px-2" type="date" value={f.gun} onChange={(e) => degistir({ gun: e.target.value })} />
         </div>
         <div>
           <label className="lbl" htmlFor="rf-s">
-            Başlangıç <span className="req">*</span>
+            {cevir("Başlangıç ")}<span className="req">*</span>
           </label>
           <select id="rf-s" className="inp" value={f.saat} onChange={(e) => degistir({ saat: e.target.value })}>
             {(SAATLER.includes(f.saat) ? SAATLER : [f.saat, ...SAATLER]).map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s}>{cevir(s)}</option>
             ))}
           </select>
         </div>
         <div>
           <label className="lbl" htmlFor="rf-d">
-            Süre <span className="req">*</span>
+            {cevir("Süre ")}<span className="req">*</span>
           </label>
           <select id="rf-d" className="inp" value={f.sure} onChange={(e) => degistir({ sure: Number(e.target.value) })}>
             {(SURELER.includes(f.sure) ? SURELER : [f.sure, ...SURELER]).map((s) => (
               <option key={s} value={s}>
-                {sureMetin(s)}
+                {cevir(sureMetin(s))}
               </option>
             ))}
           </select>
@@ -201,24 +202,24 @@ export function RandevuFormu({
       </div>
       <div>
         <label className="lbl" htmlFor="rf-p">
-          Doktor / görevli <span className="req">*</span>
+          {cevir("Doktor / görevli ")}<span className="req">*</span>
         </label>
         <select id="rf-p" className="inp" value={f.gorevli} onChange={(e) => degistir({ gorevli: e.target.value })}>
           {secenekler.doktorlar.some((d) => d.aktif) && (
-            <optgroup label="Doktorlar">
+            <optgroup label={cevir("Doktorlar")}>
               {secenekler.doktorlar
                 .filter((d) => d.aktif || f.gorevli === `d:${d.id}`)
                 .map((d) => (
                   <option key={d.id} value={`d:${d.id}`}>
-                    {d.ad}
+                    {cevir(d.ad)}
                   </option>
                 ))}
             </optgroup>
           )}
-          <optgroup label="Satış ekibi">
+          <optgroup label={cevir("Satış ekibi")}>
             {secenekler.gorevliler.map((g) => (
               <option key={g.id} value={`u:${g.id}`}>
-                {g.ad}
+                {cevir(g.ad)}
               </option>
             ))}
           </optgroup>
@@ -226,38 +227,38 @@ export function RandevuFormu({
       </div>
       <div>
         <label className="lbl" htmlFor="rf-y">
-          Yer <span className="req">*</span>
+          {cevir("Yer ")}<span className="req">*</span>
         </label>
         <select id="rf-y" className="inp" value={f.yer} onChange={(e) => degistir({ yer: e.target.value })}>
           {RANDEVU_YERLERI.map((y) => (
-            <option key={y}>{y}</option>
+            <option key={y}>{cevir(y)}</option>
           ))}
         </select>
       </div>
       {cakisma && cakisma.length > 0 && (
         <div role="alert" className="uyari uyari-k">
-          <strong>Çakışma var.</strong>{" "}
-          {cakisma.map((c) => `${c.ad_soyad} ${saat(c.baslangic)}–${saat(c.bitis)} (${NEDEN[c.neden] ?? c.neden})`).join("; ")}
+          <strong>{cevir("Çakışma var.")}</strong>{" "}
+          {cevir(cakisma.map((c) => `${c.ad_soyad} ${saat(c.baslangic)}–${saat(c.bitis)} (${NEDEN[c.neden] ?? c.neden})`).join("; "))}
           <label className="mt-2.5 flex items-center gap-2 font-semibold">
             <input type="checkbox" checked={!!f.cakisma_onayli} onChange={(e) => degistir({ cakisma_onayli: e.target.checked }, false)} className="h-4 w-4 accent-[#B42318]" />
-            Çakışmayı bilerek kaydet
+            {cevir("Çakışmayı bilerek kaydet")}
           </label>
         </div>
       )}
       {cakisma && cakisma.length === 0 && (
         <div role="status" className="uyari uyari-y">
-          Seçilen doktor ve oda bu saatte uygun.
+          {cevir("Seçilen doktor ve oda bu saatte uygun.")}
         </div>
       )}
       <div>
         <label className="lbl" htmlFor="rf-n">
-          Not
+          {cevir("Not")}
         </label>
-        <textarea id="rf-n" className="inp" placeholder="Hazırlık bilgisi vb." value={f.notlar} onChange={(e) => degistir({ notlar: e.target.value }, false)} />
+        <textarea id="rf-n" className="inp" placeholder={cevir("Hazırlık bilgisi vb.")} value={f.notlar} onChange={(e) => degistir({ notlar: e.target.value }, false)} />
       </div>
       {hata && (
         <p role="alert" className="errm m-0">
-          {hata}
+          {cevir(hata)}
         </p>
       )}
     </Cekmece>
@@ -292,18 +293,18 @@ export function RandevuDetayi({
         genislik={440}
         baslik={
           <>
-            <span className={`tag ${randevuTuruSinifi(r.tur)} mb-1.5`}>{r.tur}</span>
-            <span className="block">{r.ad_soyad}</span>
+            <span className={`tag ${randevuTuruSinifi(r.tur)} mb-1.5`}>{cevir(r.tur)}</span>
+            <span className="block">{cevir(r.ad_soyad)}</span>
           </>
         }
         aciklama={`${randevuNo(r.randevu_no)} · ${randevuZamani(r)}`}
         altKisim={
           <>
             <button className="btn btn-t text-[#A3261C]" type="button" onClick={() => setIptal(true)} disabled={kapali}>
-              İptal Et
+              {cevir("İptal Et")}
             </button>
             <button className="btn btn-s" type="button" onClick={duzenle} disabled={kapali}>
-              Düzenle
+              {cevir("Düzenle")}
             </button>
             <button
               className="btn btn-p"
@@ -319,89 +320,89 @@ export function RandevuDetayi({
                 })
               }
             >
-              Gerçekleşti
+              {cevir("Gerçekleşti")}
             </button>
           </>
         }
       >
         {cakisanlar.length > 0 && r.durum !== "iptal" && (
           <div role="alert" className="uyari uyari-k">
-            <strong>Çakışma:</strong> {cakisanlar.map((b) => `${b.ad_soyad} (${saat(b.baslangic)}, ${b.gorevli_adi ?? "—"})`).join(", ")} ile aynı doktor/oda.
-            {r.cakisma_onayli && " Bilerek kaydedildi."}
+            <strong>{cevir("Çakışma:")}</strong> {cevir(cakisanlar.map((b) => `${b.ad_soyad} (${saat(b.baslangic)}, ${b.gorevli_adi ?? "—"})`).join(", "))}{cevir(" ile aynı doktor/oda.")}
+            {cevir(r.cakisma_onayli && " Bilerek kaydedildi.")}
           </div>
         )}
         <dl className="kv m-0">
           <div>
-            <dt>Durum</dt>
+            <dt>{cevir("Durum")}</dt>
             <dd>
-              <span className={`tag ${durumSinif}`}>{durum}</span>
+              <span className={`tag ${durumSinif}`}>{cevir(durum)}</span>
             </dd>
           </div>
           {r.iptal_nedeni && (
             <div>
-              <dt>İptal nedeni</dt>
-              <dd>{r.iptal_nedeni}</dd>
+              <dt>{cevir("İptal nedeni")}</dt>
+              <dd>{cevir(r.iptal_nedeni)}</dd>
             </div>
           )}
           <div>
-            <dt>Doktor / görevli</dt>
-            <dd>{r.gorevli_adi ?? "—"}</dd>
+            <dt>{cevir("Doktor / görevli")}</dt>
+            <dd>{cevir(r.gorevli_adi ?? "—")}</dd>
           </div>
           {r.doktor_id && (
             <div>
-              <dt>Satış sorumlusu</dt>
-              <dd>{r.sorumlu_adi ?? "—"}</dd>
+              <dt>{cevir("Satış sorumlusu")}</dt>
+              <dd>{cevir(r.sorumlu_adi ?? "—")}</dd>
             </div>
           )}
           <div>
-            <dt>Yer</dt>
-            <dd>{r.yer ?? "—"}</dd>
+            <dt>{cevir("Yer")}</dt>
+            <dd>{cevir(r.yer ?? "—")}</dd>
           </div>
           <div>
-            <dt>Süre</dt>
-            <dd>{sureMetin(sureDk(r))}</dd>
+            <dt>{cevir("Süre")}</dt>
+            <dd>{cevir(sureMetin(sureDk(r)))}</dd>
           </div>
           <div>
-            <dt>Satış süreci</dt>
-            <dd>{r.surec_no ? <Link href={`/musteriler/${r.musteri_id}`}>{surecNo(r.surec_no)}</Link> : <Link href={`/musteriler/${r.musteri_id}`}>Müşteri kartı</Link>}</dd>
+            <dt>{cevir("Satış süreci")}</dt>
+            <dd>{r.surec_no ? <Link href={`/musteriler/${r.musteri_id}`}>{cevir(surecNo(r.surec_no))}</Link> : <Link href={`/musteriler/${r.musteri_id}`}>{cevir("Müşteri kartı")}</Link>}</dd>
           </div>
           <div className="border-b-0">
-            <dt>Oluşturan</dt>
+            <dt>{cevir("Oluşturan")}</dt>
             <dd>
-              {r.olusturan_adi ?? "—"} · {tarih(r.created_at)}
+              {cevir(r.olusturan_adi ?? "—")} · {cevir(tarih(r.created_at))}
             </dd>
           </div>
         </dl>
         {r.notlar && (
           <div>
-            <h3 className="m-0 mb-1.5 text-sm font-semibold">Not</h3>
-            <p className="m-0 whitespace-pre-wrap text-sm text-ikincil">{r.notlar}</p>
+            <h3 className="m-0 mb-1.5 text-sm font-semibold">{cevir("Not")}</h3>
+            <p className="m-0 whitespace-pre-wrap text-sm text-ikincil">{cevir(r.notlar)}</p>
           </div>
         )}
         <div>
-          <h3 className="m-0 mb-2.5 text-sm font-semibold">Randevu geçmişi</h3>
+          <h3 className="m-0 mb-2.5 text-sm font-semibold">{cevir("Randevu geçmişi")}</h3>
           <ol className="m-0 flex list-none flex-col gap-2.5 p-0 text-[13px]">
             {Date.parse(r.updated_at) - Date.parse(r.created_at) > 5000 && (
               <li className="flex gap-2.5">
                 <span className="mt-[5px] h-2 w-2 flex-none rounded-full bg-altin-500" />
                 <span>
-                  {r.durum === "iptal" ? "İptal edildi" : r.durum === "tamamlandi" ? "Gerçekleşti olarak işaretlendi" : "Randevu güncellendi"}
-                  <span className="block text-xs text-soluk">{tarihSaat(r.updated_at)}</span>
+                  {cevir(r.durum === "iptal" ? "İptal edildi" : r.durum === "tamamlandi" ? "Gerçekleşti olarak işaretlendi" : "Randevu güncellendi")}
+                  <span className="block text-xs text-soluk">{cevir(tarihSaat(r.updated_at))}</span>
                 </span>
               </li>
             )}
             <li className="flex gap-2.5">
               <span className="mt-[5px] h-2 w-2 flex-none rounded-full bg-silik" />
               <span>
-                Randevu oluşturuldu
+                {cevir("Randevu oluşturuldu")}
                 <span className="block text-xs text-soluk">
-                  {r.olusturan_adi ?? "—"} · {tarihSaat(r.created_at)}
+                  {cevir(r.olusturan_adi ?? "—")} · {cevir(tarihSaat(r.created_at))}
                 </span>
               </span>
             </li>
           </ol>
         </div>
-        {hata && <p className="errm m-0">{hata}</p>}
+        {hata && <p className="errm m-0">{cevir(hata)}</p>}
       </Cekmece>
       {iptal && (
         <IptalPenceresi
@@ -442,25 +443,25 @@ export function IptalPenceresi({ r, kapat, bitti }: { r: RandevuSatiri; kapat: (
       altKisim={
         <>
           <button className="btn btn-s" type="button" onClick={kapat}>
-            Vazgeç
+            {cevir("Vazgeç")}
           </button>
           <button className="btn btn-d" type="button" onClick={iptalEt} disabled={bekliyor}>
-            Randevuyu İptal Et
+            {cevir("Randevuyu İptal Et")}
           </button>
         </>
       }
     >
       <label className="lbl" htmlFor="ip-n">
-        İptal nedeni <span className="req">*</span>
+        {cevir("İptal nedeni ")}<span className="req">*</span>
       </label>
       <select id="ip-n" className="inp" aria-invalid={denendi && !neden} value={neden} onChange={(e) => setNeden(e.target.value)}>
-        <option value="">Seçin</option>
+        <option value="">{cevir("Seçin")}</option>
         {IPTAL_NEDENLERI.map((n) => (
-          <option key={n}>{n}</option>
+          <option key={n}>{cevir(n)}</option>
         ))}
       </select>
-      {denendi && !neden && <p className="errm">İptal nedeni zorunludur.</p>}
-      {hata && <p className="errm">{hata}</p>}
+      {denendi && !neden && <p className="errm">{cevir("İptal nedeni zorunludur.")}</p>}
+      {hata && <p className="errm">{cevir(hata)}</p>}
     </Pencere>
   );
 }
@@ -479,13 +480,13 @@ export function DoktorPenceresi({ doktorlar, kapat }: { doktorlar: Secenekler["d
       router.refresh();
     });
   return (
-    <Pencere acik kapat={kapat} baslik="Doktorlar" aciklama="Takvimde ve randevu formunda listelenen doktorlar. Pasif doktorların geçmiş randevuları korunur." altKisim={<button className="btn btn-s" type="button" onClick={kapat}>Kapat</button>}>
+    <Pencere acik kapat={kapat} baslik="Doktorlar" aciklama="Takvimde ve randevu formunda listelenen doktorlar. Pasif doktorların geçmiş randevuları korunur." altKisim={<button className="btn btn-s" type="button" onClick={kapat}>{cevir("Kapat")}</button>}>
       <ul className="m-0 flex list-none flex-col p-0">
         {doktorlar.map((d) => (
           <li key={d.id} className="flex items-center justify-between gap-3 border-b border-cizgi-acik py-2.5 text-sm">
-            <span className={d.aktif ? "font-semibold" : "text-silik"}>{d.ad}</span>
+            <span className={d.aktif ? "font-semibold" : "text-silik"}>{cevir(d.ad)}</span>
             <button className="btn btn-t btn-sm" type="button" disabled={bekliyor} onClick={() => yap(() => doktorDurum(d.id, !d.aktif))}>
-              {d.aktif ? "Pasife Al" : "Aktife Al"}
+              {cevir(d.aktif ? "Pasife Al" : "Aktife Al")}
             </button>
           </li>
         ))}
@@ -502,17 +503,17 @@ export function DoktorPenceresi({ doktorlar, kapat }: { doktorlar: Secenekler["d
         }}
       >
         <label htmlFor="dk-ad" className="sr-only-tr">
-          Doktor adı
+          {cevir("Doktor adı")}
         </label>
-        <input id="dk-ad" className="inp" placeholder="Ad soyad (Dr. eklenir)" value={ad} onChange={(e) => setAd(e.target.value)} />
+        <input id="dk-ad" className="inp" placeholder={cevir("Ad soyad (Dr. eklenir)")} value={ad} onChange={(e) => setAd(e.target.value)} />
         <button className="btn btn-p" type="submit" disabled={!ad.trim() || bekliyor}>
-          Ekle
+          {cevir("Ekle")}
         </button>
       </form>
       {hata && (
         <p className="errm flex items-center gap-1.5">
           <AlertTriangle className="h-3.5 w-3.5" />
-          {hata}
+          {cevir(hata)}
         </p>
       )}
     </Pencere>

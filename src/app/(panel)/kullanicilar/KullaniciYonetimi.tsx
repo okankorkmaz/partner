@@ -16,6 +16,7 @@ import { kisaZaman, ROL_ADI, tarih, tarihSaat, telefonBicim, type Rol } from "@/
 import { Cekmece, Pencere, useBilgi } from "@/components/pencere";
 import { Avatar, BosDurum, SayfaBasligi } from "@/components/ui";
 import { EPOSTA_DESENI } from "@/lib/sifre";
+import { cevir } from "@/lib/i18n";
 
 export type Kullanici = {
   id: string;
@@ -58,7 +59,7 @@ function KopyalaKutusu({ metin, etiket = "Bağlantı" }: { metin: string; etiket
   const [kopyalandi, setKopyalandi] = useState(false);
   return (
     <div className="flex gap-2">
-      <input className="inp text-[13px]" readOnly value={metin} onFocus={(e) => e.target.select()} aria-label={etiket} />
+      <input className="inp text-[13px]" readOnly value={metin} onFocus={(e) => e.target.select()} aria-label={cevir(etiket)} />
       <button
         type="button"
         className="btn btn-p"
@@ -71,7 +72,7 @@ function KopyalaKutusu({ metin, etiket = "Bağlantı" }: { metin: string; etiket
         }}
       >
         {kopyalandi ? <Check /> : <Copy />}
-        {kopyalandi ? "Kopyalandı" : "Kopyala"}
+        {cevir(kopyalandi ? "Kopyalandı" : "Kopyala")}
       </button>
     </div>
   );
@@ -162,23 +163,23 @@ export function KullaniciYonetimi({
       >
         <button className="btn btn-p" type="button" onClick={() => setDavetAcik(true)}>
           <UserPlus />
-          Kullanıcı Davet Et
+          {cevir("Kullanıcı Davet Et")}
         </button>
       </SayfaBasligi>
-      <nav aria-label="Kullanıcılar ve Yetkiler bölümleri" className="flex flex-wrap border-b border-cizgi">
+      <nav aria-label={cevir("Kullanıcılar ve Yetkiler bölümleri")} className="flex flex-wrap border-b border-cizgi">
         <button className="tab" type="button" aria-current={sekme === "kullanici" ? "page" : undefined} onClick={() => setSekme("kullanici")}>
-          Kullanıcılar <span className="text-xs text-silik">({kullanicilar.length})</span>
+          {cevir("Kullanıcılar ")}<span className="text-xs text-silik">({kullanicilar.length})</span>
         </button>
         <button className="tab" type="button" aria-current={sekme === "davet" ? "page" : undefined} onClick={() => setSekme("davet")}>
-          Kullanıcı Davetleri
+          {cevir("Kullanıcı Davetleri")}
           {gecerliDavet > 0 && <span className="rounded-full bg-altin-100 px-2 py-0.5 text-xs text-altin-metin">{gecerliDavet}</span>}
         </button>
         <button className="tab" type="button" aria-current={sekme === "sifre" ? "page" : undefined} onClick={() => setSekme("sifre")}>
-          Şifre Talepleri
+          {cevir("Şifre Talepleri")}
           {bekleyenSifre > 0 && <span className="rounded-full bg-altin-500 px-2 py-0.5 text-xs text-lacivert-900">{bekleyenSifre}</span>}
         </button>
         <Link className="tab no-underline" href="/kullanicilar/yetkiler">
-          Rol ve Yetki Yönetimi
+          {cevir("Rol ve Yetki Yönetimi")}
         </Link>
       </nav>
 
@@ -187,26 +188,26 @@ export function KullaniciYonetimi({
           <div className="flex flex-wrap gap-2.5 border-b border-cizgi p-4">
             <div className="relative min-w-[220px] flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-silik" />
-              <input className="inp pl-9" aria-label="Kullanıcılarda ara" placeholder="Ad veya e-posta" value={ara} onChange={(e) => setAra(e.target.value)} />
+              <input className="inp pl-9" aria-label={cevir("Kullanıcılarda ara")} placeholder={cevir("Ad veya e-posta")} value={ara} onChange={(e) => setAra(e.target.value)} />
             </div>
             <label className="sr-only" htmlFor="k-rol">
-              Rol
+              {cevir("Rol")}
             </label>
             <select id="k-rol" className="inp w-auto min-w-[160px]" value={rolF} onChange={(e) => setRolF(e.target.value)}>
-              <option value="">Tüm roller</option>
+              <option value="">{cevir("Tüm roller")}</option>
               {(["ana_yonetici", "yonetici", "satis_yoneticisi", "berber"] as Rol[]).map((r) => (
                 <option key={r} value={r}>
-                  {rolAdi(r)}
+                  {cevir(rolAdi(r))}
                 </option>
               ))}
             </select>
             <label className="sr-only" htmlFor="k-durum">
-              Durum
+              {cevir("Durum")}
             </label>
             <select id="k-durum" className="inp w-auto min-w-[150px]" value={durumF} onChange={(e) => setDurumF(e.target.value)}>
-              <option value="">Tüm durumlar</option>
-              <option value="aktif">Aktif</option>
-              <option value="askida">Askıda</option>
+              <option value="">{cevir("Tüm durumlar")}</option>
+              <option value="aktif">{cevir("Aktif")}</option>
+              <option value="askida">{cevir("Askıda")}</option>
             </select>
           </div>
           {liste.length === 0 ? (
@@ -216,11 +217,11 @@ export function KullaniciYonetimi({
               <table className="tb">
                 <thead>
                   <tr>
-                    <th>Kullanıcı</th>
-                    <th>Rol</th>
-                    <th>Yetki profili</th>
-                    <th>Son giriş</th>
-                    <th>Durum</th>
+                    <th>{cevir("Kullanıcı")}</th>
+                    <th>{cevir("Rol")}</th>
+                    <th>{cevir("Yetki profili")}</th>
+                    <th>{cevir("Son giriş")}</th>
+                    <th>{cevir("Durum")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -231,17 +232,17 @@ export function KullaniciYonetimi({
                           <Avatar ad={k.ad_soyad || "?"} boyut={34} className={k.rol === "berber" ? "!bg-altin-100 !text-altin-metin" : ""} />
                           <span className="flex flex-col">
                             <span className="font-semibold text-metin underline-offset-2 hover:underline">
-                              {k.ad_soyad || "—"} {k.id === benimId && <span className="lt">Siz</span>}
+                              {cevir(k.ad_soyad || "—")} {k.id === benimId && <span className="lt">{cevir("Siz")}</span>}
                             </span>
-                            <span className="text-xs text-soluk">{k.e_posta ?? (k.kullanici_adi ? `@${k.kullanici_adi}` : "—")}</span>
+                            <span className="text-xs text-soluk">{cevir(k.e_posta ?? (k.kullanici_adi ? `@${k.kullanici_adi}` : "—"))}</span>
                           </span>
                         </button>
                       </td>
-                      <td>{rolAdi(k.rol)}</td>
-                      <td className="text-ikincil">{yetkiProfili(k)}</td>
-                      <td className="whitespace-nowrap">{k.son_giris ? kisaZaman(k.son_giris, simdi) : <span className="text-silik">Giriş yapmadı</span>}</td>
+                      <td>{cevir(rolAdi(k.rol))}</td>
+                      <td className="text-ikincil">{cevir(yetkiProfili(k))}</td>
+                      <td className="whitespace-nowrap">{k.son_giris ? cevir(kisaZaman(k.son_giris, simdi)) : <span className="text-silik">{cevir("Giriş yapmadı")}</span>}</td>
                       <td>
-                        <span className={`tag ${k.aktif ? "t-green" : "t-orange"}`}>{k.aktif ? "Aktif" : "Askıda"}</span>
+                        <span className={`tag ${k.aktif ? "t-green" : "t-orange"}`}>{cevir(k.aktif ? "Aktif" : "Askıda")}</span>
                       </td>
                     </tr>
                   ))}
@@ -255,7 +256,7 @@ export function KullaniciYonetimi({
       {sekme === "davet" && (
         <section className="card overflow-hidden">
           <div className="uyari uyari-b m-4 mb-0">
-            Davet bağlantıları 7 gün geçerlidir ve bir kez kullanılabilir. E-posta gönderilmez; bağlantıyı kopyalayıp kişiye kendiniz iletin.
+            {cevir("Davet bağlantıları 7 gün geçerlidir ve bir kez kullanılabilir. E-posta gönderilmez; bağlantıyı kopyalayıp kişiye kendiniz iletin.")}
           </div>
           {davetler.length === 0 ? (
             <BosDurum baslik="Bekleyen davet yok" aciklama="Yeni bir kullanıcı davet ettiğinizde burada görünür." ikon={<Mail className="h-[26px] w-[26px]" />} />
@@ -264,14 +265,14 @@ export function KullaniciYonetimi({
               <table className="tb">
                 <thead>
                   <tr>
-                    <th>Davet edilen</th>
-                    <th>Rol</th>
-                    <th>Davet eden</th>
-                    <th>Oluşturma</th>
-                    <th>Geçerlilik</th>
-                    <th>Durum</th>
+                    <th>{cevir("Davet edilen")}</th>
+                    <th>{cevir("Rol")}</th>
+                    <th>{cevir("Davet eden")}</th>
+                    <th>{cevir("Oluşturma")}</th>
+                    <th>{cevir("Geçerlilik")}</th>
+                    <th>{cevir("Durum")}</th>
                     <th>
-                      <span className="sr-only-tr">İşlem</span>
+                      <span className="sr-only-tr">{cevir("İşlem")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -281,15 +282,15 @@ export function KullaniciYonetimi({
                     return (
                       <tr key={d.id}>
                         <td>
-                          <strong>{d.ad_soyad || d.e_posta}</strong>
-                          {d.ad_soyad && <div className="text-xs text-soluk">{d.e_posta}</div>}
+                          <strong>{cevir(d.ad_soyad || d.e_posta)}</strong>
+                          {d.ad_soyad && <div className="text-xs text-soluk">{cevir(d.e_posta)}</div>}
                         </td>
-                        <td>{rolAdi(d.rol)}</td>
-                        <td>{d.davet_eden ?? "—"}</td>
-                        <td>{tarih(d.created_at)}</td>
-                        <td className={doldu ? "text-hata" : ""}>{tarih(d.son_gecerlilik)}</td>
+                        <td>{cevir(rolAdi(d.rol))}</td>
+                        <td>{cevir(d.davet_eden ?? "—")}</td>
+                        <td>{cevir(tarih(d.created_at))}</td>
+                        <td className={doldu ? "text-hata" : ""}>{cevir(tarih(d.son_gecerlilik))}</td>
                         <td>
-                          <span className={`tag ${doldu ? "t-gray" : "t-gold"}`}>{doldu ? "Süresi Doldu" : "Bekliyor"}</span>
+                          <span className={`tag ${doldu ? "t-gray" : "t-gold"}`}>{cevir(doldu ? "Süresi Doldu" : "Bekliyor")}</span>
                         </td>
                         <td className="text-right">
                           <span className="inline-flex gap-1.5">
@@ -306,7 +307,7 @@ export function KullaniciYonetimi({
                                   })
                                 }
                               >
-                                Yeniden Oluştur
+                                {cevir("Yeniden Oluştur")}
                               </button>
                             ) : (
                               <button
@@ -320,7 +321,7 @@ export function KullaniciYonetimi({
                                 }
                               >
                                 <Copy />
-                                Bağlantıyı Kopyala
+                                {cevir("Bağlantıyı Kopyala")}
                               </button>
                             )}
                             <button
@@ -334,7 +335,7 @@ export function KullaniciYonetimi({
                                 })
                               }
                             >
-                              İptal Et
+                              {cevir("İptal Et")}
                             </button>
                           </span>
                         </td>
@@ -361,24 +362,24 @@ export function KullaniciYonetimi({
               <table className="tb">
                 <thead>
                   <tr>
-                    <th>E-posta</th>
-                    <th>Talep zamanı</th>
-                    <th>Durum</th>
+                    <th>{cevir("E-posta")}</th>
+                    <th>{cevir("Talep zamanı")}</th>
+                    <th>{cevir("Durum")}</th>
                     <th>
-                      <span className="sr-only-tr">İşlem</span>
+                      <span className="sr-only-tr">{cevir("İşlem")}</span>
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {talepler.map((t) => (
                     <tr key={t.id}>
-                      <td className="font-semibold">{t.e_posta}</td>
-                      <td>{tarihSaat(t.created_at)}</td>
+                      <td className="font-semibold">{cevir(t.e_posta)}</td>
+                      <td>{cevir(tarihSaat(t.created_at))}</td>
                       <td>
                         {t.durum === "bekliyor" ? (
-                          <span className="tag t-orange">Bağlantı bekliyor</span>
+                          <span className="tag t-orange">{cevir("Bağlantı bekliyor")}</span>
                         ) : (
-                          <span className="tag t-blue">Bağlantı hazır · {t.token_son ? tarihSaat(t.token_son) : ""}&apos;e kadar</span>
+                          <span className="tag t-blue">{cevir("Bağlantı hazır · {0}'e kadar", t.token_son ? tarihSaat(t.token_son) : "")}</span>
                         )}
                       </td>
                       <td className="text-right">
@@ -400,7 +401,7 @@ export function KullaniciYonetimi({
                           }
                         >
                           <KeyRound />
-                          {t.durum === "bekliyor" ? "Bağlantı oluştur" : "Yeni bağlantı"}
+                          {cevir(t.durum === "bekliyor" ? "Bağlantı oluştur" : "Yeni bağlantı")}
                         </button>
                       </td>
                     </tr>
@@ -421,8 +422,8 @@ export function KullaniciYonetimi({
             <span className="flex items-center gap-3">
               <Avatar ad={secili.ad_soyad || "?"} boyut={44} />
               <span className="flex flex-col">
-                <span>{secili.ad_soyad || "—"}</span>
-                <span className="text-[13px] font-normal text-soluk">{secili.e_posta ?? (secili.kullanici_adi ? `@${secili.kullanici_adi}` : "")}</span>
+                <span>{cevir(secili.ad_soyad || "—")}</span>
+                <span className="text-[13px] font-normal text-soluk">{cevir(secili.e_posta ?? (secili.kullanici_adi ? `@${secili.kullanici_adi}` : ""))}</span>
               </span>
             </span>
           )
@@ -433,38 +434,38 @@ export function KullaniciYonetimi({
           <div className="flex flex-col gap-5">
             <dl className="kv">
               <div>
-                <dt>Durum</dt>
+                <dt>{cevir("Durum")}</dt>
                 <dd>
-                  <span className={`tag ${secili.aktif ? "t-green" : "t-orange"}`}>{secili.aktif ? "Aktif" : "Askıda"}</span>
+                  <span className={`tag ${secili.aktif ? "t-green" : "t-orange"}`}>{cevir(secili.aktif ? "Aktif" : "Askıda")}</span>
                 </dd>
               </div>
               <div>
-                <dt>Rol</dt>
-                <dd>{rolAdi(secili.rol)}</dd>
+                <dt>{cevir("Rol")}</dt>
+                <dd>{cevir(rolAdi(secili.rol))}</dd>
               </div>
               <div>
-                <dt>Yetki profili</dt>
+                <dt>{cevir("Yetki profili")}</dt>
                 <dd>
-                  <Link href="/kullanicilar/yetkiler?sekme=profil">{yetkiProfili(secili)}</Link>
+                  <Link href="/kullanicilar/yetkiler?sekme=profil">{cevir(yetkiProfili(secili))}</Link>
                 </dd>
               </div>
               <div>
-                <dt>Telefon</dt>
-                <dd>{telefonBicim(secili.telefon)}</dd>
+                <dt>{cevir("Telefon")}</dt>
+                <dd>{cevir(telefonBicim(secili.telefon))}</dd>
               </div>
               {secili.kullanici_adi && (
                 <div>
-                  <dt>Kullanıcı adı</dt>
-                  <dd>@{secili.kullanici_adi}</dd>
+                  <dt>{cevir("Kullanıcı adı")}</dt>
+                  <dd>@{cevir(secili.kullanici_adi)}</dd>
                 </div>
               )}
               <div>
-                <dt>Son giriş</dt>
-                <dd>{secili.son_giris ? tarihSaat(secili.son_giris) : "Henüz giriş yapmadı"}</dd>
+                <dt>{cevir("Son giriş")}</dt>
+                <dd>{cevir(secili.son_giris ? tarihSaat(secili.son_giris) : "Henüz giriş yapmadı")}</dd>
               </div>
               <div>
-                <dt>Hesap oluşturma</dt>
-                <dd>{tarih(secili.created_at)} · davet</dd>
+                <dt>{cevir("Hesap oluşturma")}</dt>
+                <dd>{cevir("{0} · davet", tarih(secili.created_at))}</dd>
               </div>
             </dl>
             <div className="flex flex-col gap-2">
@@ -485,13 +486,13 @@ export function KullaniciYonetimi({
                   })
                 }
               >
-                <KeyRound /> Şifre yenileme bağlantısı oluştur
+                <KeyRound />{cevir(" Şifre yenileme bağlantısı oluştur")}
               </button>
               <button className="btn btn-s" type="button" disabled={!yonetilebilir(secili)} onClick={() => setDurumOnay(secili)}>
-                {secili.aktif ? "Hesabı askıya al" : "Hesabı yeniden etkinleştir"}
+                {cevir(secili.aktif ? "Hesabı askıya al" : "Hesabı yeniden etkinleştir")}
               </button>
-              {secili.rol === "ana_yonetici" && <p className="hint m-0">Ana Yönetici hesabı askıya alınamaz; başka bir Ana Yönetici atanmadan rolü değiştirilemez.</p>}
-              {secili.id === benimId && secili.rol !== "ana_yonetici" && <p className="hint m-0">Kendi hesabınızı askıya alamazsınız.</p>}
+              {secili.rol === "ana_yonetici" && <p className="hint m-0">{cevir("Ana Yönetici hesabı askıya alınamaz; başka bir Ana Yönetici atanmadan rolü değiştirilemez.")}</p>}
+              {secili.id === benimId && secili.rol !== "ana_yonetici" && <p className="hint m-0">{cevir("Kendi hesabınızı askıya alamazsınız.")}</p>}
             </div>
           </div>
         )}
@@ -514,15 +515,15 @@ export function KullaniciYonetimi({
         altKisim={
           olusan ? (
             <button className="btn btn-p" type="button" onClick={davetKapat}>
-              Kapat
+              {cevir("Kapat")}
             </button>
           ) : (
             <>
               <button className="btn btn-s" type="button" onClick={davetKapat} disabled={bekliyor}>
-                Vazgeç
+                {cevir("Vazgeç")}
               </button>
               <button className="btn btn-p" type="submit" disabled={bekliyor}>
-                {bekliyor ? "Oluşturuluyor…" : "Davet Bağlantısı Oluştur"}
+                {cevir(bekliyor ? "Oluşturuluyor…" : "Davet Bağlantısı Oluştur")}
               </button>
             </>
           )
@@ -534,23 +535,23 @@ export function KullaniciYonetimi({
               <Check className="h-6 w-6" />
             </span>
             <p className="m-0 text-sm text-ikincil">
-              {olusan.ad} için <strong>{olusan.rol}</strong> rolüyle davet bağlantısı hazır. {tarih(olusan.son)} tarihine kadar geçerli.
+              {cevir(olusan.ad)}{cevir(" için ")}<strong>{cevir(olusan.rol)}</strong>{cevir(" rolüyle davet bağlantısı hazır. ")}{cevir(tarih(olusan.son))}{cevir(" tarihine kadar geçerli.")}
             </p>
             <KopyalaKutusu metin={olusan.url} etiket="Davet bağlantısı" />
-            <p className="hint m-0">Bağlantıyı güvenli bir kanaldan kişiye iletin. Kullanılmadan iptal edilebilir.</p>
+            <p className="hint m-0">{cevir("Bağlantıyı güvenli bir kanaldan kişiye iletin. Kullanılmadan iptal edilebilir.")}</p>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
             <div>
               <label className="lbl" htmlFor="d-ad">
-                Ad soyad <span className="req">*</span>
+                {cevir("Ad soyad ")}<span className="req">*</span>
               </label>
               <input id="d-ad" className="inp" value={f.ad} aria-invalid={adHata || undefined} onChange={(e) => setF({ ...f, ad: e.target.value })} />
-              {adHata && <p className="errm">Ad soyad zorunludur.</p>}
+              {adHata && <p className="errm">{cevir("Ad soyad zorunludur.")}</p>}
             </div>
             <div>
               <label className="lbl" htmlFor="d-ep">
-                E-posta <span className="req">*</span>
+                {cevir("E-posta ")}<span className="req">*</span>
               </label>
               <input
                 id="d-ep"
@@ -559,69 +560,69 @@ export function KullaniciYonetimi({
                 value={f.e_posta}
                 aria-invalid={epHata || undefined}
                 onChange={(e) => setF({ ...f, e_posta: e.target.value })}
-                placeholder="ornek@klinik.com"
+                placeholder={cevir("ornek@klinik.com")}
               />
-              {epHata && <p className="errm">{epostaVar ? "Bu e-posta ile kullanıcı veya bekleyen davet var." : "Geçerli bir e-posta girin."}</p>}
+              {epHata && <p className="errm">{cevir(epostaVar ? "Bu e-posta ile kullanıcı veya bekleyen davet var." : "Geçerli bir e-posta girin.")}</p>}
             </div>
             <div className="grid gap-4 sm:grid-cols-[1fr_130px]">
               <div>
                 <label className="lbl" htmlFor="d-rol">
-                  Rol <span className="req">*</span>
+                  {cevir("Rol ")}<span className="req">*</span>
                 </label>
                 <select id="d-rol" className="inp" value={f.rol} onChange={(e) => setF({ ...f, rol: e.target.value })}>
-                  {anaYonetici && <option value="yonetici">{ROL_ADI.yonetici}</option>}
-                  <option value="satis_yoneticisi">{ROL_ADI.satis_yoneticisi}</option>
-                  <option value="berber">İş Ortağı</option>
+                  {anaYonetici && <option value="yonetici">{cevir(ROL_ADI.yonetici)}</option>}
+                  <option value="satis_yoneticisi">{cevir(ROL_ADI.satis_yoneticisi)}</option>
+                  <option value="berber">{cevir("İş Ortağı")}</option>
                 </select>
-                <p className="hint">{ROL_IPUCU[f.rol]}</p>
+                <p className="hint">{cevir(ROL_IPUCU[f.rol])}</p>
               </div>
               <div>
                 <label className="lbl" htmlFor="d-hi">
-                  Hitap
+                  {cevir("Hitap")}
                 </label>
                 <select id="d-hi" className="inp" value={f.hitap} onChange={(e) => setF({ ...f, hitap: e.target.value })}>
-                  <option value="">Belirtilmedi</option>
-                  <option value="Bey">Bey</option>
-                  <option value="Hanım">Hanım</option>
+                  <option value="">{cevir("Belirtilmedi")}</option>
+                  <option value="Bey">{cevir("Bey")}</option>
+                  <option value="Hanım">{cevir("Hanım")}</option>
                 </select>
               </div>
             </div>
             {f.rol === "berber" ? (
               <div>
                 <label className="lbl" htmlFor="d-io">
-                  Bağlı iş ortağı <span className="req">*</span>
+                  {cevir("Bağlı iş ortağı ")}<span className="req">*</span>
                 </label>
                 <select id="d-io" className="inp" value={f.ortak} aria-invalid={ortakHata || undefined} onChange={(e) => setF({ ...f, ortak: e.target.value })}>
-                  <option value="">Seçin</option>
+                  <option value="">{cevir("Seçin")}</option>
                   {ortaklar.map((o) => (
                     <option key={o.id} value={o.id}>
-                      {o.ad}
+                      {cevir(o.ad)}
                     </option>
                   ))}
                 </select>
-                {ortakHata && <p className="errm">İş ortağı kaydını seçin.</p>}
+                {ortakHata && <p className="errm">{cevir("İş ortağı kaydını seçin.")}</p>}
                 <p className="hint">
-                  {ortaklar.length === 0 ? "Hesabı olmayan iş ortağı kaydı yok. Önce İş Ortakları ekranından kayıt oluşturun." : "Kullanıcı yalnızca bu iş ortağının yönlendirmelerini görür."}
+                  {cevir(ortaklar.length === 0 ? "Hesabı olmayan iş ortağı kaydı yok. Önce İş Ortakları ekranından kayıt oluşturun." : "Kullanıcı yalnızca bu iş ortağının yönlendirmelerini görür.")}
                 </p>
               </div>
             ) : (
               <div>
                 <label className="lbl" htmlFor="d-prof">
-                  Yetki profili
+                  {cevir("Yetki profili")}
                 </label>
                 <input id="d-prof" className="inp" readOnly value={ROL_ADI[f.rol as Rol]} />
-                <p className="hint">Yetkiler role göre belirlenir. Ayrıntılar Rol ve Yetki Yönetimi bölümündedir.</p>
+                <p className="hint">{cevir("Yetkiler role göre belirlenir. Ayrıntılar Rol ve Yetki Yönetimi bölümündedir.")}</p>
               </div>
             )}
             <div>
               <label className="lbl" htmlFor="d-tel">
-                Telefon
+                {cevir("Telefon")}
               </label>
-              <input id="d-tel" className="inp" inputMode="tel" placeholder="İsteğe bağlı" value={f.telefon} onChange={(e) => setF({ ...f, telefon: e.target.value })} />
+              <input id="d-tel" className="inp" inputMode="tel" placeholder={cevir("İsteğe bağlı")} value={f.telefon} onChange={(e) => setF({ ...f, telefon: e.target.value })} />
             </div>
             {hata && (
               <p className="errm m-0" role="alert">
-                {hata}
+                {cevir(hata)}
               </p>
             )}
           </div>
@@ -636,7 +637,7 @@ export function KullaniciYonetimi({
         genislik={560}
         altKisim={
           <button className="btn btn-p" type="button" onClick={() => setBaglanti(null)}>
-            Tamam
+            {cevir("Tamam")}
           </button>
         }
       >
@@ -655,7 +656,7 @@ export function KullaniciYonetimi({
         altKisim={
           <>
             <button className="btn btn-s" type="button" onClick={() => setDurumOnay(null)}>
-              Vazgeç
+              {cevir("Vazgeç")}
             </button>
             <button
               className={`btn ${durumOnay?.aktif ? "btn-d" : "btn-p"}`}
@@ -675,7 +676,7 @@ export function KullaniciYonetimi({
                 })
               }
             >
-              {durumOnay?.aktif ? "Askıya Al" : "Etkinleştir"}
+              {cevir(durumOnay?.aktif ? "Askıya Al" : "Etkinleştir")}
             </button>
           </>
         }

@@ -1,3 +1,4 @@
+import { cevir } from "@/lib/i18n";
 /**
  * Menüden bir sayfaya geçilirken sunucu verisi gelene kadar anında gösterilen iskelet.
  * Yan menü ve üst bar yerinde kalır; yalnızca içerik alanı yer tutucuyla dolar.
@@ -5,7 +6,7 @@
 export default function Yukleniyor() {
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-5">
-      <span className="sr-only">Sayfa yükleniyor…</span>
+      <span className="sr-only">{cevir("Sayfa yükleniyor…")}</span>
       <div className="flex flex-col gap-2">
         <div className="iskelet h-8 w-56" />
         <div className="iskelet h-4 w-80 max-w-full" />

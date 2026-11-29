@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
+import { cevir } from "@/lib/i18n";
 import { KAYNAK_ADI, musteriNo, tarih } from "@/lib/etiketler";
 import { musteriSorgusu, type ListeParametreleri } from "../sorgu";
 
@@ -8,20 +9,20 @@ export async function GET(istek: NextRequest) {
   const p = Object.fromEntries(istek.nextUrl.searchParams) as ListeParametreleri;
   const supabase = await supabaseSunucu();
   const { data: k } = await supabase.auth.getClaims();
-  if (!k?.claims?.sub) return new NextResponse("Oturum gerekli", { status: 401 });
+  if (!k?.claims?.sub) return new NextResponse(cevir("Oturum gerekli"), { status: 401 });
   const { data: profil } = await supabase.from("profiller").select("rol").eq("id", k.claims.sub).single();
   if (!profil || !["ana_yonetici", "yonetici", "satis_yoneticisi"].includes(profil.rol)) {
-    return new NextResponse("Yetkiniz yok", { status: 403 });
+    return new NextResponse(cevir("Yetkiniz yok"), { status: 403 });
   }
   const { data, error } = await musteriSorgusu(
     supabase,
     p,
     "musteri_no, ad_soyad, telefon, e_posta, kaynak, is_ortagi_adi, sorumlu_adi, asama_adi, son_iletisim, created_at",
   ).limit(5000);
-  if (error) return new NextResponse("Liste alınamadı", { status: 500 });
+  if (error) return new NextResponse(cevir("Liste alınamadı"), { status: 500 });
 
   const hucre = (v: unknown) => {
-    const s = v == null ? "" : String(v);
+    const s = v == null ? "" : cevir(String(v));
     // Formül enjeksiyonunu önle
     const g = /^[=+\-@]/.test(s) ? `'${s}` : s;
     return `"${g.replace(/"/g, '""')}"`;

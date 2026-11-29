@@ -6,6 +6,7 @@ import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { MobilAltMenu, YanMenu } from "@/components/YanMenu";
 import { UstBar } from "@/components/UstBar";
 import type { BildirimOzeti } from "@/components/ustbar/Bildirimler";
+import { cevir } from "@/lib/i18n";
 
 export default async function PanelYerlesimi({ children }: { children: React.ReactNode }) {
   const profil = await oturumProfili();
@@ -51,7 +52,7 @@ export default async function PanelYerlesimi({ children }: { children: React.Rea
           simdi={suAn()}
         />
         <main className="flex w-full min-w-0 max-w-[1400px] flex-col gap-5 px-4 pb-28 pt-6 sm:px-8 sm:pt-7 lg:pb-12">
-          {children}
+          {cevir(children)}
         </main>
       </div>
       <MobilAltMenu ogeler={menu} rozetler={rozetler} baslik={baslik} />

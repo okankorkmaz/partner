@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { goreliZaman } from "@/lib/etiketler";
 import { tumunuOkunduSay } from "./eylemler";
+import { cevir } from "@/lib/i18n";
 
 export interface BildirimOzeti {
   id: number;
@@ -43,7 +44,7 @@ export function Bildirimler({ liste, okunmamis, simdi }: { liste: BildirimOzeti[
       <button
         type="button"
         onClick={() => setAcik((a) => !a)}
-        aria-label={okunmamis ? `Bildirimler, ${okunmamis} okunmamış` : "Bildirimler"}
+        aria-label={cevir(okunmamis ? `Bildirimler, ${okunmamis} okunmamış` : "Bildirimler")}
         aria-expanded={acik}
         className="relative grid h-[42px] w-[42px] place-items-center rounded-[10px] border border-cizgi bg-white text-lacivert-600"
       >
@@ -52,25 +53,25 @@ export function Bildirimler({ liste, okunmamis, simdi }: { liste: BildirimOzeti[
         </svg>
         {okunmamis > 0 && (
           <span className="absolute right-1.5 top-1.5 h-4 min-w-4 rounded-full border-2 border-white bg-hata px-0.5 text-center text-[10px] font-bold leading-3 text-white">
-            {okunmamis > 9 ? "9+" : okunmamis}
+            {cevir(okunmamis > 9 ? "9+" : okunmamis)}
           </span>
         )}
       </button>
       {acik && (
         <div
           role="dialog"
-          aria-label="Bildirim merkezi"
+          aria-label={cevir("Bildirim merkezi")}
           className="absolute right-0 top-[52px] z-40 w-[360px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[14px] border border-cizgi bg-white shadow-[0_18px_48px_rgba(15,30,61,.18)]"
         >
           <div className="flex items-center justify-between border-b border-[#EEF0F4] px-4 py-3.5">
-            <strong className="text-[15px]">Bildirimler</strong>
+            <strong className="text-[15px]">{cevir("Bildirimler")}</strong>
             {okunmamis > 0 && (
               <form action={tumunuOkunduSay}>
-                <button className="text-xs font-semibold text-baglanti">Tümünü okundu say</button>
+                <button className="text-xs font-semibold text-baglanti">{cevir("Tümünü okundu say")}</button>
               </form>
             )}
           </div>
-          {liste.length === 0 && <p className="m-0 px-4 py-6 text-center text-sm text-soluk">Henüz bildiriminiz yok.</p>}
+          {liste.length === 0 && <p className="m-0 px-4 py-6 text-center text-sm text-soluk">{cevir("Henüz bildiriminiz yok.")}</p>}
           {liste.map((b) => (
             <Link
               key={b.id}
@@ -81,16 +82,16 @@ export function Bildirimler({ liste, okunmamis, simdi }: { liste: BildirimOzeti[
             >
               <span className="mt-1.5 h-2 w-2 flex-none rounded-full" style={{ background: nokta(b) }} />
               <span className="flex flex-col gap-[3px]">
-                <span className="text-[13px] font-semibold leading-snug">{b.baslik}</span>
+                <span className="text-[13px] font-semibold leading-snug">{cevir(b.baslik)}</span>
                 <span className="text-xs text-soluk">
-                  {b.icerik ? `${b.icerik} · ` : ""}
-                  {goreliZaman(b.created_at, simdi)}
+                  {cevir(b.icerik ? `${b.icerik} · ` : "")}
+                  {cevir(goreliZaman(b.created_at, simdi))}
                 </span>
               </span>
             </Link>
           ))}
           <Link href="/bildirimler" onClick={() => setAcik(false)} className="block p-3 text-center text-[13px] font-semibold text-metin no-underline">
-            Bildirim Merkezine Git
+            {cevir("Bildirim Merkezine Git")}
           </Link>
         </div>
       )}

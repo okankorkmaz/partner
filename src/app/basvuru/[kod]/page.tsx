@@ -3,12 +3,14 @@ import { LogoIsaret } from "@/components/Logo";
 import { SureDolduSimgesi } from "@/components/kimlik/KimlikKart";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { BasvuruFormu } from "./BasvuruFormu";
+import { DilSecici } from "@/components/DilSecici";
 import { markaAdi } from "@/lib/marka";
+import { cevir } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Ücretsiz Saç Analizi Başvurusu",
+export const generateMetadata = (): Metadata => ({
+  title: cevir("Ücretsiz Saç Analizi Başvurusu"),
   robots: { index: false, follow: false },
-};
+});
 
 /** QR kodla açılan, giriş gerektirmeyen başvuru formu. */
 export default async function BasvuruSayfasi({ params }: { params: Promise<{ kod: string }> }) {
@@ -20,9 +22,12 @@ export default async function BasvuruSayfasi({ params }: { params: Promise<{ kod
 
   return (
     <div className="flex min-h-dvh flex-col items-center gap-6 bg-zemin px-4 py-8 text-metin sm:justify-center sm:py-12">
-      <div className="flex items-center gap-3">
-        <LogoIsaret boyut={40} ters />
-        <span className="h-baslik text-xl font-extrabold">{marka}</span>
+      <div className="flex w-full max-w-[480px] items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <LogoIsaret boyut={40} ters />
+          <span className="h-baslik text-xl font-extrabold">{cevir(marka)}</span>
+        </div>
+        <DilSecici />
       </div>
       <main className="card w-full max-w-[480px] p-6 sm:p-8">
         {ortak?.gecerli ? (
@@ -30,14 +35,14 @@ export default async function BasvuruSayfasi({ params }: { params: Promise<{ kod
         ) : (
           <div className="text-center">
             <SureDolduSimgesi />
-            <h1 className="h-baslik m-0 mb-2 text-xl font-extrabold">Bağlantı geçerli değil</h1>
+            <h1 className="h-baslik m-0 mb-2 text-xl font-extrabold">{cevir("Bağlantı geçerli değil")}</h1>
             <p className="m-0 text-sm leading-relaxed text-soluk">
-              Bu QR kod artık kullanılmıyor. Lütfen sizi yönlendiren işletmeden güncel QR kodu isteyin.
+              {cevir("Bu QR kod artık kullanılmıyor. Lütfen sizi yönlendiren işletmeden güncel QR kodu isteyin.")}
             </p>
           </div>
         )}
       </main>
-      <p className="m-0 max-w-[480px] text-center text-xs text-soluk">Bilgileriniz yalnızca sizinle iletişime geçmek için kullanılır ve üçüncü kişilerle paylaşılmaz.</p>
+      <p className="m-0 max-w-[480px] text-center text-xs text-soluk">{cevir("Bilgileriniz yalnızca sizinle iletişime geçmek için kullanılır ve üçüncü kişilerle paylaşılmaz.")}</p>
     </div>
   );
 }
