@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { MARKA_ETIKETI } from "@/lib/marka";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { EPOSTA_DESENI } from "@/lib/sifre";
 import type { Sonuc } from "./musteri";
@@ -63,7 +64,7 @@ export async function sirketKaydet(g: SirketAyari): Promise<Sonuc> {
   if (t(g.e_posta) && !EPOSTA_DESENI.test(t(g.e_posta))) alanlar.e_posta = "Geçerli bir e-posta girin.";
   if (Object.keys(alanlar).length) return { hata: Object.values(alanlar)[0] };
   const klinikler = (g.klinikler ?? []).map((k) => ({ ad: t(k.ad), odalar: t(k.odalar), saatler: t(k.saatler), aktif: !!k.aktif })).filter((k) => k.ad);
-  return kaydet("sirket", {
+  const sonuc = await kaydet("sirket", {
     unvan: t(g.unvan),
     marka: t(g.marka),
     vergi_dairesi: t(g.vergi_dairesi),
@@ -73,6 +74,12 @@ export async function sirketKaydet(g: SirketAyari): Promise<Sonuc> {
     adres: t(g.adres),
     klinikler,
   });
+  if ("tamam" in sonuc) {
+    // Marka adı menüde, sekme başlığında, giriş ve QR ekranlarında hemen yenilensin.
+    updateTag(MARKA_ETIKETI);
+    revalidatePath("/", "layout");
+  }
+  return sonuc;
 }
 
 export async function genelKaydet(g: GenelAyar): Promise<Sonuc> {

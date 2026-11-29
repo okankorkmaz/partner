@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { LogoIsaret, SacTelleri } from "@/components/Logo";
 import { GirisFormu } from "./GirisFormu";
+import { markaAdi } from "@/lib/marka";
 
 export const metadata: Metadata = { title: "Giriş Yap" };
 
@@ -19,6 +20,7 @@ const MADDELER = [
 export default async function GirisSayfasi({ searchParams }: { searchParams: Promise<{ hata?: string }> }) {
   const { hata } = await searchParams;
   const ilkHata = hata ? HATALAR[hata] : undefined;
+  const marka = await markaAdi();
 
   return (
     <>
@@ -29,7 +31,7 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
           <div className="relative flex items-center gap-3.5">
             <LogoIsaret boyut={44} />
             <div>
-              <p className="h-baslik m-0 text-[22px] font-extrabold">Proje 1</p>
+              <p className="h-baslik m-0 text-[22px] font-extrabold">{marka}</p>
               <p className="m-0 text-[13px] text-yan-ikon">Saç Ekimi Müşteri ve İş Ortağı Yönetimi</p>
             </div>
           </div>
@@ -53,7 +55,7 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
             </ul>
           </div>
           <p className="relative m-0 text-xs text-[#8E9BB8]">
-            © {new Date().getFullYear()} Proje 1 · Kişisel veriler KVKK kapsamında korunur.
+            © {new Date().getFullYear()} {marka} · Kişisel veriler KVKK kapsamında korunur.
           </p>
         </aside>
 
@@ -75,7 +77,7 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
           <SacTelleri className="pointer-events-none absolute -right-[150px] -top-[60px] h-[380px] w-[380px] opacity-50" />
           <div className="relative flex items-center gap-3">
             <LogoIsaret boyut={40} />
-            <span className="h-baslik text-xl font-extrabold">Proje 1</span>
+            <span className="h-baslik text-xl font-extrabold">{marka}</span>
           </div>
           <h1 className="h-baslik relative m-0 mb-2 mt-7 text-[26px] font-extrabold leading-tight">Tekrar hoş geldiniz</h1>
           <p className="relative m-0 text-sm text-yan-metin">Saç ekimi müşteri ve iş ortağı yönetimi</p>

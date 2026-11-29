@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { MenuOgesi } from "@/lib/menu";
 import { MenuIkonu } from "./Ikon";
 import { LogoIsaret } from "./Logo";
+import { useMarka } from "./MarkaSaglayici";
 
 export type MenuSatiri = Pick<MenuOgesi, "yol" | "ad" | "ikon" | "kisaAd">;
 
@@ -29,6 +30,7 @@ function MenuIcerigi({
   kapat?: () => void;
 }) {
   const yol = usePathname();
+  const marka = useMarka();
   return (
     <nav
       aria-label="Ana menü"
@@ -40,7 +42,7 @@ function MenuIcerigi({
           <LogoIsaret boyut={36} />
           {!dar && (
             <span className="flex flex-col">
-              <span className="h-baslik text-lg font-extrabold tracking-[.01em]">Proje 1</span>
+              <span className="h-baslik text-lg font-extrabold tracking-[.01em]">{marka}</span>
               <span className="text-[11px] text-yan-ikon">Saç Ekimi CRM</span>
             </span>
           )}

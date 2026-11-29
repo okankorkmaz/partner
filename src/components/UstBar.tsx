@@ -4,6 +4,7 @@ import { ROL_ADI } from "@/lib/etiketler";
 import type { Profil } from "@/lib/oturum";
 import { cikisYap } from "@/app/giris/eylemler";
 import { LogoIsaret } from "./Logo";
+import { markaAdi } from "@/lib/marka";
 import { Arama } from "./ustbar/Arama";
 import { Bildirimler, type BildirimOzeti } from "./ustbar/Bildirimler";
 
@@ -17,7 +18,7 @@ export function basHarfler(ad: string) {
 }
 
 /** Tasarım: Bileşen · Üst Alan (72px). */
-export function UstBar({
+export async function UstBar({
   profil,
   okunmamis,
   bildirimler,
@@ -28,12 +29,13 @@ export function UstBar({
   bildirimler: BildirimOzeti[];
   simdi: number;
 }) {
+  const marka = await markaAdi();
   const personel = ["ana_yonetici", "yonetici", "satis_yoneticisi"].includes(profil.rol);
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-cizgi bg-white px-4 sm:px-7 lg:h-[72px]">
       <Link href="/" className="flex items-center gap-2.5 text-metin no-underline lg:hidden">
         <LogoIsaret boyut={32} />
-        <span className="h-baslik text-[17px] font-extrabold">Proje 1</span>
+        <span className="h-baslik text-[17px] font-extrabold">{marka}</span>
       </Link>
       {personel ? <Arama /> : null}
       <div className="flex-1" />

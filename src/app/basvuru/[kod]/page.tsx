@@ -3,6 +3,7 @@ import { LogoIsaret } from "@/components/Logo";
 import { SureDolduSimgesi } from "@/components/kimlik/KimlikKart";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { BasvuruFormu } from "./BasvuruFormu";
+import { markaAdi } from "@/lib/marka";
 
 export const metadata: Metadata = {
   title: "Ücretsiz Saç Analizi Başvurusu",
@@ -15,12 +16,13 @@ export default async function BasvuruSayfasi({ params }: { params: Promise<{ kod
   const supabase = await supabaseSunucu();
   const { data } = await supabase.rpc("qr_ortak_bilgisi", { p_kod: kod });
   const ortak = data as { ad: string; gecerli: boolean } | null;
+  const marka = await markaAdi();
 
   return (
     <div className="flex min-h-dvh flex-col items-center gap-6 bg-zemin px-4 py-8 text-metin sm:justify-center sm:py-12">
       <div className="flex items-center gap-3">
         <LogoIsaret boyut={40} ters />
-        <span className="h-baslik text-xl font-extrabold">Proje 1</span>
+        <span className="h-baslik text-xl font-extrabold">{marka}</span>
       </div>
       <main className="card w-full max-w-[480px] p-6 sm:p-8">
         {ortak?.gecerli ? (
