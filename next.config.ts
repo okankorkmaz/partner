@@ -5,9 +5,8 @@ const nextConfig: NextConfig = {
   // dinamik olarak işlenir; Cache Components kullanılmaz.
   poweredByHeader: false,
   experimental: {
-    // Sunucu (Tokyo) kullanıcıya uzak olduğundan, açılmış sayfalar istemcide 30 sn
-    // tutulur: aynı sayfaya geri dönüş anında olur. Kayıt değiştiren eylemler
-    // revalidatePath ile bu önbelleği zaten temizler.
+    // Açılmış sayfalar istemcide 30 sn tutulur: aynı sayfaya geri dönüş anında olur.
+    // Kayıt değiştiren eylemler revalidatePath ile bu önbelleği zaten temizler.
     staleTimes: { dynamic: 30, static: 30 },
     // Fare bir bağlantının üzerine gelince sayfanın verisi de önceden yüklenir;
     // tıklandığında çoğu zaman hazır olur.

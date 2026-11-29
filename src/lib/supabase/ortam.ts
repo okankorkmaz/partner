@@ -3,8 +3,8 @@
  * tarayıcıya zaten gönderilen, gizli olmayan bir anahtardır; erişim RLS ile korunur.
  * Ortam değişkeni tanımlıysa (ör. yerel geliştirme) o kullanılır.
  */
-const VARSAYILAN_URL = "https://hebfiilfkvrgrceivfhc.supabase.co";
-const VARSAYILAN_ANAHTAR = "sb_publishable_iIIBntAvM2yQpv0s4MgRdw_DUAqpbEa";
+const VARSAYILAN_URL = "https://fppbwbovxnururbzmoxm.supabase.co";
+const VARSAYILAN_ANAHTAR = "sb_publishable_GPpUat7N7F8GbCyfkJpkEA_YzAL9-sm";
 
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || VARSAYILAN_URL;
 export const SUPABASE_KEY =
