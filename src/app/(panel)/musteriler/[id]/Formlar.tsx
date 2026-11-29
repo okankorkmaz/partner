@@ -3,7 +3,16 @@
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
-import { gorevEkle, gorusmeEkle, notEkle, surecAc } from "@/lib/eylemler/musteri";
+import {
+  adayAnaliziKaydet,
+  fotograflarDegisti,
+  gorevEkle,
+  gorusmeEkle,
+  notEkle,
+  surecAc,
+  type AdayAnalizi,
+} from "@/lib/eylemler/musteri";
+import { AdayAnaliziAlanlari, FotografAlanlari, fotografSil, fotograflariYukle, type FotoSecimi } from "@/components/AdayAnalizi";
 import { GORUSME_SONUCU, GORUSME_TURLERI } from "@/lib/etiketler";
 import { Cekmece, Pencere, useBilgi } from "@/components/pencere";
 import { SatirMenusu } from "../SatirMenusu";
@@ -336,6 +345,103 @@ export function YeniSurecDugmesi({ musteriId, satiscilar }: { musteriId: string;
           {hata && <p className="errm m-0">{hata}</p>}
         </div>
       </Pencere>
+      {bilgi.bilesen}
+    </>
+  );
+}
+
+/** Saç analizi alanları ve 4 açılı fotoğrafı düzenleme çekmecesi. */
+export function AdayAnaliziDuzenle({
+  musteriId,
+  deger,
+  fotolar,
+}: {
+  musteriId: string;
+  deger: AdayAnalizi;
+  fotolar: Record<string, string>;
+}) {
+  const [acik, setAcik] = useState(false);
+  const [analiz, setAnaliz] = useState(deger);
+  const [secim, setSecim] = useState<FotoSecimi>({});
+  const [silinecek, setSilinecek] = useState<string[]>([]);
+  const [hata, setHata] = useState("");
+  const [bekliyor, baslat] = useTransition();
+  const bilgi = useBilgi();
+  const ac = () => {
+    setAnaliz(deger);
+    setSecim({});
+    setSilinecek([]);
+    setHata("");
+    setAcik(true);
+  };
+  const mevcut = Object.fromEntries(Object.entries(fotolar).filter(([k]) => !silinecek.includes(k)));
+  const kaydet = (ev: React.FormEvent) => {
+    ev.preventDefault();
+    baslat(async () => {
+      setHata("");
+      const s = await adayAnaliziKaydet(musteriId, analiz);
+      if ("hata" in s) {
+        setHata(s.hata);
+        return;
+      }
+      for (const aci of silinecek) {
+        if (secim[aci]) continue;
+        const h = await fotografSil(musteriId, aci);
+        if (h) {
+          setHata(h);
+          return;
+        }
+      }
+      if (Object.keys(secim).length) {
+        const h = await fotograflariYukle(musteriId, secim);
+        if (h) {
+          setHata(h);
+          await fotograflarDegisti(musteriId);
+          return;
+        }
+      }
+      await fotograflarDegisti(musteriId);
+      setAcik(false);
+      bilgi.goster("Saç analizi güncellendi");
+    });
+  };
+  return (
+    <>
+      <button className="btn btn-s btn-sm" type="button" onClick={ac}>
+        Saç analizini düzenle
+      </button>
+      <Cekmece
+        acik={acik}
+        kapat={() => setAcik(false)}
+        baslik="Saç analizi"
+        aciklama="Norwood derecesi, dökülme süresi, işlem zamanı, teknik, ülke, dil ve fotoğraflar."
+        genislik={560}
+        form={{ onSubmit: kaydet, "aria-label": "Saç analizi" } as React.FormHTMLAttributes<HTMLFormElement>}
+        altKisim={
+          <>
+            <button className="btn btn-s" type="button" onClick={() => setAcik(false)}>
+              Vazgeç
+            </button>
+            <button className="btn btn-p" type="submit" disabled={bekliyor}>
+              {bekliyor ? "Kaydediliyor…" : "Kaydet"}
+            </button>
+          </>
+        }
+      >
+        <AdayAnaliziAlanlari deger={analiz} degistir={setAnaliz} onek="sa" />
+        <FotografAlanlari
+          secim={secim}
+          degistir={setSecim}
+          mevcut={mevcut}
+          sil={(aci) => setSilinecek((x) => [...x, aci])}
+          onek="sa"
+        />
+        {hata && (
+          <p className="errm" role="alert">
+            {hata}
+          </p>
+        )}
+      </Cekmece>
       {bilgi.bilesen}
     </>
   );

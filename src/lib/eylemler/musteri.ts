@@ -186,3 +186,26 @@ export async function musteriAra(q: string): Promise<{ id: string; musteri_no: n
     .limit(8);
   return (data ?? []) as { id: string; musteri_no: number; ad_soyad: string; telefon: string }[];
 }
+
+export type AdayAnalizi = {
+  sac_dokulme_derecesi: string;
+  dokulme_suresi_yil: string;
+  islem_zamani: string;
+  tercih_edilen_teknik: string;
+  ulke: string;
+  dil: string;
+};
+
+/** Aday saç analizi alanlarını kaydeder (Norwood, dökülme süresi, işlem zamanı, teknik, ülke, dil). */
+export async function adayAnaliziKaydet(musteri_id: string, ek: AdayAnalizi): Promise<Sonuc> {
+  const supabase = await supabaseSunucu();
+  const { error } = await supabase.rpc("aday_analizi_kaydet", { p_musteri: musteri_id, p_ek: ek });
+  if (error) return { hata: hataMetni(error) };
+  yenile(musteri_id);
+  return { tamam: true };
+}
+
+/** Fotoğraf yüklendikten veya silindikten sonra ekranları tazeler. */
+export async function fotograflarDegisti(musteri_id: string) {
+  yenile(musteri_id);
+}

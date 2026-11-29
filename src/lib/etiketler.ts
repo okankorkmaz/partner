@@ -92,6 +92,7 @@ export const KAYNAK_ADI: Record<string, string> = {
   form: "İnternet Sitesi",
   telefon: "Telefon",
   tavsiye: "Tavsiye",
+  etkinlik: "Etkinlik / Fuar",
   manuel: "Diğer",
 };
 /** Yeni müşteri panelindeki seçenekler */
@@ -100,8 +101,56 @@ export const KAYNAK_SECENEKLERI: [string, string][] = [
   ["form", "İnternet Sitesi"],
   ["telefon", "Telefon"],
   ["tavsiye", "Tavsiye"],
+  ["etkinlik", "Etkinlik / Fuar"],
   ["manuel", "Diğer"],
 ];
+
+/* ---------------- Aday saç analizi ---------------- */
+export const NORWOOD_DERECELERI = ["1", "2", "3", "4", "5", "6", "7"] as const;
+/** Kayıtlı derece Norwood değeriyse "Norwood 4", eski serbest metinse olduğu gibi. */
+export function norwoodEtiketi(d: string | null | undefined) {
+  if (!d) return null;
+  return /^[1-7]$/.test(d) ? `Norwood ${d}` : d;
+}
+export const DOKULME_SURESI_SECENEKLERI: [string, string][] = [
+  ["0", "1 yıldan az"],
+  ...Array.from({ length: 9 }, (_, i) => [String(i + 1), `${i + 1} yıl`] as [string, string]),
+  ["10", "10 yıl ve üzeri"],
+];
+export function dokulmeSuresiEtiketi(y: number | string | null | undefined) {
+  if (y === null || y === undefined || y === "") return null;
+  const n = Number(y);
+  if (n <= 0) return "1 yıldan az";
+  if (n >= 10) return "10 yıl ve üzeri";
+  return `${n} yıl`;
+}
+export const ISLEM_ZAMANI: Record<string, string> = {
+  hemen: "Hemen",
+  uc_ay: "3 ay içinde",
+  on_iki_ay: "12 ay içinde",
+  bilgi: "Sadece bilgi almak istiyor",
+};
+export const TEKNIK_ADI: Record<string, string> = {
+  fue: "FUE",
+  dhi: "DHI",
+  safir_fue: "Safir FUE",
+  karar_verilmedi: "Henüz karar vermedi",
+};
+export const DIL_SECENEKLERI = ["Türkçe", "İngilizce", "Almanca", "Fransızca", "İspanyolca", "İtalyanca", "Rusça", "Arapça", "Lehçe", "Felemenkçe"];
+export const ULKE_ONERILERI = [
+  "Türkiye", "Almanya", "Birleşik Krallık", "Fransa", "Hollanda", "Belçika", "İtalya", "İspanya", "Polonya",
+  "Avusturya", "İsviçre", "Rusya", "Azerbaycan", "Birleşik Arap Emirlikleri", "Suudi Arabistan", "Katar",
+  "Kuveyt", "Irak", "Amerika Birleşik Devletleri", "Kanada", "Avustralya",
+];
+export const FOTO_ACILARI: [string, string][] = [
+  ["on", "Ön"],
+  ["arka", "Arka (tepe)"],
+  ["sol", "Sol yan"],
+  ["sag", "Sağ yan"],
+];
+export const FOTO_KOVASI = "aday-fotograflari";
+export const FOTO_AZAMI_BAYT = 8 * 1024 * 1024;
+export const FOTO_TURLERI = ["image/jpeg", "image/png", "image/webp"];
 
 /** Aşama sırasına göre etiket sınıfı: başlangıç gri/mavi, değerlendirme altın, kazanım yeşil, kapanış lacivert. */
 export function asamaSinifi(sira: number | null | undefined, grup?: string | null) {

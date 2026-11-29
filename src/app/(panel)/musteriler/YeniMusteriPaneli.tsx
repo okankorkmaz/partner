@@ -5,10 +5,19 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import {
+  adayAnaliziKaydet,
+  fotograflarDegisti,
   musteriKaydet,
   telefonKontrol,
   type TelefonKontrol,
 } from "@/lib/eylemler/musteri";
+import {
+  AdayAnaliziAlanlari,
+  BOS_ANALIZ,
+  FotografAlanlari,
+  fotograflariYukle,
+  type FotoSecimi,
+} from "@/components/AdayAnalizi";
 import { KAYNAK_SECENEKLERI, musteriNo } from "@/lib/etiketler";
 import { cepTelefonuGecerli } from "@/lib/sifre";
 import { Cekmece, useBilgi } from "@/components/pencere";
@@ -88,6 +97,8 @@ function YeniMusteriFormu({
   bildir: (m: string) => void;
 }) {
   const [f, setF] = useState(BOS);
+  const [analiz, setAnaliz] = useState(BOS_ANALIZ);
+  const [fotolar, setFotolar] = useState<FotoSecimi>({});
   const [denendi, setDenendi] = useState(false);
   const [hata, setHata] = useState("");
   const [kontrol, setKontrol] = useState<{
@@ -158,8 +169,21 @@ function YeniMusteriFormu({
         setHata(s.hata);
         return;
       }
+      const id = s.veri!.id;
+      const uyarilar: string[] = [];
+      if (Object.values(analiz).some((v) => v)) {
+        const a = await adayAnaliziKaydet(id, analiz);
+        if ("hata" in a) uyarilar.push("Saç analizi bilgileri kaydedilemedi.");
+      }
+      if (Object.keys(fotolar).length) {
+        const h = await fotograflariYukle(id, fotolar);
+        if (h) uyarilar.push(h);
+        await fotograflarDegisti(id);
+      }
       kapat();
-      bildir(`Müşteri kaydedildi · ${musteriNo(s.veri?.musteri_no)}`);
+      bildir(
+        [`Müşteri kaydedildi · ${musteriNo(s.veri?.musteri_no)}`, ...uyarilar].join(" "),
+      );
     });
   };
 
@@ -169,6 +193,7 @@ function YeniMusteriFormu({
       kapat={kapat}
       baslik="Yeni Müşteri"
       aciklama="Kayıt sonrası ilk kaynak ve iş ortağı değiştirilemez."
+      genislik={560}
       form={
         {
           onSubmit: kaydet,
@@ -307,7 +332,13 @@ function YeniMusteriFormu({
           )}
         </div>
       )}
-      <div>
+      <div className="border-t border-cizgi pt-[18px]">
+        <h3 className="m-0 text-sm font-semibold">Saç analizi</h3>
+        <p className="hint mt-0.5">İsteğe bağlı. Sonradan müşteri sayfasından da girilebilir.</p>
+      </div>
+      <AdayAnaliziAlanlari deger={analiz} degistir={setAnaliz} onek="n" />
+      <FotografAlanlari secim={fotolar} degistir={setFotolar} onek="n" />
+      <div className="border-t border-cizgi pt-[18px]">
         <label className="lbl" htmlFor="n-sy">
           Sorumlu satış yöneticisi
         </label>
