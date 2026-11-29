@@ -224,6 +224,22 @@ export const PAKETLER: [string, number][] = [
   ["Sakal ekimi", 70000],
   ["Kaş ekimi", 45000],
 ];
+/** Paket kalemi önerileri: [ad, varsayılan detay] */
+export const KALEM_ONERILERI: [string, string][] = [
+  ["Otel konaklaması", "2 gece"],
+  ["Havalimanı transferi", "Geliş ve dönüş"],
+  ["Tercüman", ""],
+  ["PRP", "1 seans"],
+  ["Kontrol muayeneleri", ""],
+  ["Bakım seti", ""],
+  ["İlaçlar", ""],
+  ["Şehir içi transfer", ""],
+];
+export const PARA_BIRIMLERI: [string, string][] = [
+  ["TRY", "Türk lirası (₺)"],
+  ["EUR", "Euro (€)"],
+  ["USD", "ABD doları ($)"],
+];
 export const DAHIL_HIZMETLER = ["Konaklama (2 gece)", "Havalimanı transferi", "PRP 1 seans", "Kontrol muayeneleri", "Bakım seti", "Tercüman"];
 export const ODEME_SECENEKLERI = ["Peşin", "Kapora + kalan işlem günü", "3 taksit"];
 export const TAHSILAT_DURUMU: Record<string, [string, string]> = {
