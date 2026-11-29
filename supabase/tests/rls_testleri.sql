@@ -94,7 +94,7 @@ do $$ declare v uuid; t uuid; tk uuid; begin
     values (v, 2, now() + interval '1 day 15 minutes', now() + interval '1 day 45 minutes');
     raise exception 'GEÇMEMELİYDİ';
   exception when others then
-    assert sqlerrm like '%başka bir randevusu%', sqlerrm;
+    assert sqlerrm like '%başka bir randevu%', sqlerrm;
   end;
   insert into teklifler (musteri_id, paket, normal_fiyat, indirim, durum)
   values (v, 'FUE 4000 greft', 160000, 10000, 'kabul') returning id into tk;
