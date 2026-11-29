@@ -5,7 +5,7 @@ import { Languages } from "lucide-react";
 import { aktifDil, cevir, DILLER } from "@/lib/i18n";
 import { dilDegistir } from "@/lib/eylemler/dil";
 
-/** Türkçe / English seçimi. Seçim çereze ve hesaba yazılır, sayfa yeni dille yeniden yüklenir. */
+/** Arayüz dili seçimi (Türkçe, English, Italiano, Français). Seçim çereze ve hesaba yazılır, sayfa yeni dille yeniden yüklenir. */
 export function DilSecici({ koyu = false, menu = false }: { koyu?: boolean; menu?: boolean }) {
   const [bekliyor, baslat] = useTransition();
   const etkin = aktifDil();
@@ -23,7 +23,7 @@ export function DilSecici({ koyu = false, menu = false }: { koyu?: boolean; menu
         <p className="m-0 mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-soluk">
           <Languages className="h-3.5 w-3.5" /> {cevir("Arayüz dili")}
         </p>
-        <div className="flex gap-1.5" role="group" aria-label={cevir("Arayüz dili")}>
+        <div className="grid grid-cols-2 gap-1.5" role="group" aria-label={cevir("Arayüz dili")}>
           {DILLER.map((d) => (
             <button
               key={d.kod}
@@ -31,9 +31,9 @@ export function DilSecici({ koyu = false, menu = false }: { koyu?: boolean; menu
               aria-pressed={d.kod === etkin}
               disabled={bekliyor}
               onClick={() => sec(d.kod)}
-              className={`flex-1 rounded-lg border px-2 py-1.5 text-[13px] font-semibold ${d.kod === etkin ? "border-lacivert-900 bg-lacivert-900 text-white" : "border-cizgi bg-white text-metin hover:bg-[#F4F5F8]"}`}
+              className={`rounded-lg border px-2 py-1.5 text-[13px] font-semibold ${d.kod === etkin ? "border-lacivert-900 bg-lacivert-900 text-white" : "border-cizgi bg-white text-metin hover:bg-[#F4F5F8]"}`}
             >
-              {cevir(d.ad)}
+              {d.ad}
             </button>
           ))}
         </div>
@@ -51,7 +51,7 @@ export function DilSecici({ koyu = false, menu = false }: { koyu?: boolean; menu
         <button
           key={d.kod}
           type="button"
-          title={cevir(d.ad)}
+          title={d.ad}
           aria-pressed={d.kod === etkin}
           disabled={bekliyor}
           onClick={() => sec(d.kod)}

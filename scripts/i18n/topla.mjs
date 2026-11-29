@@ -1,5 +1,6 @@
-// Arayüz metinlerini toplar ve İngilizce sözlükte karşılığı olmayanları listeler.
-// Kullanım: node scripts/i18n/topla.mjs [--json] [--sql]
+// Arayüz metinlerini toplar ve sözlükte karşılığı olmayanları listeler.
+// Kullanım: node scripts/i18n/topla.mjs [--dil en|it|fr] [--json] [--sql]
+//   --dil   denetlenecek sözlük (varsayılan en; src/lib/i18n/sozluk-<dil>.ts)
 //   --json  eksikleri JSON dizisi olarak yazar
 //   --sql   supabase/migrations içindeki kullanıcıya dönen metinleri (hata, bildirim, aşama adları) de tarar
 import ts from "typescript";
@@ -10,7 +11,9 @@ const kok = process.cwd();
 const json = process.argv.includes("--json");
 const sqlTara = process.argv.includes("--sql");
 
-const sozlukKaynak = fs.readFileSync(path.join(kok, "src/lib/i18n/sozluk-en.ts"), "utf8");
+const dilSira = process.argv.indexOf("--dil");
+const dil = dilSira > 0 ? process.argv[dilSira + 1] : "en";
+const sozlukKaynak = fs.readFileSync(path.join(kok, `src/lib/i18n/sozluk-${dil}.ts`), "utf8");
 const sozluk = new Set();
 {
   const sf = ts.createSourceFile("s.ts", sozlukKaynak, ts.ScriptTarget.Latest, true);
@@ -134,5 +137,5 @@ const eksik = [...bulunan].filter(([m]) => !sozluk.has(m));
 if (json) console.log(JSON.stringify(eksik.map(([m]) => m), null, 0));
 else {
   for (const [m, y] of eksik) console.log(`${y}\t${m}`);
-  console.error(`${bulunan.size} metin, ${eksik.length} çevirisi eksik`);
+  console.error(`${bulunan.size} metin, ${eksik.length} çevirisi eksik (${dil})`);
 }

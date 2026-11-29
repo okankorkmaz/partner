@@ -19,7 +19,7 @@ import { tarihSaat, gunKodu } from "@/lib/etiketler";
 import { csvIndir } from "@/lib/csv";
 import { Cekmece, Pencere, useBilgi } from "@/components/pencere";
 import { BosDurum, SayfaBasligi } from "@/components/ui";
-import { cevir, DILLER } from "@/lib/i18n";
+import { cevir, DILLER, dilGecerli } from "@/lib/i18n";
 
 export type Bolum = "sirket" | "genel" | "etiket" | "alan" | "denetim";
 export type Etiket = { id: number; ad: string; renk: string; kullanim: string; created_at: string; olusturan: string; kayit: number };
@@ -337,7 +337,7 @@ function SirketBolumu({ ilk }: { ilk: Partial<SirketAyari> }) {
 function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
   const bas: GenelAyar = {
     saat_dilimi: "Europe/Istanbul",
-    dil: ilk.dil === "en" ? "en" : "tr",
+    dil: dilGecerli(ilk.dil) ? ilk.dil : "tr",
     para_birimi: ilk.para_birimi ?? "TRY",
     tarih_bicimi: ilk.tarih_bicimi ?? "kisa",
     ilk_iletisim_saat: Number(ilk.ilk_iletisim_saat ?? 24),
@@ -382,7 +382,7 @@ function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
             <select {...sec("dil")}>
               {DILLER.map((d) => (
                 <option key={d.kod} value={d.kod}>
-                  {cevir(d.ad)}
+                  {d.ad}
                 </option>
               ))}
             </select>

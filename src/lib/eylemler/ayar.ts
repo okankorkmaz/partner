@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { MARKA_ETIKETI } from "@/lib/marka";
 import { DIL_ETIKETI } from "@/lib/i18n/sistem";
 import { sistemDiliniAyarla } from "@/lib/i18n/sunucu";
+import { dilGecerli, type Dil } from "@/lib/i18n";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { EPOSTA_DESENI } from "@/lib/sifre";
 import type { Sonuc } from "./musteri";
@@ -30,7 +31,7 @@ export type SirketAyari = {
 export type GenelAyar = {
   saat_dilimi: string;
   /** Sistem varsayılan arayüz dili */
-  dil: "tr" | "en";
+  dil: Dil;
   para_birimi: string;
   tarih_bicimi: string;
   ilk_iletisim_saat: number;
@@ -100,7 +101,7 @@ export async function genelKaydet(g: GenelAyar): Promise<Sonuc> {
   if (saat == null || gecerlilik == null) return { hata: "Süre değerlerini kontrol edin." };
   const sonuc = await kaydet("genel", {
     saat_dilimi: "Europe/Istanbul",
-    dil: g.dil === "en" ? "en" : "tr",
+    dil: dilGecerli(g.dil) ? g.dil : "tr",
     para_birimi: ["TRY", "EUR", "USD"].includes(g.para_birimi) ? g.para_birimi : "TRY",
     tarih_bicimi: g.tarih_bicimi === "uzun" ? "uzun" : "kisa",
     ilk_iletisim_saat: saat,
@@ -116,7 +117,7 @@ export async function genelKaydet(g: GenelAyar): Promise<Sonuc> {
     bildirim_gorev: !!g.bildirim_gorev,
   });
   if ("tamam" in sonuc) {
-    sistemDiliniAyarla(g.dil === "en" ? "en" : "tr");
+    sistemDiliniAyarla(dilGecerli(g.dil) ? g.dil : "tr");
     updateTag(DIL_ETIKETI);
     revalidatePath("/", "layout");
   }

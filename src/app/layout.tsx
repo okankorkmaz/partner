@@ -3,8 +3,8 @@ import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 import { MarkaSaglayici } from "@/components/MarkaSaglayici";
 import { markaAdi } from "@/lib/marka";
-import "@/lib/i18n/sunucu";
-import { aktifDil, cevir } from "@/lib/i18n";
+import { sozlukJson } from "@/lib/i18n/sunucu";
+import { aktifDil, cevir, SOZLUK_OGESI } from "@/lib/i18n";
 import { sistemDiliniYukle } from "@/lib/i18n/sistem";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
@@ -25,8 +25,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function KokYerlesim({ children }: Readonly<{ children: React.ReactNode }>) {
   const [marka] = await Promise.all([markaAdi(), sistemDiliniYukle()]);
+  const dil = aktifDil();
+  const sozluk = sozlukJson(dil);
   return (
-    <html lang={aktifDil()} className={`${inter.variable} ${manrope.variable}`}>
+    <html lang={dil} className={`${inter.variable} ${manrope.variable}`}>
+      {sozluk && (
+        <head>
+          <script id={SOZLUK_OGESI} type="application/json" dangerouslySetInnerHTML={{ __html: sozluk }} />
+        </head>
+      )}
       <body>
         <MarkaSaglayici marka={marka}>{cevir(children)}</MarkaSaglayici>
       </body>

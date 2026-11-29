@@ -5,6 +5,18 @@
  */
 import { workUnitAsyncStorage } from "next/dist/server/app-render/work-unit-async-storage.external";
 import { DIL_CEREZI, dilGecerli, type Dil } from "./index";
+import { INGILIZCE } from "./sozluk-en";
+import { ITALYANCA } from "./sozluk-it";
+import { FRANSIZCA } from "./sozluk-fr";
+
+globalThis.__sozlukler = { en: INGILIZCE, it: ITALYANCA, fr: FRANSIZCA };
+
+/** Tarayıcıya gömülecek etkin dil sözlüğü (Türkçede yok). */
+export function sozlukJson(dil: Dil): string | null {
+  const sz = globalThis.__sozlukler?.[dil];
+  if (dil === "tr" || !sz) return null;
+  return JSON.stringify(sz).replace(/</g, "\\u003c");
+}
 
 declare global {
   var __sistemDili: Dil | undefined;
