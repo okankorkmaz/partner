@@ -1,6 +1,22 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { HATIRLA_CEREZI, SUPABASE_KEY, SUPABASE_URL, cerezSecenekleri } from "@/lib/supabase/ortam";
+import { DIL_CEREZI, dilGecerli, type Dil } from "@/lib/i18n";
+
+/** Tarayıcının dil listesinden (Accept-Language) desteklenen ilk dili seçer. */
+function tarayiciDili(baslik: string | null): Dil | null {
+  if (!baslik) return null;
+  const adaylar = baslik
+    .split(",")
+    .map((parca, sira) => {
+      const [etiket, ...ek] = parca.trim().split(";");
+      const q = Number(ek.find((e) => e.trim().startsWith("q="))?.trim().slice(2) ?? 1);
+      return { dil: etiket.toLowerCase().split("-")[0], q: Number.isFinite(q) ? q : 0, sira };
+    })
+    .filter((a) => a.q > 0)
+    .sort((a, b) => b.q - a.q || a.sira - b.sira);
+  return adaylar.map((a) => a.dil).find(dilGecerli) ?? null;
+}
 
 /** Giriş gerektirmeyen sayfalar */
 const ACIK_YOLLAR = ["/giris", "/sifremi-unuttum", "/sifre-yenile", "/davet", "/auth", "/basvuru"];
@@ -20,6 +36,15 @@ export async function proxy(istek: NextRequest) {
       headers: { "content-type": "text/html; charset=utf-8" },
     });
   }
+  const yol = istek.nextUrl.pathname;
+
+  // QR başvuru formu, dil seçilmemişse ziyaretçinin telefon/tarayıcı dilinde açılır.
+  // Çerez yazılmaz: sayfadaki dil seçicisiyle yapılan seçim her zaman önceliklidir.
+  if ((yol === "/basvuru" || yol.startsWith("/basvuru/")) && !dilGecerli(istek.cookies.get(DIL_CEREZI)?.value)) {
+    const d = tarayiciDili(istek.headers.get("accept-language"));
+    if (d) istek.cookies.set(DIL_CEREZI, d);
+  }
+
   let yanit = NextResponse.next({ request: istek });
   const hatirla = istek.cookies.get(HATIRLA_CEREZI)?.value !== "0";
 
@@ -41,7 +66,6 @@ export async function proxy(istek: NextRequest) {
   // Oturumu doğrular ve gerekirse yeniler.
   const { data } = await supabase.auth.getClaims();
   const girisli = Boolean(data?.claims?.sub);
-  const yol = istek.nextUrl.pathname;
   const acik = ACIK_YOLLAR.some((y) => yol === y || yol.startsWith(y + "/"));
 
   if (!girisli && !acik) {
