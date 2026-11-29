@@ -1,52 +1,80 @@
 /**
- * Arayüz dili (Türkçe varsayılan, İngilizce isteğe bağlı).
+ * Arayüz dili (Türkçe varsayılan; İngilizce, İtalyanca, Fransızca isteğe bağlı).
  *
  * Kaynak metinler Türkçedir ve sözlük anahtarı olarak kullanılır: `cevir("Kaydet")` İngilizcede
- * "Save" döner, sözlükte olmayan metin (müşteri adı, telefon…) olduğu gibi kalır. Değişken içeren
+ * "Save", İtalyancada "Salva" döner, sözlükte olmayan metin (müşteri adı, telefon…) olduğu gibi kalır. Değişken içeren
  * metinler `{0}`, `{1}` yer tutucularıyla yazılır; çalışma anında oluşmuş bir metin ("12 gün önce")
  * sözlükteki desenle ("{0} gün önce") eşleştirilerek çevrilir.
  *
  * Etkin dil: tarayıcıda <html lang>, sunucuda isteğin `dil` çerezi (yoksa Ayarlar → Genel Ayarlar'daki
  * sistem varsayılanı). Bkz. ./sunucu.ts
+ *
+ * Sözlükler (sozluk-en.ts, sozluk-it.ts, sozluk-fr.ts) istemci paketine girmez: sunucu hepsini
+ * yükler, tarayıcıya yalnızca etkin dilin sözlüğü kök yerleşimdeki <script id="sozluk"> ile gelir.
  */
-import { INGILIZCE } from "./sozluk-en";
-
-export type Dil = "tr" | "en";
+export type Dil = "tr" | "en" | "it" | "fr";
+export type Sozluk = Record<string, string>;
+/** Dil adları kendi dillerinde yazılır, çevrilmez. */
 export const DILLER: { kod: Dil; ad: string }[] = [
   { kod: "tr", ad: "Türkçe" },
   { kod: "en", ad: "English" },
+  { kod: "it", ad: "Italiano" },
+  { kod: "fr", ad: "Français" },
 ];
 export const DIL_CEREZI = "dil";
-export const dilGecerli = (d: unknown): d is Dil => d === "tr" || d === "en";
+export const dilGecerli = (d: unknown): d is Dil => d === "tr" || d === "en" || d === "it" || d === "fr";
+export const SOZLUK_OGESI = "sozluk";
+
+const YERELLER: Record<Dil, string> = { tr: "tr-TR", en: "en-GB", it: "it-IT", fr: "fr-FR" };
 
 type SunucuDiliOkuyucu = () => Dil;
 declare global {
   var __arayuzDili: SunucuDiliOkuyucu | undefined;
+  var __sozlukler: Partial<Record<Dil, Sozluk>> | undefined;
 }
 
 /** O anki arayüz dili (istemci ve sunucuda eşzamanlı). */
 export function aktifDil(): Dil {
-  if (typeof window !== "undefined") return document.documentElement.lang === "en" ? "en" : "tr";
+  if (typeof window !== "undefined") {
+    const l = document.documentElement.lang;
+    return dilGecerli(l) ? l : "tr";
+  }
   return globalThis.__arayuzDili?.() ?? "tr";
 }
 
-/** Intl biçimleri için yerel ayar: tr-TR veya en-GB (gün/ay/yıl, 1,234.50). */
+/** Intl biçimleri için yerel ayar: tr-TR, en-GB, it-IT veya fr-FR. */
 export function yerel(): string {
-  return aktifDil() === "en" ? "en-GB" : "tr-TR";
+  return YERELLER[aktifDil()];
+}
+
+let istemciSozlugu: Sozluk | null = null;
+/** Etkin dilin sözlüğü. Sunucuda bellekteki sözlükler, tarayıcıda sayfaya gömülü JSON. */
+function sozluk(dil: Dil): Sozluk {
+  if (typeof window === "undefined") return globalThis.__sozlukler?.[dil] ?? {};
+  if (!istemciSozlugu) {
+    try {
+      istemciSozlugu = JSON.parse(document.getElementById(SOZLUK_OGESI)?.textContent || "{}") as Sozluk;
+    } catch {
+      istemciSozlugu = {};
+    }
+  }
+  return istemciSozlugu;
 }
 
 // ---------------------------------------------------------------------
 // Desenler: "{0} gün önce" → /^(.+?) gün önce$/
 // ---------------------------------------------------------------------
 type Desen = { kaynak: string; ifade: RegExp; sira: number[] };
-let desenler: Map<string, Desen[]> | null = null;
+const desenOnbellegi = new WeakMap<Sozluk, Map<string, Desen[]>>();
 const kelimeler = (s: string) => s.toLocaleLowerCase("tr-TR").split(/[^\p{L}]+/u).filter((k) => k.length >= 2);
 const kacis = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-function desenDizini() {
+function desenDizini(sz: Sozluk) {
+  let desenler = desenOnbellegi.get(sz);
   if (desenler) return desenler;
   desenler = new Map();
-  for (const kaynak of Object.keys(INGILIZCE)) {
+  desenOnbellegi.set(sz, desenler);
+  for (const kaynak of Object.keys(sz)) {
     if (!kaynak.includes("{")) continue;
     const parcalar = kaynak.split(/\{(\d)\}/);
     if (parcalar.length < 3) continue;
@@ -70,28 +98,31 @@ function desenDizini() {
   return desenler;
 }
 
-const onbellek = new Map<string, string>();
+const onbellekler = new WeakMap<Sozluk, Map<string, string>>();
 
-function yerlestir(kalip: string, degerler: unknown[], derinlik: number) {
+function yerlestir(sz: Sozluk, kalip: string, degerler: unknown[], derinlik: number) {
   return kalip.replace(/\{(\d)\}/g, (_, i) => {
     const v = degerler[Number(i)];
-    return typeof v === "string" ? metinCevir(v, derinlik + 1) : v == null ? "" : String(v);
+    return typeof v === "string" ? metinCevir(sz, v, derinlik + 1) : v == null ? "" : String(v);
   });
 }
 
-function metinCevir(metin: string, derinlik = 0): string {
+function metinCevir(sz: Sozluk, metin: string, derinlik = 0): string {
   if (derinlik > 3) return metin;
   const bas = metin.length - metin.trimStart().length;
   const son = metin.trimEnd().length;
   const oz = metin.slice(bas, son);
   if (!oz || !/\p{L}/u.test(oz)) return metin;
-  const dogrudan = INGILIZCE[oz];
+  // Çok satırlı metinler sözlükte tek boşlukla tutulur.
+  const dogrudan = sz[oz] ?? (/\s\s|\n/.test(oz) ? sz[oz.replace(/\s+/g, " ")] : undefined);
   if (dogrudan !== undefined) return metin.slice(0, bas) + dogrudan + metin.slice(son);
+  let onbellek = onbellekler.get(sz);
+  if (!onbellek) onbellekler.set(sz, (onbellek = new Map()));
   const hazir = onbellek.get(oz);
   if (hazir !== undefined) return metin.slice(0, bas) + hazir + metin.slice(son);
 
   let sonuc = oz;
-  const dizin = desenDizini();
+  const dizin = desenDizini(sz);
   const denendi = new Set<Desen>();
   bul: for (const k of new Set(kelimeler(oz))) {
     for (const d of dizin.get(k) ?? []) {
@@ -101,7 +132,7 @@ function metinCevir(metin: string, derinlik = 0): string {
       if (!m) continue;
       const degerler: string[] = [];
       d.sira.forEach((n, i) => (degerler[n] = m[i + 1]));
-      sonuc = yerlestir(INGILIZCE[d.kaynak], degerler, derinlik);
+      sonuc = yerlestir(sz, sz[d.kaynak], degerler, derinlik);
       break bul;
     }
   }
@@ -116,14 +147,16 @@ function metinCevir(metin: string, derinlik = 0): string {
  */
 export function cevir<T>(deger: T, ...degerler: unknown[]): T {
   if (typeof deger !== "string") return deger;
-  if (aktifDil() === "tr") return (degerler.length ? yerlestir(deger, degerler, 99) : deger) as T;
+  const dil = aktifDil();
+  if (dil === "tr") return (degerler.length ? yerlestir({}, deger, degerler, 99) : deger) as T;
+  const sz = sozluk(dil);
   if (degerler.length) {
     const oz = deger.trim();
-    const kalip = INGILIZCE[oz];
-    if (kalip === undefined) return yerlestir(deger, degerler, 0) as T;
+    const kalip = sz[oz];
+    if (kalip === undefined) return yerlestir(sz, deger, degerler, 0) as T;
     const bas = deger.slice(0, deger.length - deger.trimStart().length);
     const son = deger.slice(deger.trimEnd().length);
-    return (bas + yerlestir(kalip, degerler, 0) + son) as T;
+    return (bas + yerlestir(sz, kalip, degerler, 0) + son) as T;
   }
-  return metinCevir(deger) as T;
+  return metinCevir(sz, deger) as T;
 }
