@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { MoreHorizontal } from "lucide-react";
 import { musteriDurumDegistir } from "@/lib/eylemler/musteri";
-import { Pencere, useAcilir, useBilgi } from "@/components/pencere";
+import { AcilirMenu, Pencere, useAcilir, useBilgi } from "@/components/pencere";
 
 type Islem = "pasif" | "aktif" | "arsiv" | "geri";
 
@@ -41,7 +41,7 @@ const METIN: Record<Islem, { baslik: (ad: string) => string; aciklama: string; d
 
 /** Müşteri satırındaki işlem menüsü ve durum değiştirme onayı. */
 export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad: string; durum: string; yonetici: boolean; detay?: boolean }) {
-  const { acik: menuAcik, setAcik: setMenuAcik, ref: menuRef } = useAcilir<HTMLDivElement>();
+  const { acik: menuAcik, setAcik: setMenuAcik, ref: menuRef, menuRef: acilirRef } = useAcilir<HTMLDivElement>();
   const [islem, setIslem] = useState<Islem | null>(null);
   const [gerekce, setGerekce] = useState("");
   const [hata, setHata] = useState("");
@@ -69,7 +69,7 @@ export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad
         <MoreHorizontal />
       </button>
       {menuAcik && (
-        <div role="menu" className="absolute right-3 top-11 z-10 w-[210px] rounded-xl border border-cizgi bg-white p-1.5 text-left shadow-acilir">
+        <AcilirMenu capa={menuRef} menuRef={acilirRef} genislik={210}>
           {!detay && (
             <>
               <Link className="mi" role="menuitem" href={`/musteriler/${id}`}>
@@ -96,7 +96,7 @@ export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad
               {durum === "arsiv" ? "Arşivden çıkar" : "Arşive taşı"}
             </button>
           )}
-        </div>
+        </AcilirMenu>
       )}
       <Pencere
         acik={!!m}

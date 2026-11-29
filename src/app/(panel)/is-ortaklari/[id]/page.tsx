@@ -345,7 +345,7 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
             </dl>
           </section>
           {qrKod && (
-            <div className="lg:col-span-2">
+            <div id="qr-kodu" className="scroll-mt-20 lg:col-span-2">
               <QrKodu
                 kod={qrKod}
                 ortak={o.ad}

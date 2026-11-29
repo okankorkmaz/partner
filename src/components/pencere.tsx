@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CheckCircle2, X } from "lucide-react";
 
 function useEscKapat(acik: boolean, kapat: () => void) {
@@ -132,22 +133,79 @@ export function useBilgi() {
   return { goster, bilesen };
 }
 
-/** Tıklama dışında kapanan açılır menü durumu. */
+/**
+ * Tıklama dışında kapanan açılır menü durumu. `menuRef`, menü gövdeye
+ * taşındığında (AcilirMenu) menü içindeki tıklamaların dışarı sayılmaması içindir.
+ * Sayfa kaydırılınca veya pencere boyutu değişince menü kapanır.
+ */
 export function useAcilir<T extends HTMLElement>() {
   const [acik, setAcik] = useState(false);
   const ref = useRef<T>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!acik) return;
+    const icinde = (n: EventTarget | null) =>
+      Boolean(n && ((ref.current && ref.current.contains(n as Node)) || (menuRef.current && menuRef.current.contains(n as Node))));
     const f = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setAcik(false);
+      if (!icinde(e.target)) setAcik(false);
     };
     const k = (e: KeyboardEvent) => e.key === "Escape" && setAcik(false);
+    const kaydir = (e: Event) => {
+      if (!icinde(e.target)) setAcik(false);
+    };
+    const boyut = () => setAcik(false);
     document.addEventListener("mousedown", f);
     document.addEventListener("keydown", k);
+    window.addEventListener("scroll", kaydir, true);
+    window.addEventListener("resize", boyut);
     return () => {
       document.removeEventListener("mousedown", f);
       document.removeEventListener("keydown", k);
+      window.removeEventListener("scroll", kaydir, true);
+      window.removeEventListener("resize", boyut);
     };
   }, [acik]);
-  return { acik, setAcik, ref };
+  return { acik, setAcik, ref, menuRef };
+}
+
+/**
+ * Tablo satırlarındaki "…" menüsü. Gövdeye taşınır (portal) ve düğmenin altına,
+ * yer yoksa üstüne konumlanır; böylece kaydırılabilir tablo kapsayıcısı menüyü kırpmaz.
+ */
+export function AcilirMenu({
+  capa,
+  menuRef,
+  genislik = 230,
+  children,
+}: {
+  capa: React.RefObject<HTMLElement | null>;
+  menuRef: React.RefObject<HTMLDivElement | null>;
+  genislik?: number;
+  children: React.ReactNode;
+}) {
+  useLayoutEffect(() => {
+    const m = menuRef.current;
+    const c = capa.current;
+    if (!m || !c) return;
+    const r = c.getBoundingClientRect();
+    const h = m.offsetHeight;
+    const bosluk = 6;
+    const asagiSigar = window.innerHeight - r.bottom >= h + bosluk + 8;
+    const top = asagiSigar || r.top < h + bosluk + 8 ? Math.min(r.bottom + bosluk, Math.max(8, window.innerHeight - h - 8)) : r.top - h - bosluk;
+    const left = Math.max(8, Math.min(r.right - genislik, window.innerWidth - genislik - 8));
+    m.style.top = `${top}px`;
+    m.style.left = `${left}px`;
+    m.style.visibility = "visible";
+  }, [capa, menuRef, genislik]);
+  return createPortal(
+    <div
+      ref={menuRef}
+      role="menu"
+      style={{ position: "fixed", top: 0, left: 0, width: genislik, visibility: "hidden" }}
+      className="z-[60] rounded-xl border border-cizgi bg-white p-1.5 text-left shadow-acilir"
+    >
+      {children}
+    </div>,
+    document.body,
+  );
 }
