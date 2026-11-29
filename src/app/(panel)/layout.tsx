@@ -11,6 +11,8 @@ export default async function PanelYerlesimi({ children }: { children: React.Rea
   const profil = await oturumProfili();
   const supabase = await supabaseSunucu();
   const personel = PERSONEL_ROLLERI.includes(profil.rol);
+  // Görev hatırlatmaları (zamanı gelen, yaklaşan, geciken) bildirimlerden önce işlenir.
+  if (personel) await supabase.rpc("gorev_hatirlatmalari_isle");
 
   const [{ data: okunmamis }, { data: bildirimler }, gorevler, havuz, cerezler] = await Promise.all([
     supabase.rpc("okunmamis_bildirim_sayisi"),

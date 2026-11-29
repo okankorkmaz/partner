@@ -329,3 +329,6 @@ export function gunKodu(d: Date | string | number) {
 export function istanbulIso(gun: string, saatDk: string) {
   return new Date(`${gun}T${saatDk}:00+03:00`).toISOString();
 }
+
+/** Görev kategorileri (serbest metin olarak saklanır). */
+export const GOREV_KATEGORILERI = ["Arama", "Teklif takibi", "Randevu", "Tahsilat", "Evrak", "Operasyon", "Diğer"] as const;

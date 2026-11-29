@@ -74,6 +74,7 @@ export default async function MusteriKarti({
         .select("id, baslik, son_tarih, oncelik, durum, sorumlu:profiller!gorevler_sorumlu_id_fkey(ad_soyad)")
         .eq("musteri_id", id)
         .eq("arsiv", false)
+        .is("ust_gorev_id", null)
         .order("son_tarih", { ascending: true, nullsFirst: false }),
       supabase
         .from("randevular")
@@ -471,7 +472,9 @@ export default async function MusteriKarti({
                   <tbody>
                     {gorevListesi.map((g) => (
                       <tr key={g.id}>
-                        <td className="font-semibold">{g.baslik}</td>
+                        <td className="font-semibold">
+                          <Link href={`/gorevler?g=${g.id}`}>{g.baslik}</Link>
+                        </td>
                         <td>{g.sorumlu?.ad_soyad ?? "—"}</td>
                         <td>{g.son_tarih ? tarih(g.son_tarih) : "—"}</td>
                         <td>
