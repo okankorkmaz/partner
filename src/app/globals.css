@@ -218,6 +218,23 @@ body {
     margin-top: 6px;
   }
 
+  /* Yükleme iskeleti */
+  .iskelet {
+    border-radius: 8px;
+    background: #eceef3;
+    animation: iskelet-nabiz 1.2s ease-in-out infinite;
+  }
+  @keyframes iskelet-nabiz {
+    50% {
+      opacity: 0.55;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .iskelet {
+      animation: none;
+    }
+  }
+
   /* Kart ve etiket */
   .card {
     background: #fff;
