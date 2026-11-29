@@ -19,7 +19,8 @@ import { tarihSaat, gunKodu } from "@/lib/etiketler";
 import { csvIndir } from "@/lib/csv";
 import { Cekmece, Pencere, useBilgi } from "@/components/pencere";
 import { BosDurum, SayfaBasligi } from "@/components/ui";
-import { cevir, DILLER, dilGecerli } from "@/lib/i18n";
+import { aktifDil, cevir, DILLER, dilGecerli } from "@/lib/i18n";
+import { dilDegistir } from "@/lib/eylemler/dil";
 
 export type Bolum = "sirket" | "genel" | "etiket" | "alan" | "denetim";
 export type Etiket = { id: number; ad: string; renk: string; kullanim: string; created_at: string; olusturan: string; kayit: number };
@@ -355,7 +356,8 @@ function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
   const [f, setF] = useState<GenelAyar>(bas);
   const [bekliyor, baslat] = useTransition();
   const bilgi = useBilgi();
-  const degisti = JSON.stringify(f) !== JSON.stringify(bas);
+  // Seçilen dil yöneticinin o anki arayüz dilinden farklıysa da kaydedilebilir.
+  const degisti = JSON.stringify(f) !== JSON.stringify(bas) || f.dil !== aktifDil();
   const sec = <K extends keyof GenelAyar>(k: K, sayi = false) => ({
     id: `g-${k}`,
     className: "inp",
@@ -371,6 +373,12 @@ function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
         e.preventDefault();
         baslat(async () => {
           const s = await genelKaydet(f);
+          if (!("hata" in s) && f.dil !== aktifDil()) {
+            // Kaydeden yöneticinin arayüzü de yeni dile geçer; sayfa yeni dille yeniden yüklenir.
+            await dilDegistir(f.dil);
+            window.location.reload();
+            return;
+          }
           bilgi.goster("hata" in s ? s.hata : "Ayarlar kaydedildi. Değişiklik denetim kaydına yazıldı.");
         });
       }}
