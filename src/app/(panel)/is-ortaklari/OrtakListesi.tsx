@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { MoreHorizontal, Plus, Search } from "lucide-react";
 import { KOMISYON_MODELI, ORTAK_DURUM, komisyonDegeri, ortakNo, sayi, telefonBicim, tl } from "@/lib/etiketler";
 import { SayfaBasligi, BosDurum } from "@/components/ui";
-import { useAcilir, useBilgi } from "@/components/pencere";
+import { AcilirMenu, useAcilir, useBilgi } from "@/components/pencere";
 import { DavetBaglantisi, DurumPenceresi, YeniOrtakCekmecesi } from "./Formlar";
 
 export type OrtakSatiri = {
@@ -313,16 +313,19 @@ export function OrtakRozeti({ ad, buyuk }: { ad: string; buyuk?: boolean }) {
 }
 
 function OrtakMenusu({ r, durumSor }: { r: OrtakSatiri; durumSor: () => void }) {
-  const { acik, setAcik, ref } = useAcilir<HTMLDivElement>();
+  const { acik, setAcik, ref, menuRef } = useAcilir<HTMLDivElement>();
   return (
     <div ref={ref} className="inline-block">
       <button className="btn btn-t btn-sm btn-ikon" type="button" aria-label={`${r.ad} için işlemler`} aria-expanded={acik} onClick={() => setAcik(!acik)}>
         <MoreHorizontal />
       </button>
       {acik && (
-        <div role="menu" className="absolute right-3 top-11 z-10 w-[230px] rounded-xl border border-cizgi bg-white p-1.5 text-left shadow-acilir">
+        <AcilirMenu capa={ref} menuRef={menuRef} genislik={230}>
           <Link className="mi" role="menuitem" href={`/is-ortaklari/${r.id}`}>
             İş ortağı kartını aç
+          </Link>
+          <Link className="mi" role="menuitem" href={`/is-ortaklari/${r.id}#qr-kodu`}>
+            QR kodu
           </Link>
           <Link className="mi" role="menuitem" href={`/is-ortaklari/${r.id}?sekme=yonlendirme`}>
             Yönlendirme geçmişi
@@ -342,7 +345,7 @@ function OrtakMenusu({ r, durumSor }: { r: OrtakSatiri; durumSor: () => void }) 
           >
             Durumu değiştir
           </button>
-        </div>
+        </AcilirMenu>
       )}
     </div>
   );
