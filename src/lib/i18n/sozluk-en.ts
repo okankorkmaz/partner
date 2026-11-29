@@ -60,7 +60,7 @@ export const INGILIZCE: Record<string, string> = {
   "Ayarlar kaydedildi. Değişiklik denetim kaydına yazıldı.": "Settings saved. The change was written to the audit log.",
   "BÖLGE VE BİÇİM": "REGION AND FORMAT",
   "Arayüz dili": "Interface language",
-  "Türkçe": "Türkçe",
+  "Türkçe": "Turkish",
   "Saat dilimi": "Time zone",
   "İstanbul (UTC+3)": "Istanbul (UTC+3)",
   "Para birimi": "Currency",

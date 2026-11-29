@@ -14,12 +14,12 @@
  */
 export type Dil = "tr" | "en" | "it" | "fr";
 export type Sozluk = Record<string, string>;
-/** Dil adları kendi dillerinde yazılır, çevrilmez. */
+/** Dil adları Türkçe yazılır ve arayüzün o anki diline çevrilerek gösterilir: `cevir(d.ad)`. */
 export const DILLER: { kod: Dil; ad: string }[] = [
   { kod: "tr", ad: "Türkçe" },
-  { kod: "en", ad: "English" },
-  { kod: "it", ad: "Italiano" },
-  { kod: "fr", ad: "Français" },
+  { kod: "en", ad: "İngilizce" },
+  { kod: "it", ad: "İtalyanca" },
+  { kod: "fr", ad: "Fransızca" },
 ];
 export const DIL_CEREZI = "dil";
 export const dilGecerli = (d: unknown): d is Dil => d === "tr" || d === "en" || d === "it" || d === "fr";

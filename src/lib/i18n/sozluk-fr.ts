@@ -59,7 +59,7 @@ export const FRANSIZCA: Record<string, string> = {
   "Ayarlar kaydedildi. Değişiklik denetim kaydına yazıldı.": "Paramètres enregistrés. La modification a été consignée dans le journal d'audit.",
   "BÖLGE VE BİÇİM": "RÉGION ET FORMAT",
   "Arayüz dili": "Langue de l'interface",
-  "Türkçe": "Türkçe",
+  "Türkçe": "Turc",
   "Saat dilimi": "Fuseau horaire",
   "İstanbul (UTC+3)": "Istanbul (UTC+3)",
   "Para birimi": "Devise",
