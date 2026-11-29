@@ -217,3 +217,12 @@ export async function itirazKarari(komisyon: string, kabul: boolean, tutar: stri
   yenile();
   return { tamam: true };
 }
+
+/** QR kodunu yeniler; eski QR bağlantısı geçersiz olur (yalnızca yöneticiler). */
+export async function qrKoduYenile(ortak: string): Promise<Sonuc<{ kod: string }>> {
+  const supabase = await supabaseSunucu();
+  const { data, error } = await supabase.rpc("yonlendirme_kodu_yenile", { p_ortak: ortak });
+  if (error) return { hata: hataMetni(error) };
+  yenile(ortak);
+  return { tamam: true, veri: { kod: data as string } };
+}

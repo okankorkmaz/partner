@@ -6,6 +6,7 @@ import { Lock, UserPlus } from "lucide-react";
 import { itirazEt, musteriYonlendir } from "@/lib/eylemler/ortak";
 import { Pencere, useBilgi } from "@/components/pencere";
 import { BosDurum } from "@/components/ui";
+import { QrKodu } from "@/components/qr/QrKodu";
 import { YONLENDIRME_DURUM, komisyonDegeri, komisyonEtiketi, odemeNo, tarih, tl } from "@/lib/etiketler";
 
 export type IsOrtagiPaneliVeri = {
@@ -62,6 +63,15 @@ export function IsOrtagiPaneli({ veri }: { veri: IsOrtagiPaneliVeri }) {
         </div>
         <Kart ad="Bu yıl ödenen" deger={tl(k.yil_odenen)} not={k.son_odeme ? `son ödeme ${tarih(k.son_odeme)}` : "Henüz ödeme yok"} />
       </div>
+
+      {aktif && veri.ortak.kod && (
+        <QrKodu
+          kod={veri.ortak.kod}
+          ortak={veri.ortak.ad}
+          baslik="QR kodum"
+          aciklama="Saç ekimi düşünen müşteriniz bu kodu telefon kamerasıyla okutup formu doldurduğunda başvuru sizin yönlendirmeniz olarak sisteme düşer ve satış ekibi müşteriyi arar. Kodu yazdırıp dükkanınıza asabilirsiniz."
+        />
+      )}
 
       <section id="yonlendirmeler" className="card overflow-hidden" aria-labelledby="ym">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">

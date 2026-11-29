@@ -20,6 +20,7 @@ import {
   tl,
 } from "@/lib/etiketler";
 import { BosDurum } from "@/components/ui";
+import { QrKodu } from "@/components/qr/QrKodu";
 import { OrtakRozeti } from "../OrtakListesi";
 import { DetayIslemleri, ItirazDugmesi, OdemeOnayDugmeleri, SubeEkleDugmesi, YeniAnlasmaDugmesi, YonlendirmeTablosu, type Yonlendirme } from "./Detay";
 
@@ -111,7 +112,7 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
   const { data: o } = await supabase.from("is_ortagi_listesi").select("*").eq("id", id).maybeSingle<Ortak>();
   if (!o) notFound();
 
-  const [subeler, musteriler, musteriSube, komisyonlar, anlasmalar, odemeler, davet, yoneticiler, denetim] = await Promise.all([
+  const [subeler, musteriler, musteriSube, komisyonlar, anlasmalar, odemeler, davet, yoneticiler, denetim, kodSorgu] = await Promise.all([
     supabase.from("is_ortagi_subeleri").select("id, ad, adres, sorumlu, aktif").eq("is_ortagi_id", id).order("created_at"),
     supabase.from("musteri_listesi").select("id, ad_soyad, musteri_no, asama_adi, asama_sira, sorumlu_adi, created_at, durum").eq("is_ortagi_id", id).neq("durum", "birlesik").order("created_at", { ascending: false }),
     supabase.from("musteriler").select("id, sube_id").eq("is_ortagi_id", id),
@@ -129,7 +130,9 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
           .order("created_at", { ascending: false })
           .limit(200)
       : Promise.resolve({ data: [] }),
+    supabase.from("is_ortaklari").select("yonlendirme_kodu").eq("id", id).maybeSingle<{ yonlendirme_kodu: string }>(),
   ]);
+  const qrKod = kodSorgu.data?.yonlendirme_kodu ?? null;
 
   const bugun = gunKodu(suAn());
   const subeListesi = (subeler.data ?? []) as { id: string; ad: string; adres: string | null; sorumlu: string | null; aktif: boolean }[];
@@ -341,6 +344,20 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
               </div>
             </dl>
           </section>
+          {qrKod && (
+            <div className="lg:col-span-2">
+              <QrKodu
+                kod={qrKod}
+                ortak={o.ad}
+                yenilenecekOrtak={o.id}
+                aciklama={
+                  o.durum_grubu === "aktif"
+                    ? "Bu iş ortağına özel başvuru QR kodu. Okutulup doldurulan başvurular bu iş ortağının yönlendirmesi olarak aday havuzuna düşer ve komisyon akışına girer."
+                    : "İş ortaklığı askıda veya pasif olduğu için bu QR kodla yeni başvuru alınmıyor."
+                }
+              />
+            </div>
+          )}
           <section className="card overflow-hidden lg:col-span-2">
             <div className="flex items-center justify-between gap-3 px-5 py-4">
               <h2 className="m-0 text-base font-semibold">Bağlı şubeler</h2>

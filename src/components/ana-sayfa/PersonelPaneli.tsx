@@ -1,12 +1,12 @@
 import Link from "next/link";
 import {
-  ONCELIK, asamaRengi, ayEtiketi, gunEtiketi, kisaZaman, randevuTuruSinifi, saat, sayi, tl,
+  ONCELIK, asamaRengi, ayEtiketi, gunEtiketi, kisaZaman, randevuTuruSinifi, saat, sayi, tarih, tl,
 } from "@/lib/etiketler";
 import { MenuIkonu } from "@/components/Ikon";
 import { BosDurum, KartBaslik } from "@/components/ui";
 import type { IkonAdi } from "@/lib/menu";
 import { GorevKutusu } from "./GorevKutusu";
-import type { PersonelOzeti } from "./tipler";
+import type { OrtakYonlendirmeleri, PersonelOzeti } from "./tipler";
 
 interface Kpi {
   ad: string;
@@ -44,7 +44,7 @@ function eksen(maks: number) {
 
 const AY_UZUN = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 
-export function PersonelPaneli({ ozet, simdi, donemAdi }: { ozet: PersonelOzeti; simdi: number; donemAdi: string }) {
+export function PersonelPaneli({ ozet, simdi, donemAdi, yonlendirmeler }: { ozet: PersonelOzeti; simdi: number; donemAdi: string; yonlendirmeler?: OrtakYonlendirmeleri | null }) {
   const k = ozet.kartlar;
   const yonetici = ozet.satis_yoneticileri !== null;
   const p = ozet.performans;
@@ -300,7 +300,62 @@ export function PersonelPaneli({ ozet, simdi, donemAdi }: { ozet: PersonelOzeti;
           </section>
         </div>
       )}
+
+      {yonetici && yonlendirmeler && <YonlendirmeListesi veri={yonlendirmeler} donemAdi={donemAdi} />}
     </div>
+  );
+}
+
+const hucre = "border-b border-cizgi-acik px-2.5 py-3";
+const baslikHucre = "border-b border-cizgi px-2.5 py-2.5 font-semibold";
+
+/** Hangi iş ortağı hangi müşteriyi yönlendirdi (QR veya panelden). */
+function YonlendirmeListesi({ veri, donemAdi }: { veri: OrtakYonlendirmeleri; donemAdi: string }) {
+  return (
+    <section className="card min-w-0 pb-2 pt-6" aria-labelledby="oy">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 px-6 pb-3">
+        <h2 id="oy" className="m-0 text-base font-semibold">İş ortağı yönlendirmeleri · {donemAdi}</h2>
+        <span className="text-[13px] text-soluk">
+          {sayi(veri.toplam)} yönlendirme · {sayi(veri.qr)} tanesi QR kod ile
+        </span>
+      </div>
+      {veri.liste.length === 0 ? (
+        <p className="m-0 px-6 pb-4 text-sm text-soluk">Bu dönemde iş ortağı yönlendirmesi yok.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="text-left text-xs text-soluk">
+                <th className={`${baslikHucre} pl-6`}>İş ortağı</th>
+                <th className={baslikHucre}>Müşteri</th>
+                <th className={baslikHucre}>Kanal</th>
+                <th className={baslikHucre}>Aşama</th>
+                <th className={baslikHucre}>Sorumlu</th>
+                <th className={`${baslikHucre} pr-6 text-right`}>Tarih</th>
+              </tr>
+            </thead>
+            <tbody>
+              {veri.liste.map((r) => (
+                <tr key={r.id}>
+                  <td className={`${hucre} whitespace-nowrap pl-6 font-semibold`}>
+                    <Link href={`/is-ortaklari/${r.is_ortagi_id}?sekme=yonlendirme`}>{r.ortak}</Link>
+                  </td>
+                  <td className={`${hucre} whitespace-nowrap`}>
+                    <Link href={`/musteriler/${r.id}`}>{r.ad_soyad}</Link>
+                  </td>
+                  <td className={hucre}>
+                    <span className={`tag ${r.qr ? "t-gold" : "t-gray"}`}>{r.qr ? "QR kod" : "Panel"}</span>
+                  </td>
+                  <td className={`${hucre} whitespace-nowrap`}>{r.asama ?? "—"}</td>
+                  <td className={`${hucre} whitespace-nowrap`}>{r.sorumlu ?? <span className="text-[#9A4A0B]">Havuzda</span>}</td>
+                  <td className={`${hucre} whitespace-nowrap pr-6 text-right tabular-nums`}>{tarih(r.created_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }
 
