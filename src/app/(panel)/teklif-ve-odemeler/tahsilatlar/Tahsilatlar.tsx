@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Download, Plus, Wallet } from "lucide-react";
-import { PLAN_DURUMU, TAHSILAT_DURUMU, TAHSILAT_YONTEMLERI, tahsilatNo, tarih, tarihSaat, teklifNo, tl } from "@/lib/etiketler";
+import { PLAN_DURUMU, TAHSILAT_DURUMU, TAHSILAT_YONTEMLERI, paraBicim, tahsilatNo, tarih, tarihSaat, teklifNo, tl } from "@/lib/etiketler";
 import { tahsilatKaydet, tahsilatOnay, type TahsilatGirdisi } from "@/lib/eylemler/teklif";
 import { csvIndir } from "@/lib/csv";
 import { BosDurum, Kpi, SayfaBasligi } from "@/components/ui";
@@ -33,9 +33,14 @@ export type TahsilatSatiri = {
   onay_tarihi: string | null;
   teslim_alan: string | null;
   created_at: string;
+  para_birimi: string;
+  tl_karsiligi: number;
 };
+/** Tutar kendi para biriminde, kuruşsuz */
+const para = (n: number, pb = "TRY") => paraBicim(Number(n), pb, false);
+const SIMGE: Record<string, string> = { TRY: "₺", EUR: "€", USD: "$" };
 export type PlanKalemi = { id: string; teklif_id: string; aciklama: string; tutar: number; vade: string; durum: string };
-export type KabulTeklif = { id: string; teklif_no: number; musteri_id: string; ad_soyad: string; paket: string; son_fiyat: number };
+export type KabulTeklif = { id: string; teklif_no: number; musteri_id: string; ad_soyad: string; paket: string; son_fiyat: number; para_birimi: string; doviz_kuru: number };
 
 const SEGMENTLER: [string, string][] = [
   ["", "Tümü"],
@@ -95,7 +100,9 @@ export function Tahsilatlar({
     }
     return m;
   }, [satirlar]);
-  const kalanAlacak = teklifler.reduce((t, k) => t + Number(k.son_fiyat) - (teklifOzet[k.id]?.onayli ?? 0), 0);
+  // TL karşılığı: döviz teklifler kendi kuruyla çevrilir
+  const kalanAlacak = teklifler.reduce((t, k) => t + (Number(k.son_fiyat) - (teklifOzet[k.id]?.onayli ?? 0)) * Number(k.doviz_kuru ?? 1), 0);
+  const teklifKuru = (id: string) => Number(teklifler.find((t) => t.id === id)?.doviz_kuru ?? 1);
   const geciken = kalemler.filter((k) => k.durum === "gecikti");
   const gecikenTeklif = geciken[0] ? teklifler.find((t) => t.id === geciken[0].teklif_id) : null;
 
@@ -185,11 +192,11 @@ export function Tahsilatlar({
       {sekme === "tahsilat" ? (
         <div className="flex flex-col gap-5">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3.5">
-            <Kpi baslik="Bu ay onaylanan tahsilat" deger={tl(buAyOnayli.reduce((t, r) => t + Number(r.tutar), 0))} alt={`${buAyOnayli.length} kayıt`} />
+            <Kpi baslik="Bu ay onaylanan tahsilat" deger={tl(buAyOnayli.reduce((t, r) => t + Number(r.tl_karsiligi ?? r.tutar), 0))} alt={`${buAyOnayli.length} kayıt`} />
             <Kpi
               className="border-[#F5D2AE] bg-[#FFFBF5]"
               baslik="Onay bekleyen"
-              deger={tl(bekleyen.reduce((t, r) => t + Number(r.tutar), 0))}
+              deger={tl(bekleyen.reduce((t, r) => t + Number(r.tl_karsiligi ?? r.tutar), 0))}
               degerSinif="text-[#9A4A0B]"
               alt={`${bekleyen.length} kayıt · ${bekleyen.filter((r) => r.yontem === "Nakit").length} nakit`}
             />
@@ -197,9 +204,9 @@ export function Tahsilatlar({
               baslik="Vadesi geçen taksit"
               deger={geciken.length}
               degerSinif={geciken.length ? "text-[#A3261C]" : ""}
-              alt={geciken.length ? `${tl(geciken.reduce((t, k) => t + Number(k.tutar), 0))}${gecikenTeklif ? ` · ${gecikenTeklif.ad_soyad}` : ""}` : "gecikme yok"}
+              alt={geciken.length ? `${tl(geciken.reduce((t, k) => t + Number(k.tutar) * teklifKuru(k.teklif_id), 0))}${gecikenTeklif ? ` · ${gecikenTeklif.ad_soyad}` : ""}` : "gecikme yok"}
             />
-            <Kpi baslik="Kalan alacak" deger={tl(kalanAlacak)} alt="kabul edilen tekliflerden" />
+            <Kpi baslik="Kalan alacak" deger={tl(kalanAlacak)} alt={teklifler.some((t) => t.para_birimi !== "TRY") ? "kabul edilen tekliflerden, TL karşılığı" : "kabul edilen tekliflerden"} />
           </div>
           <section className="card">
             <div className="flex flex-wrap items-center gap-2.5 border-b border-cizgi px-4 py-3.5">
@@ -270,7 +277,7 @@ export function Tahsilatlar({
                           <td className="font-semibold">{r.ad_soyad}</td>
                           <td>{r.tur}</td>
                           <td>{r.yontem}</td>
-                          <td className="num font-bold">{tl(Number(r.tutar))}</td>
+                          <td className="num font-bold">{para(r.tutar, r.para_birimi)}</td>
                           <td>{r.kaydeden ?? "—"}</td>
                           <td>
                             <span className={`tag ${cls}`}>{ad}</span>
@@ -327,7 +334,7 @@ export function Tahsilatlar({
                 <div className="mb-1.5 flex justify-between text-[13px]">
                   <span className="text-soluk">Tahsil edilen</span>
                   <strong>
-                    {tl(odenen)} / {tl(Number(t.son_fiyat))}
+                    {para(odenen, t.para_birimi)} / {para(t.son_fiyat, t.para_birimi)}
                   </strong>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-[#F1F2F5]">
@@ -344,7 +351,7 @@ export function Tahsilatlar({
                         <span className={k.durum === "gecikti" ? "text-[#A3261C]" : "text-soluk"}>Vade {tarih(k.vade)}</span>
                       </span>
                       <span className="flex items-center gap-2.5">
-                        <strong>{tl(Number(k.tutar))}</strong>
+                        <strong>{para(k.tutar, t.para_birimi)}</strong>
                         <span className={`tag ${cls}`}>{ad}</span>
                       </span>
                     </li>
@@ -366,7 +373,7 @@ export function Tahsilatlar({
         acik={!!ret}
         kapat={() => setRet(null)}
         baslik="Tahsilat reddedilsin mi?"
-        aciklama={ret ? `${tahsilatNo(ret.tahsilat_no)} · ${ret.ad_soyad} · ${tl(Number(ret.tutar))}. Reddedilen kayıt kaydedene bildirilir ve bakiyeye yansımaz.` : ""}
+        aciklama={ret ? `${tahsilatNo(ret.tahsilat_no)} · ${ret.ad_soyad} · ${para(ret.tutar, ret.para_birimi)}. Reddedilen kayıt kaydedene bildirilir ve bakiyeye yansımaz.` : ""}
         altKisim={
           <>
             <button className="btn btn-s" type="button" onClick={() => setRet(null)}>
@@ -416,7 +423,8 @@ export function Tahsilatlar({
       >
         {d && (
           <>
-            <p className="h-baslik m-0 text-[30px] font-extrabold">{tl(Number(d.tutar))}</p>
+            <p className="h-baslik m-0 text-[30px] font-extrabold">{para(d.tutar, d.para_birimi)}</p>
+            {d.para_birimi !== "TRY" && <p className="m-0 text-xs text-soluk">≈ {tl(Number(d.tl_karsiligi))}</p>}
             <dl className="kv">
               <div>
                 <dt>Müşteri</dt>
@@ -520,12 +528,12 @@ export function Tahsilatlar({
               <select id="n-teklif" className="inp" value={f.teklif_id} onChange={(e) => setForm({ ...f, teklif_id: e.target.value })}>
                 {teklifler.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {t.ad_soyad} · {teklifNo(t.teklif_no)} · {tl(Number(t.son_fiyat))}
+                    {t.ad_soyad} · {teklifNo(t.teklif_no)} · {para(t.son_fiyat, t.para_birimi)}
                   </option>
                 ))}
               </select>
               <p className="hint">
-                Kalan bakiye: <strong className="text-metin">{tl(kalan)}</strong>
+                Kalan bakiye: <strong className="text-metin">{para(kalan, secTeklif?.para_birimi)}</strong>
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3.5">
@@ -541,10 +549,10 @@ export function Tahsilatlar({
               </div>
               <div>
                 <label className="lbl" htmlFor="n-tutar">
-                  Tutar (₺) <span className="req">*</span>
+                  Tutar ({SIMGE[secTeklif?.para_birimi ?? "TRY"]}) <span className="req">*</span>
                 </label>
                 <input id="n-tutar" className="inp" inputMode="numeric" value={f.tutar} aria-invalid={denendi && fh.tutar} onChange={(e) => setForm({ ...f, tutar: e.target.value })} />
-                {denendi && fh.tutar && <p className="errm">{!tutar ? "Tutar girin." : `Tutar kalan bakiyeyi (${tl(kalan)}) aşamaz.`}</p>}
+                {denendi && fh.tutar && <p className="errm">{!tutar ? "Tutar girin." : `Tutar kalan bakiyeyi (${para(kalan, secTeklif?.para_birimi)}) aşamaz.`}</p>}
               </div>
             </div>
             <fieldset className="m-0 border-0 p-0">

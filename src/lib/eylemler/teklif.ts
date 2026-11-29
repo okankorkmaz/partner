@@ -24,13 +24,24 @@ const sayiOku = (s?: string | number | null) => {
   return Number.isFinite(n) ? n : 0;
 };
 
+export type TeklifKalemi = { ad: string; detay: string; ucret: string };
+
+/** Kur virgüllü ondalık kabul eder: "37,50" → 37.5 */
+const kurOku = (s?: string | null) => {
+  const n = Number(String(s ?? "").replace(/\s/g, "").replace(",", "."));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+
 export type TeklifGirdisi = {
   id?: string;
   musteri_id: string;
   paket: string;
+  /** İşlem (paket) fiyatı; ücretli kalemler sunucuda eklenir. */
   normal: string;
   indirim: string;
-  dahil: string[];
+  para_birimi: string;
+  kur: string;
+  kalemler: TeklifKalemi[];
   odeme: string[];
   gecerlilik: string;
   notlar?: string;
@@ -45,11 +56,16 @@ export async function teklifKaydet(g: TeklifGirdisi, taslak: boolean): Promise<S
     p_paket: g.paket,
     p_normal: sayiOku(g.normal),
     p_indirim: sayiOku(g.indirim),
-    p_dahil: g.dahil.join(", "),
+    p_dahil: null,
     p_odeme: g.odeme.join(" · "),
     p_gecerlilik: g.gecerlilik || null,
     p_notlar: g.notlar ?? null,
     p_taslak: taslak,
+    p_para_birimi: g.para_birimi,
+    p_kur: g.para_birimi === "TRY" ? 1 : kurOku(g.kur),
+    p_kalemler: g.kalemler
+      .filter((k) => k.ad.trim())
+      .map((k) => ({ ad: k.ad.trim(), detay: k.detay.trim(), ucret: sayiOku(k.ucret) })),
   });
   if (error) return { hata: hataMetni(error) };
   yenile(g.musteri_id);

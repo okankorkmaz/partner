@@ -20,7 +20,7 @@ export default async function SatisYonetimi() {
   const [surecler, asamalar, gecmis, kayiplar, satiscilar] = await Promise.all([
     supabase
       .from("satis_panosu")
-      .select("id, surec_no, musteri_id, musteri_no, ad_soyad, hizmet, asama_id, sira, grup, asama_adi, acik, sorumlu_id, sorumlu_adi, kaynak, is_ortagi_adi, teklif_tutari, asama_tarihi")
+      .select("id, surec_no, musteri_id, musteri_no, ad_soyad, hizmet, asama_id, sira, grup, asama_adi, acik, sorumlu_id, sorumlu_adi, kaynak, is_ortagi_adi, teklif_tutari, teklif_para_birimi, teklif_tl_karsiligi, asama_tarihi")
       .or(`acik.eq.true,and(grup.eq.kapanis,asama_tarihi.gte.${otuzGun})`)
       .order("asama_tarihi", { ascending: false })
       .limit(1000),
