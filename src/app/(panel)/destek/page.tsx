@@ -4,8 +4,9 @@ import { ROL_ADI, suAn } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
 import { rolMenusu } from "@/lib/menu";
 import { Destek, type Talep } from "./Destek";
+import { cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Destek ve Hata Bildirimi" };
+export const generateMetadata = () => ({ title: cevir("Destek ve Hata Bildirimi") });
 
 export default async function DestekSayfasi() {
   const profil = await oturumProfili();

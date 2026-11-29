@@ -9,6 +9,7 @@ import { KOMISYON_MODELI, ORTAK_DURUM, komisyonDegeri, ortakNo, sayi, telefonBic
 import { SayfaBasligi, BosDurum } from "@/components/ui";
 import { AcilirMenu, useAcilir, useBilgi } from "@/components/pencere";
 import { DavetBaglantisi, DurumPenceresi, YeniOrtakCekmecesi } from "./Formlar";
+import { cevir } from "@/lib/i18n";
 
 export type OrtakSatiri = {
   id: string;
@@ -121,11 +122,11 @@ export function OrtakListesi({
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
           </svg>
-          Dışa Aktar
+          {cevir("Dışa Aktar")}
         </button>
         <button className="btn btn-p" type="button" onClick={() => setYeni(true)}>
           <Plus />
-          Yeni İş Ortağı
+          {cevir("Yeni İş Ortağı")}
         </button>
       </SayfaBasligi>
 
@@ -141,10 +142,10 @@ export function OrtakListesi({
         <Kpi baslik="Bu ay ödenen komisyon" deger={tl(ozet.odenen)} alt={`${ozet.odenenOrtak} iş ortağına`} />
       </div>
 
-      <div role="tablist" aria-label="Ortaklık durumu" className="flex flex-wrap border-b border-cizgi">
+      <div role="tablist" aria-label={cevir("Ortaklık durumu")} className="flex flex-wrap border-b border-cizgi">
         {SEKMELER.map(([k, ad]) => (
           <button key={k} type="button" role="tab" className="tab" aria-selected={sekme === k} onClick={() => setSekme(k)}>
-            {ad} <span className="font-medium text-soluk">({sayilar[k]})</span>
+            {cevir(ad)} <span className="font-medium text-soluk">({sayilar[k]})</span>
           </button>
         ))}
       </div>
@@ -153,26 +154,26 @@ export function OrtakListesi({
         <div className="flex flex-wrap items-center gap-2.5 border-b border-cizgi px-4 py-3.5">
           <div className="relative max-w-[360px] flex-[1_1_260px]">
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-soluk" aria-hidden="true" />
-            <input className="inp pl-9" aria-label="İş ortaklarında ara" placeholder="İşletme, yetkili veya telefon" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="inp pl-9" aria-label={cevir("İş ortaklarında ara")} placeholder={cevir("İşletme, yetkili veya telefon")} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <label htmlFor="io-kt" className="sr-only-tr">
-            Komisyon türü
+            {cevir("Komisyon türü")}
           </label>
           <select id="io-kt" className="inp w-auto min-w-[190px]" value={kt} onChange={(e) => setKt(e.target.value)}>
-            <option value="">Tüm komisyon türleri</option>
+            <option value="">{cevir("Tüm komisyon türleri")}</option>
             {Object.entries(KOMISYON_MODELI).map(([k, a]) => (
               <option key={k} value={k}>
-                {a}
+                {cevir(a)}
               </option>
             ))}
           </select>
           <label htmlFor="io-il" className="sr-only-tr">
-            Bölge
+            {cevir("Bölge")}
           </label>
           <select id="io-il" className="inp w-auto min-w-[160px]" value={il} onChange={(e) => setIl(e.target.value)}>
-            <option value="">Tüm bölgeler</option>
+            <option value="">{cevir("Tüm bölgeler")}</option>
             {iller.map((i) => (
-              <option key={i}>{i}</option>
+              <option key={i}>{cevir(i)}</option>
             ))}
           </select>
         </div>
@@ -182,7 +183,7 @@ export function OrtakListesi({
             <BosDurum baslik="Henüz iş ortağı yok" aciklama="Müşteri yönlendiren ilk berberi veya işletmeyi ekleyin.">
               <button className="btn btn-p btn-sm" type="button" onClick={() => setYeni(true)}>
                 <Plus />
-                Yeni İş Ortağı
+                {cevir("Yeni İş Ortağı")}
               </button>
             </BosDurum>
           ) : (
@@ -194,16 +195,16 @@ export function OrtakListesi({
               <table className="tb">
                 <thead>
                   <tr>
-                    <th>İş ortağı</th>
-                    <th>Telefon</th>
-                    <th>Şube</th>
-                    <th>Komisyon</th>
-                    <th className="num">Toplam yönlendirme</th>
-                    <th className="num">Gerçekleşen satış</th>
-                    <th className="num">Bekleyen komisyon</th>
-                    <th>Durum</th>
+                    <th>{cevir("İş ortağı")}</th>
+                    <th>{cevir("Telefon")}</th>
+                    <th>{cevir("Şube")}</th>
+                    <th>{cevir("Komisyon")}</th>
+                    <th className="num">{cevir("Toplam yönlendirme")}</th>
+                    <th className="num">{cevir("Gerçekleşen satış")}</th>
+                    <th className="num">{cevir("Bekleyen komisyon")}</th>
+                    <th>{cevir("Durum")}</th>
                     <th>
-                      <span className="sr-only-tr">İşlemler</span>
+                      <span className="sr-only-tr">{cevir("İşlemler")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -214,26 +215,26 @@ export function OrtakListesi({
                         <Link href={`/is-ortaklari/${r.id}`} className="flex items-center gap-3 text-metin no-underline">
                           <OrtakRozeti ad={r.ad} />
                           <span>
-                            <span className="block font-semibold">{r.ad}</span>
+                            <span className="block font-semibold">{cevir(r.ad)}</span>
                             <span className="block text-xs text-soluk">
-                              {r.ad_soyad} · {ortakNo(r.ortak_no)}
+                              {cevir(r.ad_soyad)} · {cevir(ortakNo(r.ortak_no))}
                             </span>
                           </span>
                         </Link>
                       </td>
-                      <td className="tabular-nums">{telefonBicim(r.telefon)}</td>
+                      <td className="tabular-nums">{cevir(telefonBicim(r.telefon))}</td>
                       <td>{r.sube_sayisi}</td>
                       <td>
-                        <span className="block">{KOMISYON_MODELI[r.komisyon_modeli ?? ""] ?? "—"}</span>
+                        <span className="block">{cevir(KOMISYON_MODELI[r.komisyon_modeli ?? ""] ?? "—")}</span>
                         <span className="block text-xs text-soluk">
-                          {komisyonDegeri(r.komisyon_modeli, r.komisyon_tutari, r.komisyon_yuzdesi, r.komisyon_aciklamasi)}
+                          {cevir(komisyonDegeri(r.komisyon_modeli, r.komisyon_tutari, r.komisyon_yuzdesi, r.komisyon_aciklamasi))}
                         </span>
                       </td>
-                      <td className="num">{sayi(r.yonlendirme)}</td>
-                      <td className="num">{sayi(r.satis)}</td>
-                      <td className="num font-semibold">{Number(r.bekleyen_komisyon) ? tl(r.bekleyen_komisyon) : "—"}</td>
+                      <td className="num">{cevir(sayi(r.yonlendirme))}</td>
+                      <td className="num">{cevir(sayi(r.satis))}</td>
+                      <td className="num font-semibold">{cevir(Number(r.bekleyen_komisyon) ? tl(r.bekleyen_komisyon) : "—")}</td>
                       <td>
-                        <span className={`tag ${ORTAK_DURUM[r.durum_grubu][1]}`}>{ORTAK_DURUM[r.durum_grubu][0]}</span>
+                        <span className={`tag ${ORTAK_DURUM[r.durum_grubu][1]}`}>{cevir(ORTAK_DURUM[r.durum_grubu][0])}</span>
                       </td>
                       <td className="relative w-14">
                         <OrtakMenusu r={r} durumSor={() => setDurumOrtak(r)} />
@@ -252,23 +253,23 @@ export function OrtakListesi({
                       <span className="flex items-center gap-3">
                         <OrtakRozeti ad={r.ad} />
                         <span>
-                          <span className="block text-[15px] font-bold">{r.ad}</span>
-                          <span className="block text-[13px] text-soluk">{telefonBicim(r.telefon)}</span>
+                          <span className="block text-[15px] font-bold">{cevir(r.ad)}</span>
+                          <span className="block text-[13px] text-soluk">{cevir(telefonBicim(r.telefon))}</span>
                         </span>
                       </span>
-                      <span className={`tag ${ORTAK_DURUM[r.durum_grubu][1]}`}>{ORTAK_DURUM[r.durum_grubu][0]}</span>
+                      <span className={`tag ${ORTAK_DURUM[r.durum_grubu][1]}`}>{cevir(ORTAK_DURUM[r.durum_grubu][0])}</span>
                     </span>
                     <span className="mt-2.5 flex justify-between gap-2 text-xs text-soluk">
                       <span>
-                        {sayi(r.yonlendirme)} yönlendirme · {sayi(r.satis)} satış
+                        {cevir("{0} yönlendirme · {1} satış", sayi(r.yonlendirme), sayi(r.satis))}
                       </span>
-                      <span>Bekleyen {tl(r.bekleyen_komisyon)}</span>
+                      <span>{cevir("Bekleyen {0}", tl(r.bekleyen_komisyon))}</span>
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
-            <div className="px-4 py-3 text-[13px] text-soluk">{gorunen.length} iş ortağı gösteriliyor</div>
+            <div className="px-4 py-3 text-[13px] text-soluk">{cevir("{0} iş ortağı gösteriliyor", gorunen.length)}</div>
           </>
         )}
       </section>
@@ -307,7 +308,7 @@ export function OrtakRozeti({ ad, buyuk }: { ad: string; buyuk?: boolean }) {
       className={`grid flex-none place-items-center bg-altin-100 font-bold text-altin-metin ${buyuk ? "h-14 w-14 rounded-[14px] text-lg" : "h-9 w-9 rounded-[10px] text-[13px]"}`}
       aria-hidden="true"
     >
-      {basHarfler(ad)}
+      {cevir(basHarfler(ad))}
     </span>
   );
 }
@@ -316,22 +317,22 @@ function OrtakMenusu({ r, durumSor }: { r: OrtakSatiri; durumSor: () => void }) 
   const { acik, setAcik, ref, menuRef } = useAcilir<HTMLDivElement>();
   return (
     <div ref={ref} className="inline-block">
-      <button className="btn btn-t btn-sm btn-ikon" type="button" aria-label={`${r.ad} için işlemler`} aria-expanded={acik} onClick={() => setAcik(!acik)}>
+      <button className="btn btn-t btn-sm btn-ikon" type="button" aria-label={cevir(`${r.ad} için işlemler`)} aria-expanded={acik} onClick={() => setAcik(!acik)}>
         <MoreHorizontal />
       </button>
       {acik && (
         <AcilirMenu capa={ref} menuRef={menuRef} genislik={230}>
           <Link className="mi" role="menuitem" href={`/is-ortaklari/${r.id}`}>
-            İş ortağı kartını aç
+            {cevir("İş ortağı kartını aç")}
           </Link>
           <Link className="mi" role="menuitem" href={`/is-ortaklari/${r.id}#qr-kodu`}>
-            QR kodu
+            {cevir("QR kodu")}
           </Link>
           <Link className="mi" role="menuitem" href={`/is-ortaklari/${r.id}?sekme=yonlendirme`}>
-            Yönlendirme geçmişi
+            {cevir("Yönlendirme geçmişi")}
           </Link>
           <Link className="mi" role="menuitem" href={`/is-ortaklari/${r.id}?sekme=komisyon`}>
-            Komisyon bilgileri
+            {cevir("Komisyon bilgileri")}
           </Link>
           <div className="my-1.5 h-px bg-cizgi-acik" />
           <button
@@ -343,7 +344,7 @@ function OrtakMenusu({ r, durumSor }: { r: OrtakSatiri; durumSor: () => void }) 
               durumSor();
             }}
           >
-            Durumu değiştir
+            {cevir("Durumu değiştir")}
           </button>
         </AcilirMenu>
       )}

@@ -1,4 +1,5 @@
 import type { Rol } from "./etiketler";
+import { cevir, yerel } from "@/lib/i18n";
 
 export type IkonAdi =
   | "ana-sayfa" | "musteriler" | "adaylar" | "satis" | "ortaklar" | "randevular"
@@ -62,5 +63,5 @@ export function sayfaBul(yol: string) {
 
 /** Yan menü başlığı: "ANA YÖNETİCİ MENÜSÜ" */
 export function rolMenuBasligi(rolAdi: string) {
-  return `${rolAdi.toLocaleUpperCase("tr-TR")} MENÜSÜ`;
+  return cevir("{0} MENÜSÜ", cevir(rolAdi).toLocaleUpperCase(yerel()));
 }

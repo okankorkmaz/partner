@@ -5,8 +5,9 @@ import { gunKodu, suAn } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
 import { RANDEVU_ALANLARI, secenekleriGetir, type RandevuSatiri } from "../ortak";
 import { RandevuListesi } from "./RandevuListesi";
+import { cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Randevu Listesi" };
+export const generateMetadata = () => ({ title: cevir("Randevu Listesi") });
 
 const tarihMi = (s?: string) => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
 

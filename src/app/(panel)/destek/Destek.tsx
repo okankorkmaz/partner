@@ -6,6 +6,7 @@ import { destekGonder, destekYanitla } from "@/lib/eylemler/destek";
 import { destekNo, tarih, tarihSaat } from "@/lib/etiketler";
 import { Cekmece, useBilgi } from "@/components/pencere";
 import { BosDurum, SayfaBasligi } from "@/components/ui";
+import { cevir } from "@/lib/i18n";
 
 export type Talep = {
   id: string;
@@ -121,10 +122,10 @@ export function Destek({
       />
       <div className="flex flex-wrap items-start gap-5">
         <form className="card flex min-w-0 flex-[1_1_520px] flex-col gap-[18px] p-[22px]" onSubmit={gonder} noValidate>
-          <h2 className="m-0 text-base font-semibold">Yeni talep</h2>
+          <h2 className="m-0 text-base font-semibold">{cevir("Yeni talep")}</h2>
           <fieldset className="m-0 border-0 p-0">
             <legend className="lbl">
-              Talep türü <span className="req">*</span>
+              {cevir("Talep türü ")}<span className="req">*</span>
             </legend>
             <div className="grid gap-2.5 sm:grid-cols-2">
               {TURLER.map(([ad, aciklama]) => {
@@ -136,9 +137,9 @@ export function Destek({
                   >
                     <span className="flex items-center gap-2 text-sm font-semibold">
                       <input type="radio" name="tur" className="h-4 w-4 accent-lacivert-900" checked={on} onChange={() => setF({ ...f, tur: ad })} />
-                      {ad}
+                      {cevir(ad)}
                     </span>
-                    <span className="pl-6 text-xs text-soluk">{aciklama}</span>
+                    <span className="pl-6 text-xs text-soluk">{cevir(aciklama)}</span>
                   </label>
                 );
               })}
@@ -147,32 +148,32 @@ export function Destek({
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="lbl" htmlFor="m-mod">
-                İlgili modül <span className="req">*</span>
+                {cevir("İlgili modül ")}<span className="req">*</span>
               </label>
               <select id="m-mod" className="inp" value={f.modul} aria-invalid={(denendi && kotu.modul) || undefined} onChange={(e) => setF({ ...f, modul: e.target.value })}>
-                <option value="">Seçin</option>
+                <option value="">{cevir("Seçin")}</option>
                 {moduller.map((m) => (
-                  <option key={m}>{m}</option>
+                  <option key={m}>{cevir(m)}</option>
                 ))}
               </select>
-              {denendi && kotu.modul && <p className="errm">Modül seçin.</p>}
+              {denendi && kotu.modul && <p className="errm">{cevir("Modül seçin.")}</p>}
             </div>
             {hata && (
               <div>
                 <label className="lbl" htmlFor="m-etki">
-                  Etki düzeyi
+                  {cevir("Etki düzeyi")}
                 </label>
                 <select id="m-etki" className="inp" value={f.etki} onChange={(e) => setF({ ...f, etki: e.target.value })}>
-                  <option>İşimi engelliyor</option>
-                  <option>Zorlaştırıyor</option>
-                  <option>Küçük sorun</option>
+                  <option>{cevir("İşimi engelliyor")}</option>
+                  <option>{cevir("Zorlaştırıyor")}</option>
+                  <option>{cevir("Küçük sorun")}</option>
                 </select>
               </div>
             )}
           </div>
           <div>
             <label className="lbl" htmlFor="m-bas">
-              Başlık <span className="req">*</span>
+              {cevir("Başlık ")}<span className="req">*</span>
             </label>
             <input
               id="m-bas"
@@ -181,13 +182,13 @@ export function Destek({
               maxLength={160}
               aria-invalid={(denendi && kotu.baslik) || undefined}
               onChange={(e) => setF({ ...f, baslik: e.target.value })}
-              placeholder={hata ? "Örn. Teklif kaydederken hata alıyorum" : f.tur === "Erişim talebi" ? "Örn. Komisyon raporunu görüntüleme" : "Kısa başlık"}
+              placeholder={cevir(hata ? "Örn. Teklif kaydederken hata alıyorum" : f.tur === "Erişim talebi" ? "Örn. Komisyon raporunu görüntüleme" : "Kısa başlık")}
             />
-            {denendi && kotu.baslik && <p className="errm">Kısa bir başlık yazın.</p>}
+            {denendi && kotu.baslik && <p className="errm">{cevir("Kısa bir başlık yazın.")}</p>}
           </div>
           <div>
             <label className="lbl" htmlFor="m-ac">
-              Açıklama <span className="req">*</span>
+              {cevir("Açıklama ")}<span className="req">*</span>
             </label>
             <textarea
               id="m-ac"
@@ -195,36 +196,36 @@ export function Destek({
               value={f.aciklama}
               aria-invalid={(denendi && kotu.aciklama) || undefined}
               onChange={(e) => setF({ ...f, aciklama: e.target.value })}
-              placeholder={hata ? "Ne yapmaya çalışıyordunuz, ne oldu, ne bekliyordunuz?" : "Ayrıntıları yazın"}
+              placeholder={cevir(hata ? "Ne yapmaya çalışıyordunuz, ne oldu, ne bekliyordunuz?" : "Ayrıntıları yazın")}
             />
-            {denendi && kotu.aciklama ? <p className="errm">Açıklama en az 20 karakter olmalıdır.</p> : <p className="hint">{f.aciklama.trim().length}/20 karakter en az</p>}
+            {denendi && kotu.aciklama ? <p className="errm">{cevir("Açıklama en az 20 karakter olmalıdır.")}</p> : <p className="hint">{cevir("{0}/20 karakter en az", f.aciklama.trim().length)}</p>}
           </div>
           {hata && (
             <div>
               <label className="lbl" htmlFor="m-adim">
-                Hatayı tekrarlama adımları
+                {cevir("Hatayı tekrarlama adımları")}
               </label>
               <textarea
                 id="m-adim"
                 className="inp min-h-[90px] py-2.5"
                 value={f.adimlar}
                 onChange={(e) => setF({ ...f, adimlar: e.target.value })}
-                placeholder={"1. Müşteriler sayfasını açtım\n2. …"}
+                placeholder={cevir("1. Müşteriler sayfasını açtım\n2. …")}
               />
-              <p className="hint">Müşteri telefonu veya özel not gibi bilgileri yazmayın.</p>
+              <p className="hint">{cevir("Müşteri telefonu veya özel not gibi bilgileri yazmayın.")}</p>
             </div>
           )}
           <details className="rounded-[10px] bg-zemin px-3.5 py-2.5 text-[13px]">
-            <summary className="cursor-pointer font-semibold text-ikincil">Talebe otomatik eklenecek bilgiler</summary>
+            <summary className="cursor-pointer font-semibold text-ikincil">{cevir("Talebe otomatik eklenecek bilgiler")}</summary>
             <dl className="m-0 mt-2 grid grid-cols-[90px_1fr] gap-x-3 gap-y-1 text-soluk">
-              <dt>Kullanıcı</dt>
-              <dd className="m-0 text-metin">{kim}</dd>
-              <dt>Sayfa</dt>
-              <dd className="m-0 text-metin">{ortam.sayfa || "Destek ve Hata Bildirimi"}</dd>
-              <dt>Tarayıcı</dt>
-              <dd className="m-0 text-metin">{ortam.tarayici || "—"}</dd>
-              <dt>Zaman</dt>
-              <dd className="m-0 text-metin">{tarih(new Date(simdi).toISOString())}</dd>
+              <dt>{cevir("Kullanıcı")}</dt>
+              <dd className="m-0 text-metin">{cevir(kim)}</dd>
+              <dt>{cevir("Sayfa")}</dt>
+              <dd className="m-0 text-metin">{cevir(ortam.sayfa || "Destek ve Hata Bildirimi")}</dd>
+              <dt>{cevir("Tarayıcı")}</dt>
+              <dd className="m-0 text-metin">{cevir(ortam.tarayici || "—")}</dd>
+              <dt>{cevir("Zaman")}</dt>
+              <dd className="m-0 text-metin">{cevir(tarih(new Date(simdi).toISOString()))}</dd>
             </dl>
           </details>
           <div className="flex justify-end gap-2.5">
@@ -236,10 +237,10 @@ export function Destek({
                 setDenendi(false);
               }}
             >
-              Temizle
+              {cevir("Temizle")}
             </button>
             <button className="btn btn-p" type="submit" disabled={bekliyor}>
-              {bekliyor ? "Gönderiliyor…" : "Talebi Gönder"}
+              {cevir(bekliyor ? "Gönderiliyor…" : "Talebi Gönder")}
             </button>
           </div>
         </form>
@@ -248,15 +249,15 @@ export function Destek({
           <section className="card overflow-hidden" aria-labelledby="tl">
             <div className="flex flex-wrap items-center justify-between gap-2 px-5 pb-2 pt-5">
               <h2 id="tl" className="m-0 text-base font-semibold">
-                {gorunum === "benim" ? "Taleplerim" : "Gelen talepler"}
+                {cevir(gorunum === "benim" ? "Taleplerim" : "Gelen talepler")}
               </h2>
               {yonetici && (
-                <div className="flex rounded-[10px] bg-zemin p-0.5 text-[13px] font-semibold" role="group" aria-label="Talep listesi">
+                <div className="flex rounded-[10px] bg-zemin p-0.5 text-[13px] font-semibold" role="group" aria-label={cevir("Talep listesi")}>
                   <button type="button" aria-pressed={gorunum === "benim"} className={`rounded-lg px-3 py-1.5 ${gorunum === "benim" ? "bg-white shadow-sm" : "text-soluk"}`} onClick={() => setGorunum("benim")}>
-                    Taleplerim
+                    {cevir("Taleplerim")}
                   </button>
                   <button type="button" aria-pressed={gorunum === "gelen"} className={`rounded-lg px-3 py-1.5 ${gorunum === "gelen" ? "bg-white shadow-sm" : "text-soluk"}`} onClick={() => setGorunum("gelen")}>
-                    Tümü {acikGelen > 0 && <span className="ml-1 rounded-full bg-altin-500 px-1.5 text-[11px] text-lacivert-900">{acikGelen}</span>}
+                    {cevir("Tümü ")}{acikGelen > 0 && <span className="ml-1 rounded-full bg-altin-500 px-1.5 text-[11px] text-lacivert-900">{acikGelen}</span>}
                   </button>
                 </div>
               )}
@@ -272,30 +273,30 @@ export function Destek({
                     <li key={t.id} className={`list-none border-t border-cizgi ${genis ? "bg-[#FFFCF5]" : ""}`}>
                       <button type="button" className="flex w-full flex-col gap-1 px-5 py-3.5 text-left" aria-expanded={genis} onClick={() => setAcik(genis ? null : t.id)}>
                         <span className="flex items-start justify-between gap-2">
-                          <span className="text-sm font-semibold">{t.baslik}</span>
+                          <span className="text-sm font-semibold">{cevir(t.baslik)}</span>
                           <span className="flex flex-none items-center gap-1.5">
-                            <span className={`tag ${sinif}`}>{durumAdi}</span>
+                            <span className={`tag ${sinif}`}>{cevir(durumAdi)}</span>
                             <ChevronDown className={`h-4 w-4 text-silik transition-transform ${genis ? "rotate-180" : ""}`} />
                           </span>
                         </span>
                         <span className="text-xs text-soluk">
-                          {destekNo(t.talep_no)} · {t.tur} · {t.modul} · {tarih(t.created_at)}
-                          {gorunum === "gelen" && ` · ${t.kullanici}`}
+                          {cevir(destekNo(t.talep_no))} · {cevir(t.tur)} · {cevir(t.modul)} · {cevir(tarih(t.created_at))}
+                          {cevir(gorunum === "gelen" && ` · ${t.kullanici}`)}
                         </span>
                       </button>
                       {genis && (
                         <div className="flex flex-col gap-2 px-5 pb-4 text-[13px]">
-                          <p className="m-0 whitespace-pre-line text-ikincil">{t.aciklama}</p>
-                          {t.adimlar && <p className="m-0 whitespace-pre-line rounded-lg bg-zemin px-3 py-2 text-ikincil">{t.adimlar}</p>}
+                          <p className="m-0 whitespace-pre-line text-ikincil">{cevir(t.aciklama)}</p>
+                          {t.adimlar && <p className="m-0 whitespace-pre-line rounded-lg bg-zemin px-3 py-2 text-ikincil">{cevir(t.adimlar)}</p>}
                           <p className="m-0 rounded-lg border border-cizgi bg-white px-3 py-2">
-                            <strong>Yanıt:</strong> {t.yanit ?? "Talebiniz alındı. En geç 1 iş günü içinde yanıtlanacak."}
+                            <strong>{cevir("Yanıt:")}</strong> {cevir(t.yanit ?? "Talebiniz alındı. En geç 1 iş günü içinde yanıtlanacak.")}
                           </p>
                           {yonetici && (
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-xs text-soluk">
-                                {t.etki && `${t.etki} · `}
-                                {t.sayfa && `${t.sayfa} · `}
-                                {t.tarayici}
+                                {cevir(t.etki && `${t.etki} · `)}
+                                {cevir(t.sayfa && `${t.sayfa} · `)}
+                                {cevir(t.tarayici)}
                               </span>
                               <button
                                 className="btn btn-s btn-sm"
@@ -305,7 +306,7 @@ export function Destek({
                                   setSecili(t);
                                 }}
                               >
-                                Yanıtla
+                                {cevir("Yanıtla")}
                               </button>
                             </div>
                           )}
@@ -320,12 +321,12 @@ export function Destek({
 
           <section className="card p-5" aria-labelledby="sss">
             <h2 id="sss" className="m-0 mb-2 text-base font-semibold">
-              Sık sorulanlar
+              {cevir("Sık sorulanlar")}
             </h2>
             {SSS.map(([s, c]) => (
               <details key={s} className="border-t border-cizgi py-3 first-of-type:border-t-0">
-                <summary className="cursor-pointer text-sm font-semibold">{s}</summary>
-                <p className="m-0 mt-2 text-[13px] leading-normal text-soluk">{c}</p>
+                <summary className="cursor-pointer text-sm font-semibold">{cevir(s)}</summary>
+                <p className="m-0 mt-2 text-[13px] leading-normal text-soluk">{cevir(c)}</p>
               </details>
             ))}
           </section>
@@ -355,35 +356,35 @@ export function Destek({
         altKisim={
           <>
             <button className="btn btn-s" type="button" onClick={() => setSecili(null)} disabled={bekliyor}>
-              Vazgeç
+              {cevir("Vazgeç")}
             </button>
             <button className="btn btn-p" type="submit" disabled={bekliyor}>
-              {bekliyor ? "Kaydediliyor…" : "Yanıtı Kaydet"}
+              {cevir(bekliyor ? "Kaydediliyor…" : "Yanıtı Kaydet")}
             </button>
           </>
         }
       >
         {secili && (
           <div className="flex flex-col gap-4">
-            <p className="m-0 whitespace-pre-line rounded-[10px] bg-zemin px-3.5 py-3 text-[13px] text-ikincil">{secili.aciklama}</p>
+            <p className="m-0 whitespace-pre-line rounded-[10px] bg-zemin px-3.5 py-3 text-[13px] text-ikincil">{cevir(secili.aciklama)}</p>
             <div>
               <label className="lbl" htmlFor="y-durum">
-                Durum
+                {cevir("Durum")}
               </label>
               <select id="y-durum" className="inp" value={yanit.durum} onChange={(e) => setYanit({ ...yanit, durum: e.target.value })}>
                 {Object.entries(DURUM).map(([k, [ad]]) => (
                   <option key={k} value={k}>
-                    {ad}
+                    {cevir(ad)}
                   </option>
                 ))}
               </select>
             </div>
             <div>
               <label className="lbl" htmlFor="y-metin">
-                Yanıt
+                {cevir("Yanıt")}
               </label>
               <textarea id="y-metin" className="inp min-h-[120px] py-2.5" value={yanit.metin} onChange={(e) => setYanit({ ...yanit, metin: e.target.value })} />
-              <p className="hint">Talep sahibi yanıtı Taleplerim listesinde görür ve bildirim alır.</p>
+              <p className="hint">{cevir("Talep sahibi yanıtı Taleplerim listesinde görür ve bildirim alır.")}</p>
             </div>
           </div>
         )}

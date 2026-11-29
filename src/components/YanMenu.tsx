@@ -7,6 +7,7 @@ import type { MenuOgesi } from "@/lib/menu";
 import { MenuIkonu } from "./Ikon";
 import { LogoIsaret } from "./Logo";
 import { useMarka } from "./MarkaSaglayici";
+import { cevir } from "@/lib/i18n";
 
 export type MenuSatiri = Pick<MenuOgesi, "yol" | "ad" | "ikon" | "kisaAd">;
 
@@ -33,7 +34,7 @@ function MenuIcerigi({
   const marka = useMarka();
   return (
     <nav
-      aria-label="Ana menü"
+      aria-label={cevir("Ana menü")}
       className="flex h-full flex-col gap-1.5 overflow-y-auto bg-lacivert-900 px-3.5 py-5 text-white"
       style={{ width: dar ? 76 : 264 }}
     >
@@ -42,8 +43,8 @@ function MenuIcerigi({
           <LogoIsaret boyut={36} />
           {!dar && (
             <span className="flex flex-col">
-              <span className="h-baslik text-lg font-extrabold tracking-[.01em]">{marka}</span>
-              <span className="text-[11px] text-yan-ikon">Saç Ekimi CRM</span>
+              <span className="h-baslik text-lg font-extrabold tracking-[.01em]">{cevir(marka)}</span>
+              <span className="text-[11px] text-yan-ikon">{cevir("Saç Ekimi CRM")}</span>
             </span>
           )}
         </Link>
@@ -51,7 +52,7 @@ function MenuIcerigi({
           <button
             type="button"
             onClick={degistir}
-            aria-label="Menüyü daralt"
+            aria-label={cevir("Menüyü daralt")}
             className="grid h-8 w-8 place-items-center rounded-lg border border-lacivert-700 text-yan-ikon hover:text-white"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -64,7 +65,7 @@ function MenuIcerigi({
         <button
           type="button"
           onClick={degistir}
-          aria-label="Menüyü genişlet"
+          aria-label={cevir("Menüyü genişlet")}
           className="mx-auto mb-2 grid h-8 w-12 place-items-center rounded-lg border border-lacivert-700 text-yan-ikon hover:text-white"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -72,7 +73,7 @@ function MenuIcerigi({
           </svg>
         </button>
       )}
-      {!dar && <p className="m-0 mx-2.5 mb-1.5 text-[11px] font-semibold tracking-[.08em] text-[#8E9BB8]">{baslik}</p>}
+      {!dar && <p className="m-0 mx-2.5 mb-1.5 text-[11px] font-semibold tracking-[.08em] text-[#8E9BB8]">{cevir(baslik)}</p>}
       {ogeler.map((o) => {
         const aktif = aktifMi(yol, o.yol);
         const rozet = rozetler[o.yol];
@@ -88,10 +89,10 @@ function MenuIcerigi({
             } ${aktif ? "bg-lacivert-800 text-white hover:text-white" : "text-yan-metin hover:bg-white/5 hover:text-white"}`}
           >
             <MenuIkonu ad={o.ikon} renk={aktif ? "#C9A86A" : "#A9B4CC"} />
-            {!dar && <span className="flex-1 truncate">{o.ad}</span>}
+            {!dar && <span className="flex-1 truncate">{cevir(o.ad)}</span>}
             {!dar && rozet ? (
               <span className="h-5 min-w-[22px] rounded-full bg-altin-500 px-1.5 text-center text-[11px] font-bold leading-5 text-lacivert-900">
-                {rozet > 99 ? "99+" : rozet}
+                {cevir(rozet > 99 ? "99+" : rozet)}
               </span>
             ) : null}
           </Link>
@@ -108,9 +109,9 @@ function MenuIcerigi({
         }`}
       >
         <MenuIkonu ad="destek" renk={aktifMi(yol, "/destek") ? "#C9A86A" : "#A9B4CC"} />
-        {!dar && <span>Destek ve Hata Bildirimi</span>}
+        {!dar && <span>{cevir("Destek ve Hata Bildirimi")}</span>}
       </Link>
-      {!dar && <p className="m-0 mx-3 mt-2 text-[11px] text-[#8E9BB8]">Sürüm 1.0 · Tek şirket</p>}
+      {!dar && <p className="m-0 mx-3 mt-2 text-[11px] text-[#8E9BB8]">{cevir("Sürüm 1.0 · Tek şirket")}</p>}
     </nav>
   );
 }
@@ -158,7 +159,7 @@ export function MobilAltMenu({
   return (
     <>
       <nav
-        aria-label="Alt menü"
+        aria-label={cevir("Alt menü")}
         className="fixed inset-x-0 bottom-0 z-30 flex h-[72px] border-t border-cizgi bg-white px-2 pb-2 pt-1 lg:hidden"
       >
         {altOgeler.map((o) => {
@@ -173,7 +174,7 @@ export function MobilAltMenu({
               }`}
             >
               <MenuIkonu ad={o.ikon} boyut={22} renk={aktif ? "#0F1E3D" : "#5B6478"} />
-              {o.kisaAd ?? o.ad}
+              {cevir(o.kisaAd ?? o.ad)}
               {rozetler[o.yol] ? <span className="absolute right-[22%] top-1.5 h-2 w-2 rounded-full bg-altin-500" /> : null}
             </Link>
           );
@@ -187,11 +188,11 @@ export function MobilAltMenu({
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
-          Menü
+          {cevir("Menü")}
         </button>
       </nav>
       {acik && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Ana menü">
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={cevir("Ana menü")}>
           <div className="absolute inset-0 bg-lacivert-900/45" onClick={() => setAcik(false)} />
           <div className="absolute inset-y-0 left-0 max-w-[85vw]">
             <MenuIcerigi ogeler={ogeler} rozetler={rozetler} baslik={baslik} dar={false} kapat={() => setAcik(false)} />
@@ -199,7 +200,7 @@ export function MobilAltMenu({
               type="button"
               onClick={() => setAcik(false)}
               className="absolute right-3 top-5 grid h-8 w-8 place-items-center rounded-lg border border-lacivert-700 text-yan-ikon"
-              aria-label="Menüyü kapat"
+              aria-label={cevir("Menüyü kapat")}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" />

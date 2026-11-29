@@ -1,4 +1,5 @@
 /** Veritabanı anahtarlarının Türkçe arayüz karşılıkları. Arayüzde ham anahtar gösterilmez. */
+import { cevir, yerel } from "@/lib/i18n";
 
 export type Rol = "ana_yonetici" | "yonetici" | "satis_yoneticisi" | "berber" | "musteri";
 
@@ -35,12 +36,12 @@ export const ODEME_DURUMU: Record<string, string> = {
 export const PARA_SIMGESI: Record<string, string> = { TRY: "TL", EUR: "EUR", USD: "USD" };
 
 export function tutar(deger: number, para = "TRY") {
-  return `${new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 }).format(deger)} ${PARA_SIMGESI[para] ?? para}`;
+  return `${new Intl.NumberFormat(yerel(), { maximumFractionDigits: 2 }).format(deger)} ${PARA_SIMGESI[para] ?? para}`;
 }
 
 export function tarihSaat(iso: string) {
   const d = new Date(iso);
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(yerel(), {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -53,7 +54,7 @@ export function tarihSaat(iso: string) {
 }
 
 export function tarih(iso: string) {
-  return new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Istanbul" }).format(
+  return new Intl.DateTimeFormat(yerel(), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Istanbul" }).format(
     new Date(iso),
   );
 }
@@ -75,7 +76,7 @@ const AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", 
 /** "2026-11" → "Kas 2026" */
 export function ayEtiketi(yilAy: string) {
   const [y, a] = yilAy.split("-").map(Number);
-  return `${AYLAR[a - 1]} ${y}`;
+  return `${cevir(AYLAR[a - 1])} ${y}`;
 }
 
 /** İstek anındaki zaman (sunucu bileşenleri için). */
@@ -257,15 +258,15 @@ export const MUSTERI_DURUM_ETIKETI: Record<string, [string, string]> = {
 /** ₺1.164.000 */
 export function tl(n: number | null | undefined, kurus = false) {
   if (n == null) return "—";
-  return "₺" + new Intl.NumberFormat("tr-TR", { minimumFractionDigits: kurus ? 2 : 0, maximumFractionDigits: kurus ? 2 : 0 }).format(n);
+  return "₺" + new Intl.NumberFormat(yerel(), { minimumFractionDigits: kurus ? 2 : 0, maximumFractionDigits: kurus ? 2 : 0 }).format(n);
 }
 /** Para birimi simgeli tutar */
 export function paraBicim(n: number, para = "TRY", kurus = true) {
   const s = { TRY: "₺", EUR: "€", USD: "$" }[para] ?? "";
-  return s + new Intl.NumberFormat("tr-TR", { minimumFractionDigits: kurus ? 2 : 0, maximumFractionDigits: kurus ? 2 : 0 }).format(n);
+  return s + new Intl.NumberFormat(yerel(), { minimumFractionDigits: kurus ? 2 : 0, maximumFractionDigits: kurus ? 2 : 0 }).format(n);
 }
 export function sayi(n: number) {
-  return new Intl.NumberFormat("tr-TR").format(n);
+  return new Intl.NumberFormat(yerel()).format(n);
 }
 
 /** 0532 418 27 90 */
@@ -287,7 +288,7 @@ function gunAnahtari(d: Date) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
 }
 export function saat(iso: string) {
-  return new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(iso));
+  return new Intl.DateTimeFormat(yerel(), { hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(iso));
 }
 /** "Bugün", "Yarın" veya "29 Kas" */
 export function gunEtiketi(iso: string, simdi: number) {
@@ -295,7 +296,7 @@ export function gunEtiketi(iso: string, simdi: number) {
   if (g === gunAnahtari(new Date(simdi))) return "Bugün";
   if (g === gunAnahtari(new Date(simdi + 86400000))) return "Yarın";
   const d = new Date(iso);
-  return `${new Intl.DateTimeFormat("tr-TR", { day: "numeric", timeZone: TZ }).format(d)} ${AYLAR[Number(new Intl.DateTimeFormat("en", { month: "numeric", timeZone: TZ }).format(d)) - 1]}`;
+  return `${new Intl.DateTimeFormat(yerel(), { day: "numeric", timeZone: TZ }).format(d)} ${cevir(AYLAR[Number(new Intl.DateTimeFormat("en", { month: "numeric", timeZone: TZ }).format(d)) - 1])}`;
 }
 /** "14:20" bugünse, "Dün 17:05", değilse "27.11.2026 16:12" */
 export function kisaZaman(iso: string, simdi: number) {
@@ -349,7 +350,7 @@ export const HAK_EDIS_KOSULU: Record<string, string> = {
 /** "₺4.000 / satış", "%3 · son fiyat" */
 export function komisyonDegeri(model: string | null, tutarDeger: number | null, yuzde: number | null, aciklama?: string | null) {
   if (model === "sabit") return `${tl(tutarDeger)} / satış`;
-  if (model === "yuzde") return `%${String(yuzde ?? 0).replace(".", ",")} · son fiyat`;
+  if (model === "yuzde") return cevir("%{0} · son fiyat", new Intl.NumberFormat(yerel(), { maximumFractionDigits: 2 }).format(yuzde ?? 0));
   if (model === "komisyonsuz") return "Tanıtım ortaklığı";
   if (model === "ozel") return aciklama || (tutarDeger ? `${tl(tutarDeger)} / satış` : "Özel");
   return "—";

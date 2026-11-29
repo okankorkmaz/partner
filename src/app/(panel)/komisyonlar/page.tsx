@@ -4,8 +4,9 @@ import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { gunKodu, suAn } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
 import { KomisyonYonetimi, type Anlasma, type HakEdis, type Odeme, type Ortak } from "./KomisyonYonetimi";
+import { cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Komisyonlar" };
+export const generateMetadata = () => ({ title: cevir("Komisyonlar") });
 
 export default async function Komisyonlar({ searchParams }: { searchParams: Promise<{ sekme?: string }> }) {
   const p = await searchParams;

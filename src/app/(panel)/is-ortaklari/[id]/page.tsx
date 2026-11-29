@@ -23,8 +23,9 @@ import { BosDurum } from "@/components/ui";
 import { QrKodu } from "@/components/qr/QrKodu";
 import { OrtakRozeti } from "../OrtakListesi";
 import { DetayIslemleri, ItirazDugmesi, OdemeOnayDugmeleri, SubeEkleDugmesi, YeniAnlasmaDugmesi, YonlendirmeTablosu, type Yonlendirme } from "./Detay";
+import { cevir, yerel } from "@/lib/i18n";
 
-export const metadata = { title: "İş Ortağı Kartı" };
+export const generateMetadata = () => ({ title: cevir("İş Ortağı Kartı") });
 
 const SEKMELER = [
   ["genel", "Genel Bilgiler"],
@@ -205,7 +206,7 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
       ? { metin: `Davet bekliyor · ${sonDavet.e_posta}`, sinif: "text-[#9A4A0B]" }
       : { metin: "Hesap yok", sinif: "text-soluk" };
 
-  const donusum = o.yonlendirme ? ((o.satis / o.yonlendirme) * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) : "0";
+  const donusum = o.yonlendirme ? ((o.satis / o.yonlendirme) * 100).toLocaleString(yerel(), { maximumFractionDigits: 1 }) : "0";
   const durumEt = ORTAK_DURUM[o.durum_grubu];
   const yoneticiAdi = new Map(((yoneticiler.data ?? []) as { id: string; ad_soyad: string }[]).map((y) => [y.id, y.ad_soyad]));
 
@@ -215,15 +216,15 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
 
   return (
     <>
-      <nav aria-label="Konum" className="text-[13px] text-soluk">
+      <nav aria-label={cevir("Konum")} className="text-[13px] text-soluk">
         <Link href="/" className="text-soluk underline">
-          Ana Sayfa
+          {cevir("Ana Sayfa")}
         </Link>{" "}
         /{" "}
         <Link href="/is-ortaklari" className="text-soluk underline">
-          Berberler / İş Ortakları
+          {cevir("Berberler / İş Ortakları")}
         </Link>{" "}
-        / <span className="font-semibold text-metin">{o.ad}</span>
+        / <span className="font-semibold text-metin">{cevir(o.ad)}</span>
       </nav>
 
       <section className="card p-5 sm:p-6">
@@ -232,14 +233,13 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
             <OrtakRozeti ad={o.ad} buyuk />
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="h-baslik m-0 text-2xl font-extrabold">{o.ad}</h1>
-                <span className={`tag ${durumEt[1]}`}>{durumEt[0]}</span>
+                <h1 className="h-baslik m-0 text-2xl font-extrabold">{cevir(o.ad)}</h1>
+                <span className={`tag ${durumEt[1]}`}>{cevir(durumEt[0])}</span>
               </div>
               <p className="m-0 mt-1 text-sm text-soluk">
-                {ortakNo(o.ortak_no)} · Yetkili: {o.ad_soyad} · İş ortağı {tarih(o.created_at)}&apos;ten beri
-                {o.sehir ? ` · ${[o.sehir, o.ilce].filter(Boolean).join(" / ")}` : ""}
+                {cevir("{0} · Yetkili: {1} · İş ortağı {2}'ten beri{3}", ortakNo(o.ortak_no), o.ad_soyad, tarih(o.created_at), o.sehir ? ` · ${[o.sehir, o.ilce].filter(Boolean).join(" / ")}` : "")}
               </p>
-              {o.durum_grubu !== "aktif" && o.durum_gerekcesi && <p className="m-0 mt-1 text-[13px] text-[#9A4A0B]">Neden: {o.durum_gerekcesi}</p>}
+              {o.durum_grubu !== "aktif" && o.durum_gerekcesi && <p className="m-0 mt-1 text-[13px] text-[#9A4A0B]">{cevir("Neden: {0}", o.durum_gerekcesi)}</p>}
             </div>
           </div>
           <DetayIslemleri
@@ -270,7 +270,7 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
             baslik="Gerçekleşen satış"
             deger={
               <>
-                {o.satis} <span className="text-[13px] font-semibold text-[#166A45]">%{donusum} dönüşüm</span>
+                {o.satis} <span className="text-[13px] font-semibold text-[#166A45]">{cevir("%{0} dönüşüm", donusum)}</span>
               </>
             }
           />
@@ -284,10 +284,10 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
         </div>
       </section>
 
-      <div role="tablist" aria-label="İş ortağı bölümleri" className="flex flex-wrap overflow-x-auto border-b border-cizgi">
+      <div role="tablist" aria-label={cevir("İş ortağı bölümleri")} className="flex flex-wrap overflow-x-auto border-b border-cizgi">
         {SEKMELER.map(([k, ad]) => (
           <Link key={k} href={k === "genel" ? `/is-ortaklari/${id}` : `/is-ortaklari/${id}?sekme=${k}`} className="tab" role="tab" aria-selected={sekme === k} scroll={false}>
-            {ad}
+            {cevir(ad)}
           </Link>
         ))}
       </div>
@@ -295,52 +295,52 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
       {sekme === "genel" && (
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="card p-5">
-            <h2 className="m-0 mb-2 text-base font-semibold">Kişi ve işletme bilgileri</h2>
+            <h2 className="m-0 mb-2 text-base font-semibold">{cevir("Kişi ve işletme bilgileri")}</h2>
             <dl className="kv m-0">
               <div>
-                <dt>İşletme adı</dt>
-                <dd>{o.ad}</dd>
+                <dt>{cevir("İşletme adı")}</dt>
+                <dd>{cevir(o.ad)}</dd>
               </div>
               <div>
-                <dt>Yetkili</dt>
-                <dd>{o.ad_soyad}</dd>
+                <dt>{cevir("Yetkili")}</dt>
+                <dd>{cevir(o.ad_soyad)}</dd>
               </div>
               <div>
-                <dt>İşletme türü</dt>
-                <dd>{o.isletme_turu || "—"}</dd>
+                <dt>{cevir("İşletme türü")}</dt>
+                <dd>{cevir(o.isletme_turu || "—")}</dd>
               </div>
               <div>
-                <dt>Vergi no</dt>
-                <dd>{o.vergi_no || "—"}</dd>
+                <dt>{cevir("Vergi no")}</dt>
+                <dd>{cevir(o.vergi_no || "—")}</dd>
               </div>
               <div>
-                <dt>Kayıt tarihi</dt>
-                <dd>{tarih(o.created_at)}</dd>
+                <dt>{cevir("Kayıt tarihi")}</dt>
+                <dd>{cevir(tarih(o.created_at))}</dd>
               </div>
             </dl>
           </section>
           <section className="card p-5">
-            <h2 className="m-0 mb-2 text-base font-semibold">İletişim bilgileri</h2>
+            <h2 className="m-0 mb-2 text-base font-semibold">{cevir("İletişim bilgileri")}</h2>
             <dl className="kv m-0">
               <div>
-                <dt>Telefon</dt>
-                <dd className="tabular-nums">{telefonBicim(o.telefon)}</dd>
+                <dt>{cevir("Telefon")}</dt>
+                <dd className="tabular-nums">{cevir(telefonBicim(o.telefon))}</dd>
               </div>
               <div>
-                <dt>E-posta</dt>
-                <dd>{o.e_posta || "—"}</dd>
+                <dt>{cevir("E-posta")}</dt>
+                <dd>{cevir(o.e_posta || "—")}</dd>
               </div>
               <div>
-                <dt>Adres</dt>
-                <dd>{o.adres || [o.ilce, o.sehir].filter(Boolean).join(" / ") || "—"}</dd>
+                <dt>{cevir("Adres")}</dt>
+                <dd>{cevir(o.adres || [o.ilce, o.sehir].filter(Boolean).join(" / ") || "—")}</dd>
               </div>
               <div>
-                <dt>Panel hesabı</dt>
-                <dd className={panelHesabi.sinif}>{panelHesabi.metin}</dd>
+                <dt>{cevir("Panel hesabı")}</dt>
+                <dd className={panelHesabi.sinif}>{cevir(panelHesabi.metin)}</dd>
               </div>
               <div>
-                <dt>Sorumlu yönetici</dt>
-                <dd>{o.sorumlu_adi || "—"}</dd>
+                <dt>{cevir("Sorumlu yönetici")}</dt>
+                <dd>{cevir(o.sorumlu_adi || "—")}</dd>
               </div>
             </dl>
           </section>
@@ -360,19 +360,19 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
           )}
           <section className="card overflow-hidden lg:col-span-2">
             <div className="flex items-center justify-between gap-3 px-5 py-4">
-              <h2 className="m-0 text-base font-semibold">Bağlı şubeler</h2>
+              <h2 className="m-0 text-base font-semibold">{cevir("Bağlı şubeler")}</h2>
               <SubeEkleDugmesi ortak={o.id} />
             </div>
             <div className="overflow-x-auto">
               <table className="tb">
                 <thead>
                   <tr>
-                    <th>Şube</th>
-                    <th>Adres</th>
-                    <th>Şube sorumlusu</th>
-                    <th className="num">Yönlendirme</th>
-                    <th className="num">Satış</th>
-                    <th>Durum</th>
+                    <th>{cevir("Şube")}</th>
+                    <th>{cevir("Adres")}</th>
+                    <th>{cevir("Şube sorumlusu")}</th>
+                    <th className="num">{cevir("Yönlendirme")}</th>
+                    <th className="num">{cevir("Satış")}</th>
+                    <th>{cevir("Durum")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -380,13 +380,13 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
                     const c = subeSayim(s.id);
                     return (
                       <tr key={s.id}>
-                        <td className="font-semibold">{s.ad}</td>
-                        <td>{s.adres || "—"}</td>
-                        <td>{s.sorumlu || "—"}</td>
+                        <td className="font-semibold">{cevir(s.ad)}</td>
+                        <td>{cevir(s.adres || "—")}</td>
+                        <td>{cevir(s.sorumlu || "—")}</td>
                         <td className="num">{c.y}</td>
                         <td className="num">{c.s}</td>
                         <td>
-                          <span className={`tag ${s.aktif ? "t-green" : "t-gray"}`}>{s.aktif ? "Aktif" : "Pasif"}</span>
+                          <span className={`tag ${s.aktif ? "t-green" : "t-gray"}`}>{cevir(s.aktif ? "Aktif" : "Pasif")}</span>
                         </td>
                       </tr>
                     );
@@ -406,73 +406,73 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
             {gecerli ? (
               <>
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <h2 className="m-0 text-base font-semibold">Geçerli anlaşma · {anlasmaNo(gecerli.anlasma_no)}</h2>
-                  <span className="tag t-green">Yürürlükte</span>
+                  <h2 className="m-0 text-base font-semibold">{cevir("Geçerli anlaşma · {0}", anlasmaNo(gecerli.anlasma_no))}</h2>
+                  <span className="tag t-green">{cevir("Yürürlükte")}</span>
                 </div>
                 <dl className="kv m-0">
                   <div>
-                    <dt>Komisyon türü</dt>
-                    <dd>{KOMISYON_MODELI[gecerli.model]}</dd>
+                    <dt>{cevir("Komisyon türü")}</dt>
+                    <dd>{cevir(KOMISYON_MODELI[gecerli.model])}</dd>
                   </div>
                   <div>
-                    <dt>{gecerli.model === "yuzde" ? "Oran" : "Tutar"}</dt>
-                    <dd>{komisyonDegeri(gecerli.model, gecerli.tutar, gecerli.yuzde, gecerli.aciklama)}</dd>
+                    <dt>{cevir(gecerli.model === "yuzde" ? "Oran" : "Tutar")}</dt>
+                    <dd>{cevir(komisyonDegeri(gecerli.model, gecerli.tutar, gecerli.yuzde, gecerli.aciklama))}</dd>
                   </div>
                   <div>
-                    <dt>Hak ediş koşulu</dt>
-                    <dd>{HAK_EDIS_KOSULU[gecerli.hak_edis_kosulu ?? ""] ?? "—"}</dd>
+                    <dt>{cevir("Hak ediş koşulu")}</dt>
+                    <dd>{cevir(HAK_EDIS_KOSULU[gecerli.hak_edis_kosulu ?? ""] ?? "—")}</dd>
                   </div>
                   <div>
-                    <dt>Geçerlilik</dt>
+                    <dt>{cevir("Geçerlilik")}</dt>
                     <dd>
-                      {tarih(gecerli.baslangic)} – {gecerli.bitis ? tarih(gecerli.bitis) : "süresiz"}
+                      {cevir(tarih(gecerli.baslangic))} – {cevir(gecerli.bitis ? tarih(gecerli.bitis) : "süresiz")}
                     </dd>
                   </div>
                   <div>
-                    <dt>Oluşturan</dt>
+                    <dt>{cevir("Oluşturan")}</dt>
                     <dd>
-                      {gecerli.profiller?.ad_soyad ?? "—"} · {tarih(gecerli.created_at)}
+                      {cevir(gecerli.profiller?.ad_soyad ?? "—")} · {cevir(tarih(gecerli.created_at))}
                     </dd>
                   </div>
                 </dl>
               </>
             ) : (
-              <p className="m-0 text-sm text-soluk">Bugün yürürlükte bir komisyon anlaşması yok.</p>
+              <p className="m-0 text-sm text-soluk">{cevir("Bugün yürürlükte bir komisyon anlaşması yok.")}</p>
             )}
             {gelecek.map((a) => (
               <div key={a.id} className="uyari-b uyari mt-3">
-                <strong>{anlasmaNo(a.anlasma_no)}</strong> {tarih(a.baslangic)} tarihinde başlayacak: {KOMISYON_MODELI[a.model]} ·{" "}
-                {komisyonDegeri(a.model, a.tutar, a.yuzde, a.aciklama)}
+                <strong>{cevir(anlasmaNo(a.anlasma_no))}</strong> {cevir(tarih(a.baslangic))}{cevir(" tarihinde başlayacak: ")}{cevir(KOMISYON_MODELI[a.model])} ·{" "}
+                {cevir(komisyonDegeri(a.model, a.tutar, a.yuzde, a.aciklama))}
               </div>
             ))}
             <YeniAnlasmaDugmesi ortak={o.id} gecerliNo={gecerli ? anlasmaNo(gecerli.anlasma_no) : null} bugun={bugun} />
           </section>
           <section className="card overflow-hidden">
             <div className="px-5 pt-4">
-              <h2 className="m-0 text-base font-semibold">Geçmiş anlaşmalar</h2>
-              <p className="m-0 mt-1 text-[13px] text-soluk">Eski anlaşmalar silinmez. Hak edişler, satışın gerçekleştiği tarihteki anlaşmaya göre hesaplanır.</p>
+              <h2 className="m-0 text-base font-semibold">{cevir("Geçmiş anlaşmalar")}</h2>
+              <p className="m-0 mt-1 text-[13px] text-soluk">{cevir("Eski anlaşmalar silinmez. Hak edişler, satışın gerçekleştiği tarihteki anlaşmaya göre hesaplanır.")}</p>
             </div>
             {gecmisAnlasmalar.length === 0 ? (
-              <p className="m-0 px-5 py-6 text-sm text-soluk">Geçmiş anlaşma yok.</p>
+              <p className="m-0 px-5 py-6 text-sm text-soluk">{cevir("Geçmiş anlaşma yok.")}</p>
             ) : (
               <div className="mt-3 overflow-x-auto">
                 <table className="tb">
                   <thead>
                     <tr>
-                      <th>Anlaşma</th>
-                      <th>Tür</th>
-                      <th>Değer</th>
-                      <th>Geçerlilik</th>
+                      <th>{cevir("Anlaşma")}</th>
+                      <th>{cevir("Tür")}</th>
+                      <th>{cevir("Değer")}</th>
+                      <th>{cevir("Geçerlilik")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {gecmisAnlasmalar.map((a) => (
                       <tr key={a.id}>
-                        <td className="font-semibold">{anlasmaNo(a.anlasma_no)}</td>
-                        <td>{KOMISYON_MODELI[a.model]}</td>
-                        <td>{komisyonDegeri(a.model, a.tutar, a.yuzde, a.aciklama)}</td>
+                        <td className="font-semibold">{cevir(anlasmaNo(a.anlasma_no))}</td>
+                        <td>{cevir(KOMISYON_MODELI[a.model])}</td>
+                        <td>{cevir(komisyonDegeri(a.model, a.tutar, a.yuzde, a.aciklama))}</td>
                         <td>
-                          {tarih(a.baslangic)} – {a.bitis ? tarih(a.bitis) : "süresiz"}
+                          {cevir(tarih(a.baslangic))} – {cevir(a.bitis ? tarih(a.bitis) : "süresiz")}
                         </td>
                       </tr>
                     ))}
@@ -482,7 +482,7 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
             )}
           </section>
           <section className="card overflow-hidden lg:col-span-2">
-            <h2 className="m-0 px-5 py-4 text-base font-semibold">Hak edişler</h2>
+            <h2 className="m-0 px-5 py-4 text-base font-semibold">{cevir("Hak edişler")}</h2>
             {komListesi.length === 0 ? (
               <BosDurum baslik="Henüz komisyon kaydı yok" aciklama="Yönlendirilen müşterinin satışı onaylandığında komisyon kaydı otomatik oluşur." />
             ) : (
@@ -490,12 +490,12 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
                 <table className="tb">
                   <thead>
                     <tr>
-                      <th>Müşteri</th>
-                      <th>Satış</th>
-                      <th>Anlaşma</th>
-                      <th className="num">Tutar</th>
-                      <th>Durum</th>
-                      <th>Not</th>
+                      <th>{cevir("Müşteri")}</th>
+                      <th>{cevir("Satış")}</th>
+                      <th>{cevir("Anlaşma")}</th>
+                      <th className="num">{cevir("Tutar")}</th>
+                      <th>{cevir("Durum")}</th>
+                      <th>{cevir("Not")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -505,24 +505,24 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
                         <tr key={k.id}>
                           <td>
                             <Link href={`/musteriler/${k.musteri_id}`} className="font-semibold">
-                              {k.ad_soyad}
+                              {cevir(k.ad_soyad)}
                             </Link>
                           </td>
-                          <td>{k.satis_tarihi ? tarih(k.satis_tarihi) : "—"}</td>
-                          <td>{anlasmaNo(k.anlasma_no)}</td>
-                          <td className="num font-semibold">{tl(k.tutar)}</td>
+                          <td>{cevir(k.satis_tarihi ? tarih(k.satis_tarihi) : "—")}</td>
+                          <td>{cevir(anlasmaNo(k.anlasma_no))}</td>
+                          <td className="num font-semibold">{cevir(tl(k.tutar))}</td>
                           <td>
-                            <span className={`tag ${sinif}`}>{et}</span>
+                            <span className={`tag ${sinif}`}>{cevir(et)}</span>
                           </td>
                           <td className="whitespace-normal text-[13px] text-soluk">
                             {k.itiraz_acik ? (
                               <span className="flex flex-wrap items-center gap-2">
                                 <span>
-                                  {k.itiraz_nedeni}: {k.itiraz_aciklama}
+                                  {cevir(k.itiraz_nedeni)}: {cevir(k.itiraz_aciklama)}
                                 </span>
                                 <ItirazDugmesi ortak={o.id} komisyon={k.id} ad={k.ad_soyad} />
                               </span>
-                            ) : k.itiraz_sonucu ? (
+                            ) : cevir(k.itiraz_sonucu ? (
                               `İtiraz sonucu: ${k.itiraz_sonucu}`
                             ) : k.odeme_id && k.durum !== "odendi" ? (
                               "Ödeme onayı bekliyor"
@@ -530,7 +530,7 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
                               "İşlem tamamlanınca hak edilir"
                             ) : (
                               "—"
-                            )}
+                            ))}
                           </td>
                         </tr>
                       );
@@ -552,15 +552,15 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
               <table className="tb">
                 <thead>
                   <tr>
-                    <th>Ödeme no</th>
-                    <th>Tarih</th>
-                    <th>Kapsam</th>
-                    <th>Yöntem</th>
-                    <th className="num">Tutar</th>
-                    <th>Kaydeden</th>
-                    <th>Durum</th>
+                    <th>{cevir("Ödeme no")}</th>
+                    <th>{cevir("Tarih")}</th>
+                    <th>{cevir("Kapsam")}</th>
+                    <th>{cevir("Yöntem")}</th>
+                    <th className="num">{cevir("Tutar")}</th>
+                    <th>{cevir("Kaydeden")}</th>
+                    <th>{cevir("Durum")}</th>
                     <th>
-                      <span className="sr-only-tr">İşlemler</span>
+                      <span className="sr-only-tr">{cevir("İşlemler")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -569,17 +569,17 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
                     const [et, sinif] = ODEME_KAYIT_DURUM[od.durum] ?? ["—", "t-gray"];
                     return (
                       <tr key={od.id}>
-                        <td className="font-semibold">{odemeNo(od.odeme_no)}</td>
-                        <td>{tarih(od.tarih)}</td>
+                        <td className="font-semibold">{cevir(odemeNo(od.odeme_no))}</td>
+                        <td>{cevir(tarih(od.tarih))}</td>
                         <td>
-                          {odemeAdet.get(od.id) ?? 0} hak ediş{od.aciklama ? ` · ${od.aciklama}` : ""}
+                          {cevir("{0} hak ediş{1}", odemeAdet.get(od.id) ?? 0, od.aciklama ? ` · ${od.aciklama}` : "")}
                         </td>
-                        <td>{od.yontem}</td>
-                        <td className="num font-semibold">{tl(od.tutar)}</td>
-                        <td>{od.kaydeden?.ad_soyad ?? "—"}</td>
+                        <td>{cevir(od.yontem)}</td>
+                        <td className="num font-semibold">{cevir(tl(od.tutar))}</td>
+                        <td>{cevir(od.kaydeden?.ad_soyad ?? "—")}</td>
                         <td>
-                          <span className={`tag ${sinif}`} title={od.ret_gerekcesi ?? undefined}>
-                            {et}
+                          <span className={`tag ${sinif}`} title={cevir(od.ret_gerekcesi ?? undefined)}>
+                            {cevir(et)}
                           </span>
                         </td>
                         <td className="text-right">
@@ -595,7 +595,7 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
             </div>
           )}
           <p className="m-0 border-t border-cizgi px-5 py-3 text-[13px] text-soluk">
-            Ödemeler sistem dışında yapılır ve buraya manuel kaydedilir. Kayıt yönetici onayından sonra “Ödendi” olur.
+            {cevir("Ödemeler sistem dışında yapılır ve buraya manuel kaydedilir. Kayıt yönetici onayından sonra “Ödendi” olur.")}
           </p>
         </section>
       )}
@@ -612,21 +612,21 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
               <table className="tb">
                 <thead>
                   <tr>
-                    <th>Tarih</th>
-                    <th>Kullanıcı</th>
-                    <th>İşlem</th>
-                    <th>Eski değer</th>
-                    <th>Yeni değer</th>
+                    <th>{cevir("Tarih")}</th>
+                    <th>{cevir("Kullanıcı")}</th>
+                    <th>{cevir("İşlem")}</th>
+                    <th>{cevir("Eski değer")}</th>
+                    <th>{cevir("Yeni değer")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {gecmis.map((g) => (
                     <tr key={g.k}>
-                      <td>{tarihSaat(g.t)}</td>
-                      <td className="font-semibold">{g.u}</td>
-                      <td>{g.i}</td>
-                      <td className="text-soluk">{g.o}</td>
-                      <td>{g.n}</td>
+                      <td>{cevir(tarihSaat(g.t))}</td>
+                      <td className="font-semibold">{cevir(g.u)}</td>
+                      <td>{cevir(g.i)}</td>
+                      <td className="text-soluk">{cevir(g.o)}</td>
+                      <td>{cevir(g.n)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -642,8 +642,8 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
 function Ist({ baslik, deger, kucuk }: { baslik: string; deger: React.ReactNode; kucuk?: boolean }) {
   return (
     <div>
-      <p className="m-0 text-xs text-soluk">{baslik}</p>
-      <p className={`h-baslik m-0 mt-1 font-extrabold ${kucuk ? "text-[15px]" : "text-xl"}`}>{deger}</p>
+      <p className="m-0 text-xs text-soluk">{cevir(baslik)}</p>
+      <p className={`h-baslik m-0 mt-1 font-extrabold ${kucuk ? "text-[15px]" : "text-xl"}`}>{cevir(deger)}</p>
     </div>
   );
 }
@@ -666,8 +666,8 @@ function islemSatirlari(
     if (e.durum !== y.durum) satirlar.push(s("Durum değişti", DURUM_ADI[String(e.durum)] ?? yaz(e.durum), `${DURUM_ADI[String(y.durum)] ?? yaz(y.durum)}${y.durum_gerekcesi ? ` (${y.durum_gerekcesi})` : ""}`, "d"));
     for (const [alan, ad] of Object.entries(ALAN_ADI)) {
       if (JSON.stringify(e[alan] ?? null) === JSON.stringify(y[alan] ?? null)) continue;
-      const cevir = (v: unknown) => (alan === "sorumlu_id" ? (yoneticiAdi.get(String(v)) ?? yaz(v)) : alan === "kullanici_id" ? (v ? "Bağlandı" : "—") : yaz(v));
-      satirlar.push(s(`${ad} güncellendi`, cevir(e[alan]), cevir(y[alan]), alan));
+      const degerYaz = (v: unknown) => (alan === "sorumlu_id" ? (yoneticiAdi.get(String(v)) ?? yaz(v)) : alan === "kullanici_id" ? (v ? "Bağlandı" : "—") : yaz(v));
+      satirlar.push(s(`${ad} güncellendi`, degerYaz(e[alan]), degerYaz(y[alan]), alan));
     }
     return satirlar;
   }

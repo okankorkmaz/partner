@@ -4,8 +4,9 @@ import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { HataDurum } from "@/components/ui";
 import { suAn } from "@/lib/etiketler";
 import { AdayHavuzu, type Aday, type HavuzOzeti, type Sahiplenilen } from "./AdayHavuzu";
+import { cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Müşteri Adayları" };
+export const generateMetadata = () => ({ title: cevir("Müşteri Adayları") });
 
 export default async function MusteriAdaylari({ searchParams }: { searchParams: Promise<{ sekme?: string }> }) {
   const { sekme } = await searchParams;

@@ -4,8 +4,9 @@ import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { HataDurum } from "@/components/ui";
 import { suAn } from "@/lib/etiketler";
 import { SatisPanosu, type GecmisSatiri, type SurecKarti } from "./SatisPanosu";
+import { cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Satış Aşamaları" };
+export const generateMetadata = () => ({ title: cevir("Satış Aşamaları") });
 
 export default async function SatisYonetimi() {
   const profil = await oturumProfili();

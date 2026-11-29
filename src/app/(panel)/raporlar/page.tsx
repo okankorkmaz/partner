@@ -5,19 +5,20 @@ import { ayEtiketi, gunKodu, KAYNAK_ADI, KOMISYON_MODELI, sayi, suAn, tl } from 
 import { HataDurum } from "@/components/ui";
 import { Raporlar } from "./Raporlar";
 import { RAPOR_TURLERI, DONEMLER, type RaporModeli, type RaporTuru, type Donem } from "./turler";
+import { yerel, cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Raporlar" };
+export const generateMetadata = () => ({ title: cevir("Raporlar") });
 
 type J = Record<string, unknown>;
 const n = (v: unknown) => Number(v ?? 0) || 0;
 const liste = (v: unknown) => (Array.isArray(v) ? (v as J[]) : []);
-const yuzde = (a: number, b: number) => (b > 0 ? "%" + new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 }).format((a / b) * 100) : "—");
+const yuzde = (a: number, b: number) => (b > 0 ? cevir("%{0}", new Intl.NumberFormat(yerel(), { maximumFractionDigits: 1 }).format((a / b) * 100)) : "—");
 const degisim = (simdi: number, once: number) => {
   if (!once) return simdi ? "yeni" : "—";
   const d = ((simdi - once) / once) * 100;
-  return (d >= 0 ? "+" : "−") + "%" + new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 }).format(Math.abs(d));
+  return (d >= 0 ? "+" : "−") + cevir("%{0}", new Intl.NumberFormat(yerel(), { maximumFractionDigits: 1 }).format(Math.abs(d)));
 };
-const binTl = (v: number) => (v >= 1_000_000 ? `₺${new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 }).format(v / 1_000_000)} M` : v >= 1000 ? `₺${sayi(Math.round(v / 1000))} B` : tl(v));
+const binTl = (v: number) => (v >= 1_000_000 ? `₺${new Intl.NumberFormat(yerel(), { maximumFractionDigits: 2 }).format(v / 1_000_000)} M` : v >= 1000 ? `₺${sayi(Math.round(v / 1000))} B` : tl(v));
 const AY_KISA_ADI = (ay: string) => ayEtiketi(ay).split(" ")[0];
 
 function donemAraligi(donem: Donem, bugun: string, bas?: string, bit?: string): [string, string] {

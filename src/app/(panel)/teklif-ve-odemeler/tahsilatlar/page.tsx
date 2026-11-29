@@ -4,8 +4,9 @@ import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { gunKodu, suAn } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
 import { Tahsilatlar, type PlanKalemi, type TahsilatSatiri, type KabulTeklif } from "./Tahsilatlar";
+import { cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Tahsilatlar ve Ödeme Planları" };
+export const generateMetadata = () => ({ title: cevir("Tahsilatlar ve Ödeme Planları") });
 
 export default async function TahsilatSayfasi({ searchParams }: { searchParams: Promise<{ sekme?: string }> }) {
   const p = await searchParams;

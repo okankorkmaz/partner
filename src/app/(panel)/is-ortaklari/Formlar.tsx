@@ -6,6 +6,7 @@ import { Copy } from "lucide-react";
 import { ortakDurumDegistir, isOrtagiOlustur, ortakTelefonKontrol } from "@/lib/eylemler/ortak";
 import { Cekmece, Pencere } from "@/components/pencere";
 import { ORTAK_DURUM, ORTAK_DURUM_KODU, ortakNo } from "@/lib/etiketler";
+import { cevir } from "@/lib/i18n";
 
 const DURUM_SECENEKLERI: [string, string][] = [
   ["aktif", "Yeni müşteri yönlendirebilir, komisyon hak edişi devam eder."],
@@ -52,19 +53,19 @@ export function DurumPenceresi({
       baslik="İş ortaklığı durumu"
       aciklama={
         <>
-          {ortak.ad} · şu an <strong>{ORTAK_DURUM[ortak.durum_grubu]?.[0]}</strong>
+          {cevir(ortak.ad)}{cevir(" · şu an ")}<strong>{cevir(ORTAK_DURUM[ortak.durum_grubu]?.[0])}</strong>
         </>
       }
     >
       <form id="durum-formu" onSubmit={kaydet} noValidate className="flex flex-col gap-3.5">
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-          <legend className="sr-only-tr">Yeni durum</legend>
+          <legend className="sr-only-tr">{cevir("Yeni durum")}</legend>
           {DURUM_SECENEKLERI.map(([k, d]) => (
             <label key={k} className="rad">
               <input type="radio" name="durum" checked={secim === k} onChange={() => setSecim(k)} />
               <span>
-                <strong className="block">{ORTAK_DURUM[k][0]}</strong>
-                <span className="text-[13px] text-soluk">{d}</span>
+                <strong className="block">{cevir(ORTAK_DURUM[k][0])}</strong>
+                <span className="text-[13px] text-soluk">{cevir(d)}</span>
               </span>
             </label>
           ))}
@@ -72,7 +73,7 @@ export function DurumPenceresi({
         {nedenGerekli && (
           <div>
             <label className="lbl" htmlFor="durum-neden">
-              Neden <span className="req">*</span>
+              {cevir("Neden ")}<span className="req">*</span>
             </label>
             <textarea
               id="durum-neden"
@@ -80,20 +81,20 @@ export function DurumPenceresi({
               aria-invalid={nedenHatasi}
               value={neden}
               onChange={(e) => setNeden(e.target.value)}
-              placeholder="Örn. sözleşme yenilenmedi"
+              placeholder={cevir("Örn. sözleşme yenilenmedi")}
             />
-            {nedenHatasi && <p className="errm">Askıya alma ve pasife alma için neden zorunludur.</p>}
+            {nedenHatasi && <p className="errm">{cevir("Askıya alma ve pasife alma için neden zorunludur.")}</p>}
           </div>
         )}
-        <p className="hint m-0">Durum değişikliği işlem geçmişine kaydedilir. Mevcut yönlendirmeler ve komisyon hak edişleri korunur.</p>
-        {hata && <p className="errm m-0">{hata}</p>}
+        <p className="hint m-0">{cevir("Durum değişikliği işlem geçmişine kaydedilir. Mevcut yönlendirmeler ve komisyon hak edişleri korunur.")}</p>
+        {hata && <p className="errm m-0">{cevir(hata)}</p>}
       </form>
       <div className="flex justify-end gap-2.5 py-5">
         <button className="btn btn-s" type="button" onClick={kapat}>
-          Vazgeç
+          {cevir("Vazgeç")}
         </button>
         <button className="btn btn-p" type="submit" form="durum-formu" disabled={bekliyor}>
-          Durumu Kaydet
+          {cevir("Durumu Kaydet")}
         </button>
       </div>
     </Pencere>
@@ -140,12 +141,12 @@ export function KomisyonAlanlari({
     <>
       <div>
         <label className="lbl" htmlFor={`${onek}-kt`}>
-          Komisyon türü <span className="req">*</span>
+          {cevir("Komisyon türü ")}<span className="req">*</span>
         </label>
         <select id={`${onek}-kt`} className="inp" value={k.model} onChange={(e) => setK({ ...k, model: e.target.value })}>
           {MODEL_SECENEKLERI.map(([v, a]) => (
             <option key={v} value={v}>
-              {a}
+              {cevir(a)}
             </option>
           ))}
         </select>
@@ -153,41 +154,41 @@ export function KomisyonAlanlari({
       {degerGerekli && (
         <div>
           <label className="lbl" htmlFor={`${onek}-tu`}>
-            {yuzde ? "Komisyon oranı (%)" : "Satış başına tutar (₺)"} <span className="req">*</span>
+            {cevir(yuzde ? "Komisyon oranı (%)" : "Satış başına tutar (₺)")} <span className="req">*</span>
           </label>
           <input
             id={`${onek}-tu`}
             className="inp"
             inputMode="decimal"
-            placeholder={yuzde ? "Örn. 3" : "Örn. 4.000"}
+            placeholder={cevir(yuzde ? "Örn. 3" : "Örn. 4.000")}
             aria-invalid={denendi && h.deger}
             value={k.deger}
             onChange={(e) => setK({ ...k, deger: e.target.value })}
           />
-          <p className="hint">{yuzde ? "Teklifin son fiyatı üzerinden hesaplanır." : "Her tamamlanan satış için ödenir."}</p>
-          {denendi && h.deger && <p className="errm">Komisyon değeri zorunludur.</p>}
+          <p className="hint">{cevir(yuzde ? "Teklifin son fiyatı üzerinden hesaplanır." : "Her tamamlanan satış için ödenir.")}</p>
+          {denendi && h.deger && <p className="errm">{cevir("Komisyon değeri zorunludur.")}</p>}
         </div>
       )}
       {k.model === "ozel" && (
         <div>
           <label className="lbl" htmlFor={`${onek}-oz`}>
-            Anlaşma açıklaması <span className="req">*</span>
+            {cevir("Anlaşma açıklaması ")}<span className="req">*</span>
           </label>
           <textarea
             id={`${onek}-oz`}
             className="inp"
-            placeholder="Örn. ilk 5 satışta ₺3.000, sonrasında %4"
+            placeholder={cevir("Örn. ilk 5 satışta ₺3.000, sonrasında %4")}
             aria-invalid={denendi && h.aciklama}
             value={k.aciklama}
             onChange={(e) => setK({ ...k, aciklama: e.target.value })}
           />
-          {denendi && h.aciklama && <p className="errm">Anlaşma açıklaması zorunludur.</p>}
+          {denendi && h.aciklama && <p className="errm">{cevir("Anlaşma açıklaması zorunludur.")}</p>}
         </div>
       )}
       <div className="grid grid-cols-2 gap-3.5">
         <div>
           <label className="lbl" htmlFor={`${onek}-bt`}>
-            Başlangıç tarihi <span className="req">*</span>
+            {cevir("Başlangıç tarihi ")}<span className="req">*</span>
           </label>
           <input
             id={`${onek}-bt`}
@@ -198,15 +199,15 @@ export function KomisyonAlanlari({
             value={k.baslangic}
             onChange={(e) => setK({ ...k, baslangic: e.target.value })}
           />
-          {denendi && h.baslangic && <p className="errm">Başlangıç bugünden önce olamaz.</p>}
+          {denendi && h.baslangic && <p className="errm">{cevir("Başlangıç bugünden önce olamaz.")}</p>}
         </div>
         <div>
           <label className="lbl" htmlFor={`${onek}-hk`}>
-            Hak ediş koşulu
+            {cevir("Hak ediş koşulu")}
           </label>
           <select id={`${onek}-hk`} className="inp" value={k.kosul} onChange={(e) => setK({ ...k, kosul: e.target.value })}>
-            <option value="islem_tamamlandi">İşlem tamamlandığında</option>
-            <option value="tahsilat_onaylandi">Tahsilat onaylandığında</option>
+            <option value="islem_tamamlandi">{cevir("İşlem tamamlandığında")}</option>
+            <option value="tahsilat_onaylandi">{cevir("Tahsilat onaylandığında")}</option>
           </select>
         </div>
       </div>
@@ -287,106 +288,106 @@ export function YeniOrtakCekmecesi({
       altKisim={
         <>
           <button className="btn btn-s" type="button" onClick={kapat}>
-            Vazgeç
+            {cevir("Vazgeç")}
           </button>
           <button className="btn btn-p" type="submit" disabled={!!mukerrer || bekliyor}>
-            İş Ortağını Kaydet
+            {cevir("İş Ortağını Kaydet")}
           </button>
         </>
       }
     >
       <fieldset className="m-0 flex flex-col gap-4 border-0 p-0">
-        <legend className="bolum">İŞLETME VE KİŞİ</legend>
+        <legend className="bolum">{cevir("İŞLETME VE KİŞİ")}</legend>
         <div>
           <label className="lbl" htmlFor="yo-is">
-            İşletme adı <span className="req">*</span>
+            {cevir("İşletme adı ")}<span className="req">*</span>
           </label>
           <input id="yo-is" className="inp" aria-invalid={denendi && e.isletme} value={f.isletme} onChange={(ev) => setF({ ...f, isletme: ev.target.value })} />
-          {denendi && e.isletme && <p className="errm">İşletme adı zorunludur.</p>}
+          {denendi && e.isletme && <p className="errm">{cevir("İşletme adı zorunludur.")}</p>}
         </div>
         <div>
           <label className="lbl" htmlFor="yo-ye">
-            Yetkili ad soyad <span className="req">*</span>
+            {cevir("Yetkili ad soyad ")}<span className="req">*</span>
           </label>
           <input id="yo-ye" className="inp" aria-invalid={denendi && e.yetkili} value={f.yetkili} onChange={(ev) => setF({ ...f, yetkili: ev.target.value })} />
-          {denendi && e.yetkili && <p className="errm">Yetkili kişi zorunludur.</p>}
+          {denendi && e.yetkili && <p className="errm">{cevir("Yetkili kişi zorunludur.")}</p>}
         </div>
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
             <label className="lbl" htmlFor="yo-te">
-              Telefon <span className="req">*</span>
+              {cevir("Telefon ")}<span className="req">*</span>
             </label>
             <input
               id="yo-te"
               className="inp"
               inputMode="tel"
-              placeholder="05XX XXX XX XX"
+              placeholder={cevir("05XX XXX XX XX")}
               aria-invalid={(denendi && e.telefon) || !!mukerrer}
               value={f.telefon}
               onChange={(ev) => telefonDegisti(ev.target.value)}
             />
-            {denendi && e.telefon && !mukerrer && <p className="errm">Geçerli bir telefon girin.</p>}
+            {denendi && e.telefon && !mukerrer && <p className="errm">{cevir("Geçerli bir telefon girin.")}</p>}
           </div>
           <div>
             <label className="lbl" htmlFor="yo-em">
-              E-posta {davet && <span className="req">*</span>}
+              {cevir("E-posta ")}{davet && <span className="req">*</span>}
             </label>
             <input
               id="yo-em"
               className="inp"
               type="email"
-              placeholder={davet ? "Davet bu adrese açılır" : "İsteğe bağlı"}
+              placeholder={cevir(davet ? "Davet bu adrese açılır" : "İsteğe bağlı")}
               aria-invalid={denendi && e.e_posta}
               value={f.e_posta}
               onChange={(ev) => setF({ ...f, e_posta: ev.target.value })}
             />
-            {denendi && e.e_posta && <p className="errm">Panel daveti için geçerli e-posta girin.</p>}
+            {denendi && e.e_posta && <p className="errm">{cevir("Panel daveti için geçerli e-posta girin.")}</p>}
           </div>
         </div>
         {mukerrer && (
           <div role="alert" className="uyari">
             <strong>
-              Bu telefon {mukerrer.ad} ({ortakNo(mukerrer.ortak_no)}) kaydında kullanılıyor.
+              {cevir("Bu telefon {0} ({1}) kaydında kullanılıyor.", mukerrer.ad, ortakNo(mukerrer.ortak_no))}
             </strong>{" "}
-            Aynı kişi için ikinci kayıt açılamaz; mevcut iş ortağına şube ekleyin.
+            {cevir("Aynı kişi için ikinci kayıt açılamaz; mevcut iş ortağına şube ekleyin.")}
           </div>
         )}
         <div className="grid grid-cols-2 gap-3.5">
           <div>
             <label className="lbl" htmlFor="yo-il">
-              İl <span className="req">*</span>
+              {cevir("İl ")}<span className="req">*</span>
             </label>
             <select id="yo-il" className="inp" value={f.sehir} onChange={(ev) => setF({ ...f, sehir: ev.target.value })}>
               {ILLER.map((i) => (
-                <option key={i}>{i}</option>
+                <option key={i}>{cevir(i)}</option>
               ))}
             </select>
           </div>
           <div>
             <label className="lbl" htmlFor="yo-ic">
-              İlçe <span className="req">*</span>
+              {cevir("İlçe ")}<span className="req">*</span>
             </label>
             <input id="yo-ic" className="inp" aria-invalid={denendi && e.ilce} value={f.ilce} onChange={(ev) => setF({ ...f, ilce: ev.target.value })} />
-            {denendi && e.ilce && <p className="errm">İlçe zorunludur.</p>}
+            {denendi && e.ilce && <p className="errm">{cevir("İlçe zorunludur.")}</p>}
           </div>
         </div>
       </fieldset>
       <fieldset className="m-0 flex flex-col gap-4 border-0 p-0">
-        <legend className="bolum">KOMİSYON ANLAŞMASI</legend>
+        <legend className="bolum">{cevir("KOMİSYON ANLAŞMASI")}</legend>
         <KomisyonAlanlari k={k} setK={setK} denendi={denendi} bugun={bugun} onek="yo" />
       </fieldset>
       <label className="flex items-start gap-2.5 rounded-xl bg-[#F8F9FB] px-3.5 py-3 text-sm leading-normal">
         <input type="checkbox" checked={davet} onChange={(ev) => setDavet(ev.target.checked)} className="mt-0.5 h-[18px] w-[18px] flex-none accent-lacivert-900" />
         <span>
-          <strong>İş ortağı paneli için davet oluştur</strong>
+          <strong>{cevir("İş ortağı paneli için davet oluştur")}</strong>
           <span className="block text-[13px] text-soluk">
-            Kayıttan sonra kopyalanabilir davet bağlantısı oluşturulur. İş ortağı yalnızca kendi yönlendirmelerini ve komisyonlarını görür.
+            {cevir("Kayıttan sonra kopyalanabilir davet bağlantısı oluşturulur. İş ortağı yalnızca kendi yönlendirmelerini ve komisyonlarını görür.")}
           </span>
         </span>
       </label>
       {hata && (
         <p role="alert" className="errm m-0">
-          {hata}
+          {cevir(hata)}
         </p>
       )}
     </Cekmece>
@@ -406,7 +407,7 @@ export function DavetBaglantisi({ baglanti, kapat }: { baglanti: string | null; 
       altKisim={
         <>
           <button className="btn btn-s" type="button" onClick={kapat}>
-            Kapat
+            {cevir("Kapat")}
           </button>
           <button
             className="btn btn-p"
@@ -416,12 +417,12 @@ export function DavetBaglantisi({ baglanti, kapat }: { baglanti: string | null; 
             }}
           >
             <Copy />
-            {kopyalandi ? "Kopyalandı" : "Bağlantıyı Kopyala"}
+            {cevir(kopyalandi ? "Kopyalandı" : "Bağlantıyı Kopyala")}
           </button>
         </>
       }
     >
-      <input className="inp" readOnly value={baglanti} aria-label="Davet bağlantısı" onFocus={(e) => e.target.select()} />
+      <input className="inp" readOnly value={baglanti} aria-label={cevir("Davet bağlantısı")} onFocus={(e) => e.target.select()} />
     </Pencere>
   );
 }

@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { HATIRLA_CEREZI } from "@/lib/supabase/ortam";
 import { EPOSTA_DESENI } from "@/lib/sifre";
+import { DIL_CEREZI, dilGecerli } from "@/lib/i18n";
+import { dilCereziYaz } from "@/lib/eylemler/dil";
 
 export interface GirisDurumu {
   hata?: string;
@@ -51,7 +53,7 @@ export async function girisYap(_onceki: GirisDurumu, form: FormData): Promise<Gi
     ...(hatirla ? { maxAge: 60 * 60 * 24 * 365 } : {}),
   });
 
-  const { error } = await supabase.auth.signInWithPassword({ email: eposta, password: sifre });
+  const { data: oturum, error } = await supabase.auth.signInWithPassword({ email: eposta, password: sifre });
   if (error) {
     if (error.status === 429) {
       return { hata: "Çok fazla deneme yapıldı. Lütfen birkaç dakika sonra tekrar deneyin.", eposta: kimlik };
@@ -70,6 +72,12 @@ export async function girisYap(_onceki: GirisDurumu, form: FormData): Promise<Gi
     };
   }
   await supabase.rpc("giris_basarili");
+  // Arayüz dili: bu tarayıcıda seçilmişse hesaba yazılır, değilse hesabın tercihi uygulanır.
+  const secilen = cerezler.get(DIL_CEREZI)?.value;
+  const hesaptaki = oturum.user?.user_metadata?.dil;
+  if (dilGecerli(secilen)) {
+    if (secilen !== hesaptaki) await supabase.auth.updateUser({ data: { dil: secilen } });
+  } else if (dilGecerli(hesaptaki)) await dilCereziYaz(hesaptaki);
   redirect("/");
 }
 

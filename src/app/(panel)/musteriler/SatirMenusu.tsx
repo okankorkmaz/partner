@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MoreHorizontal } from "lucide-react";
 import { musteriDurumDegistir } from "@/lib/eylemler/musteri";
 import { AcilirMenu, Pencere, useAcilir, useBilgi } from "@/components/pencere";
+import { cevir } from "@/lib/i18n";
 
 type Islem = "pasif" | "aktif" | "arsiv" | "geri";
 
@@ -62,7 +63,7 @@ export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad
       <button
         className={detay ? "btn btn-s btn-ikon" : "btn btn-t btn-sm btn-ikon"}
         type="button"
-        aria-label={detay ? "Diğer işlemler" : `${ad} için işlemler`}
+        aria-label={cevir(detay ? "Diğer işlemler" : `${ad} için işlemler`)}
         aria-expanded={menuAcik}
         onClick={() => setMenuAcik(!menuAcik)}
       >
@@ -73,13 +74,13 @@ export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad
           {!detay && (
             <>
               <Link className="mi" role="menuitem" href={`/musteriler/${id}`}>
-                Müşteri kartını aç
+                {cevir("Müşteri kartını aç")}
               </Link>
               <Link className="mi" role="menuitem" href={`/musteriler/${id}?sekme=gorevler&yeni=1`}>
-                Görev ekle
+                {cevir("Görev ekle")}
               </Link>
               <Link className="mi" role="menuitem" href={`/musteriler/${id}?sekme=gorusmeler`}>
-                Görüşme ekle
+                {cevir("Görüşme ekle")}
               </Link>
             </>
           )}
@@ -87,13 +88,13 @@ export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad
             <>
               {!detay && <div className="my-1.5 h-px bg-cizgi-acik" />}
               <button className="mi" role="menuitem" type="button" onClick={() => sor(durum === "pasif" ? "aktif" : "pasif")}>
-                {durum === "pasif" ? "Aktife al" : "Pasife al"}
+                {cevir(durum === "pasif" ? "Aktife al" : "Pasife al")}
               </button>
             </>
           )}
           {yonetici && (
             <button className="mi text-hata" role="menuitem" type="button" onClick={() => sor(durum === "arsiv" ? "geri" : "arsiv")}>
-              {durum === "arsiv" ? "Arşivden çıkar" : "Arşive taşı"}
+              {cevir(durum === "arsiv" ? "Arşivden çıkar" : "Arşive taşı")}
             </button>
           )}
         </AcilirMenu>
@@ -106,7 +107,7 @@ export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad
         altKisim={
           <>
             <button className="btn btn-s" type="button" onClick={() => setIslem(null)} disabled={bekliyor}>
-              Vazgeç
+              {cevir("Vazgeç")}
             </button>
             <button
               className={`btn ${islem === "arsiv" ? "btn-d" : "btn-p"}`}
@@ -128,7 +129,7 @@ export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad
                 })
               }
             >
-              {bekliyor ? "Kaydediliyor…" : m?.dugme}
+              {cevir(bekliyor ? "Kaydediliyor…" : m?.dugme)}
             </button>
           </>
         }
@@ -136,7 +137,7 @@ export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad
         {gerekceGerekli && (
           <div className="text-left">
             <label className="lbl" htmlFor={`g-${id}`}>
-              Gerekçe <span className="req">*</span>
+              {cevir("Gerekçe ")}<span className="req">*</span>
             </label>
             <textarea
               id={`g-${id}`}
@@ -144,13 +145,13 @@ export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad
               value={gerekce}
               aria-invalid={!!hata && !gerekce.trim()}
               onChange={(e) => setGerekce(e.target.value)}
-              placeholder="Örn. müşteri işlemi ertelemek istedi"
+              placeholder={cevir("Örn. müşteri işlemi ertelemek istedi")}
             />
           </div>
         )}
         {hata && (
           <p className="errm" role="alert">
-            {hata}
+            {cevir(hata)}
           </p>
         )}
       </Pencere>

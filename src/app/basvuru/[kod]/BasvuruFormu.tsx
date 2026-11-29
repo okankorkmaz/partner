@@ -7,6 +7,7 @@ import { LudwigCizimi, NorwoodCizimi } from "@/components/qr/DokulmeCizimi";
 import { basvuruGonder } from "@/lib/eylemler/basvuru";
 import { FOTO_ACILARI, FOTO_KOVASI, FOTO_TURLERI } from "@/lib/etiketler";
 import { supabaseTarayici } from "@/lib/supabase/tarayici";
+import { cevir } from "@/lib/i18n";
 
 const ADIMLAR = ["Cinsiyet", "Dökülme tipi", "Dökülme süresi", "Zamanlama", "Fotoğraflar", "İletişim"] as const;
 
@@ -68,7 +69,7 @@ function Secenek({ secili, onClick, children, className = "" }: { secili: boolea
           <Check className="h-3.5 w-3.5" strokeWidth={3} />
         </span>
       )}
-      {children}
+      {cevir(children)}
     </button>
   );
 }
@@ -133,37 +134,37 @@ export function BasvuruFormu({ kod, ortak }: { kod: string; ortak: string }) {
     return (
       <div className="py-4 text-center" role="status">
         <BasariSimgesi />
-        <h1 className="h-baslik m-0 mb-2 text-2xl font-extrabold">Teşekkürler, başvurunuz alındı</h1>
+        <h1 className="h-baslik m-0 mb-2 text-2xl font-extrabold">{cevir("Teşekkürler, başvurunuz alındı")}</h1>
         <p className="m-0 text-sm leading-relaxed text-soluk">
-          Uzman ekibimiz en kısa sürede <strong className="text-metin">{f.telefon.trim()}</strong> numarasından sizinle iletişime geçecek.
+          {cevir("Uzman ekibimiz en kısa sürede ")}<strong className="text-metin">{cevir(f.telefon.trim())}</strong>{cevir(" numarasından sizinle iletişime geçecek.")}
         </p>
-        {bitti === "fotosuz" && <p className="m-0 mt-3 text-xs text-soluk">Fotoğraflarınızın bir kısmı yüklenemedi. Görüşme sırasında ekibimiz sizden tekrar isteyebilir.</p>}
+        {bitti === "fotosuz" && <p className="m-0 mt-3 text-xs text-soluk">{cevir("Fotoğraflarınızın bir kısmı yüklenemedi. Görüşme sırasında ekibimiz sizden tekrar isteyebilir.")}</p>}
       </div>
     );
   }
 
   const baslik = (b: string, a?: string) => (
     <div className="mb-4">
-      <h2 className="h-baslik m-0 text-xl font-extrabold leading-tight">{b}</h2>
-      {a && <p className="m-0 mt-1 text-sm text-soluk">{a}</p>}
+      <h2 className="h-baslik m-0 text-xl font-extrabold leading-tight">{cevir(b)}</h2>
+      {a && <p className="m-0 mt-1 text-sm text-soluk">{cevir(a)}</p>}
     </div>
   );
 
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-altin-metin">{ortak} yönlendirmesi · Ücretsiz saç analizi</p>
+        <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-altin-metin">{cevir("{0} yönlendirmesi · Ücretsiz saç analizi", ortak)}</p>
         <div className="flex items-center justify-between gap-3 text-xs text-soluk">
           <span>
-            Adım {adim + 1} / {ADIMLAR.length} · {ADIMLAR[adim]}
+            {cevir("Adım {0} / {1} · {2}", adim + 1, ADIMLAR.length, ADIMLAR[adim])}
           </span>
           {adim > 0 && (
             <button type="button" className="inline-flex items-center gap-1 font-semibold text-lacivert-900" onClick={() => setAdim(adim - 1)}>
-              <ArrowLeft className="h-3.5 w-3.5" /> Geri
+              <ArrowLeft className="h-3.5 w-3.5" />{cevir(" Geri")}
             </button>
           )}
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cizgi-acik" role="progressbar" aria-valuemin={1} aria-valuemax={ADIMLAR.length} aria-valuenow={adim + 1} aria-label="Form ilerlemesi">
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cizgi-acik" role="progressbar" aria-valuemin={1} aria-valuemax={ADIMLAR.length} aria-valuenow={adim + 1} aria-label={cevir("Form ilerlemesi")}>
           <div className="h-full rounded-full bg-altin-500 transition-all" style={{ width: `${((adim + 1) / ADIMLAR.length) * 100}%` }} />
         </div>
       </div>
@@ -177,7 +178,7 @@ export function BasvuruFormu({ kod, ortak }: { kod: string; ortak: string }) {
               ["kadin", "Kadın"],
             ].map(([k, ad]) => (
               <Secenek key={k} secili={f.cinsiyet === k} onClick={() => sec("cinsiyet", k)} className="px-4 py-6 text-center">
-                <span className="block text-base font-semibold">{ad}</span>
+                <span className="block text-base font-semibold">{cevir(ad)}</span>
               </Secenek>
             ))}
           </div>
@@ -193,14 +194,14 @@ export function BasvuruFormu({ kod, ortak }: { kod: string; ortak: string }) {
               return (
                 <Secenek key={d} secili={f.derece === deger} onClick={() => sec("derece", deger)} className="flex flex-col items-center gap-1 p-2.5 pb-3">
                   <span className="block h-24 w-24">{f.cinsiyet === "kadin" ? <LudwigCizimi derece={d} /> : <NorwoodCizimi derece={d} />}</span>
-                  <span className="text-sm font-semibold">{f.cinsiyet === "kadin" ? `Evre ${d}` : `Norwood ${d}`}</span>
-                  <span className="text-center text-xs leading-snug text-soluk">{f.cinsiyet === "kadin" ? LUDWIG_ACIKLAMA[d] : NORWOOD_ACIKLAMA[d]}</span>
+                  <span className="text-sm font-semibold">{cevir(f.cinsiyet === "kadin" ? `Evre ${d}` : `Norwood ${d}`)}</span>
+                  <span className="text-center text-xs leading-snug text-soluk">{cevir(f.cinsiyet === "kadin" ? LUDWIG_ACIKLAMA[d] : NORWOOD_ACIKLAMA[d])}</span>
                 </Secenek>
               );
             })}
           </div>
           <button type="button" className="mt-3 text-sm font-semibold text-lacivert-900 underline" onClick={() => sec("derece", "")}>
-            Emin değilim, bu adımı atla
+            {cevir("Emin değilim, bu adımı atla")}
           </button>
         </section>
       )}
@@ -211,7 +212,7 @@ export function BasvuruFormu({ kod, ortak }: { kod: string; ortak: string }) {
           <div className="flex flex-col gap-2.5">
             {SURELER.map(([k, ad]) => (
               <Secenek key={k} secili={f.sure === k} onClick={() => sec("sure", k)} className="px-4 py-3.5 text-left">
-                <span className="text-sm font-semibold">{ad}</span>
+                <span className="text-sm font-semibold">{cevir(ad)}</span>
               </Secenek>
             ))}
           </div>
@@ -223,18 +224,18 @@ export function BasvuruFormu({ kod, ortak }: { kod: string; ortak: string }) {
           {baslik("İşlemi ne zaman düşünüyorsunuz?")}
           <div className="mb-4">
             <label className="lbl" htmlFor="b-islem">
-              İlgilendiğiniz işlem
+              {cevir("İlgilendiğiniz işlem")}
             </label>
             <select id="b-islem" className="inp" value={f.talep} onChange={(ev) => setF({ ...f, talep: ev.target.value })}>
               {ISLEMLER.map((i) => (
-                <option key={i}>{i}</option>
+                <option key={i}>{cevir(i)}</option>
               ))}
             </select>
           </div>
           <div className="flex flex-col gap-2.5">
             {ZAMANLAR.map(([k, ad]) => (
               <Secenek key={k} secili={f.zaman === k} onClick={() => sec("zaman", k)} className="px-4 py-3.5 text-left">
-                <span className="text-sm font-semibold">{ad}</span>
+                <span className="text-sm font-semibold">{cevir(ad)}</span>
               </Secenek>
             ))}
           </div>
@@ -253,11 +254,11 @@ export function BasvuruFormu({ kod, ortak }: { kod: string; ortak: string }) {
                 >
                   {onizleme[aci] ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={onizleme[aci]} alt={`${ad} fotoğrafı`} className="h-full w-full object-cover" />
+                    <img src={onizleme[aci]} alt={cevir(`${ad} fotoğrafı`)} className="h-full w-full object-cover" />
                   ) : (
                     <>
                       <Camera className="h-6 w-6" />
-                      <span className="text-xs">Ekle</span>
+                      <span className="text-xs">{cevir("Ekle")}</span>
                     </>
                   )}
                   <input
@@ -278,7 +279,7 @@ export function BasvuruFormu({ kod, ortak }: { kod: string; ortak: string }) {
                   {fotolar[aci] && (
                     <button
                       type="button"
-                      aria-label={`${ad} fotoğrafını kaldır`}
+                      aria-label={cevir(`${ad} fotoğrafını kaldır`)}
                       className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-white/90 text-metin shadow"
                       onClick={(ev) => {
                         ev.preventDefault();
@@ -291,49 +292,49 @@ export function BasvuruFormu({ kod, ortak }: { kod: string; ortak: string }) {
                     </button>
                   )}
                 </label>
-                <span className="text-center text-xs text-soluk">{ad}</span>
+                <span className="text-center text-xs text-soluk">{cevir(ad)}</span>
               </div>
             ))}
           </div>
           {fotoHata && (
             <p role="alert" className="errm">
-              {fotoHata}
+              {cevir(fotoHata)}
             </p>
           )}
           <button className="btn btn-p mt-4 w-full justify-center" type="button" onClick={() => setAdim(5)}>
-            {Object.values(fotolar).some(Boolean) ? "Devam" : "Fotoğrafsız devam et"}
+            {cevir(Object.values(fotolar).some(Boolean) ? "Devam" : "Fotoğrafsız devam et")}
             <ArrowRight />
           </button>
         </section>
       )}
 
       {adim === 5 && (
-        <form onSubmit={gonder} noValidate className="flex flex-col gap-4" aria-label="İletişim bilgileri">
+        <form onSubmit={gonder} noValidate className="flex flex-col gap-4" aria-label={cevir("İletişim bilgileri")}>
           {baslik("Size nasıl ulaşalım?", "Uzman ekibimiz sizi arayarak ücretsiz ön değerlendirme yapsın.")}
           <div>
             <label className="lbl" htmlFor="b-ad">
-              Ad soyad <span className="req">*</span>
+              {cevir("Ad soyad ")}<span className="req">*</span>
             </label>
             <input id="b-ad" className="inp" autoComplete="name" aria-invalid={denendi && e.ad} value={f.ad_soyad} onChange={(ev) => setF({ ...f, ad_soyad: ev.target.value })} />
-            {denendi && e.ad && <p className="errm">Adınızı ve soyadınızı yazın.</p>}
+            {denendi && e.ad && <p className="errm">{cevir("Adınızı ve soyadınızı yazın.")}</p>}
           </div>
           <div>
             <label className="lbl" htmlFor="b-tel">
-              Telefon <span className="req">*</span>
+              {cevir("Telefon ")}<span className="req">*</span>
             </label>
-            <input id="b-tel" className="inp" type="tel" inputMode="tel" autoComplete="tel" placeholder="05XX XXX XX XX" aria-invalid={denendi && e.tel} value={f.telefon} onChange={(ev) => setF({ ...f, telefon: ev.target.value })} />
-            {denendi && e.tel && <p className="errm">Geçerli bir telefon numarası yazın.</p>}
+            <input id="b-tel" className="inp" type="tel" inputMode="tel" autoComplete="tel" placeholder={cevir("05XX XXX XX XX")} aria-invalid={denendi && e.tel} value={f.telefon} onChange={(ev) => setF({ ...f, telefon: ev.target.value })} />
+            {denendi && e.tel && <p className="errm">{cevir("Geçerli bir telefon numarası yazın.")}</p>}
           </div>
           <div>
             <label className="lbl" htmlFor="b-not">
-              Not <span className="font-normal text-soluk">(isteğe bağlı)</span>
+              {cevir("Not ")}<span className="font-normal text-soluk">{cevir("(isteğe bağlı)")}</span>
             </label>
-            <textarea id="b-not" className="inp" maxLength={1000} placeholder="Uygun arama saati, sorularınız vb." value={f.not} onChange={(ev) => setF({ ...f, not: ev.target.value })} />
+            <textarea id="b-not" className="inp" maxLength={1000} placeholder={cevir("Uygun arama saati, sorularınız vb.")} value={f.not} onChange={(ev) => setF({ ...f, not: ev.target.value })} />
           </div>
 
           {/* Bal küpü: ekran okuyucu ve klavyeden gizli */}
           <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
-            <label htmlFor="b-web">Web sitesi</label>
+            <label htmlFor="b-web">{cevir("Web sitesi")}</label>
             <input id="b-web" tabIndex={-1} autoComplete="off" value={f.web_sitesi} onChange={(ev) => setF({ ...f, web_sitesi: ev.target.value })} />
           </div>
 
@@ -341,38 +342,35 @@ export function BasvuruFormu({ kod, ortak }: { kod: string; ortak: string }) {
             <label className="flex items-start gap-2.5 text-sm leading-normal">
               <input type="checkbox" checked={kvkk} onChange={(ev) => setKvkk(ev.target.checked)} className="mt-0.5 h-[18px] w-[18px] flex-none accent-lacivert-900" aria-invalid={denendi && e.kvkk} />
               <span>
-                Kişisel verilerimin ve paylaştığım fotoğrafların, benimle iletişime geçilmesi ve ön değerlendirme yapılması amacıyla işlenmesine ilişkin{" "}
+                {cevir("Kişisel verilerimin ve paylaştığım fotoğrafların, benimle iletişime geçilmesi ve ön değerlendirme yapılması amacıyla işlenmesine ilişkin")}{" "}
                 <button type="button" className="font-semibold text-lacivert-900 underline" onClick={() => setMetinAcik(!metinAcik)} aria-expanded={metinAcik}>
-                  aydınlatma metnini
+                  {cevir("aydınlatma metnini")}
                 </button>{" "}
-                okudum ve onaylıyorum. <span className="req">*</span>
+                {cevir("okudum ve onaylıyorum. ")}<span className="req">*</span>
               </span>
             </label>
-            {denendi && e.kvkk && <p className="errm">Devam etmek için onay vermeniz gerekir.</p>}
+            {denendi && e.kvkk && <p className="errm">{cevir("Devam etmek için onay vermeniz gerekir.")}</p>}
             {metinAcik && (
               <div className="mt-2.5 rounded-lg border border-cizgi bg-zemin p-3 text-xs leading-relaxed text-soluk">
-                <p className="m-0 mb-1.5 font-semibold text-metin">KVKK Aydınlatma Metni</p>
+                <p className="m-0 mb-1.5 font-semibold text-metin">{cevir("KVKK Aydınlatma Metni")}</p>
                 <p className="m-0 mb-1.5">
-                  6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında; adınız, telefon numaranız, formda verdiğiniz yanıtlar ve paylaştığınız fotoğraflar, yalnızca sizinle iletişime
-                  geçmek, saç ekimi ön değerlendirmesi yapmak ve randevu süreçlerini yürütmek amacıyla işlenir. Fotoğraflarınız sağlık verisi niteliğinde olabileceğinden açık rızanıza
-                  dayanılarak işlenir ve yalnızca klinik ekibi tarafından görülür.
+                  {cevir("6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında; adınız, telefon numaranız, formda verdiğiniz yanıtlar ve paylaştığınız fotoğraflar, yalnızca sizinle iletişime geçmek, saç ekimi ön değerlendirmesi yapmak ve randevu süreçlerini yürütmek amacıyla işlenir. Fotoğraflarınız sağlık verisi niteliğinde olabileceğinden açık rızanıza dayanılarak işlenir ve yalnızca klinik ekibi tarafından görülür.")}
                 </p>
                 <p className="m-0 mb-1.5">
-                  Bilgileriniz, sizi yönlendiren iş ortağımızla yalnızca yönlendirme ve hak ediş takibi için gerekli olduğu ölçüde (adınızın kısaltması ve süreç durumu) paylaşılır; başka
-                  üçüncü kişilere aktarılmaz.
+                  {cevir("Bilgileriniz, sizi yönlendiren iş ortağımızla yalnızca yönlendirme ve hak ediş takibi için gerekli olduğu ölçüde (adınızın kısaltması ve süreç durumu) paylaşılır; başka üçüncü kişilere aktarılmaz.")}
                 </p>
-                <p className="m-0">Kanunun 11. maddesindeki haklarınızı (bilgi talep etme, düzeltme, silme vb.) kliniğimize başvurarak kullanabilirsiniz.</p>
+                <p className="m-0">{cevir("Kanunun 11. maddesindeki haklarınızı (bilgi talep etme, düzeltme, silme vb.) kliniğimize başvurarak kullanabilirsiniz.")}</p>
               </div>
             )}
           </div>
 
           {hata && (
             <p role="alert" className="errm m-0">
-              {hata}
+              {cevir(hata)}
             </p>
           )}
           <button className="btn btn-p w-full justify-center" type="submit" disabled={bekliyor}>
-            {bekliyor ? "Gönderiliyor…" : "Başvurumu Gönder"}
+            {cevir(bekliyor ? "Gönderiliyor…" : "Başvurumu Gönder")}
           </button>
         </form>
       )}

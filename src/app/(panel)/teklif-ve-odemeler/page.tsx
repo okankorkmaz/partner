@@ -4,8 +4,9 @@ import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { gunKodu, suAn } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
 import { TeklifListesi, type TeklifSatiri, type Surum } from "./TeklifListesi";
+import { cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Teklifler ve Ödemeler" };
+export const generateMetadata = () => ({ title: cevir("Teklifler ve Ödemeler") });
 
 export default async function Teklifler() {
   const profil = await oturumProfili();

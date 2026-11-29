@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { KimlikKart, SureDolduSimgesi } from "@/components/kimlik/KimlikKart";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { YeniSifreFormu } from "./YeniSifreFormu";
+import { cevir } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Yeni Şifre Belirleme" };
+export const generateMetadata = () => ({ title: cevir("Yeni Şifre Belirleme") });
 
 export default async function SifreYenile({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
   const { t } = await searchParams;
@@ -23,15 +23,15 @@ export default async function SifreYenile({ searchParams }: { searchParams: Prom
         <div role="alert" className="text-center">
           <SureDolduSimgesi />
           <h1 className="h-baslik m-0 mb-2 text-[22px] font-extrabold">
-            {t ? "Bağlantının süresi doldu" : "Yenileme bağlantısı gerekli"}
+            {cevir(t ? "Bağlantının süresi doldu" : "Yenileme bağlantısı gerekli")}
           </h1>
           <p className="m-0 mb-6 text-sm leading-relaxed text-soluk">
-            {t
+            {cevir(t
               ? "Şifre yenileme bağlantıları 24 saat geçerlidir ve bir kez kullanılabilir. Yeni bir talep oluşturun."
-              : "Yöneticinizin sizinle paylaştığı kişisel şifre yenileme bağlantısını açın veya yeni bir talep oluşturun."}
+              : "Yöneticinizin sizinle paylaştığı kişisel şifre yenileme bağlantısını açın veya yeni bir talep oluşturun.")}
           </p>
           <Link className="btn btn-p btn-tam" href="/sifremi-unuttum">
-            Yeni Talep Oluştur
+            {cevir("Yeni Talep Oluştur")}
           </Link>
         </div>
       )}

@@ -9,6 +9,7 @@ import { Cekmece, Pencere, useBilgi } from "@/components/pencere";
 import { asamaSinifi, odemeNo, tarih, tl } from "@/lib/etiketler";
 import { BosDurum } from "@/components/ui";
 import { DurumPenceresi, ILLER, KomisyonAlanlari, komisyonHatalari, type KomisyonGirdisi } from "../Formlar";
+import { cevir } from "@/lib/i18n";
 
 type OrtakForm = {
   id: string;
@@ -54,14 +55,14 @@ export function DetayIslemleri({
     <div className="flex flex-wrap gap-2.5">
       <button className="btn btn-s" type="button" onClick={() => setAcik("duzenle")}>
         <Pencil />
-        Düzenle
+        {cevir("Düzenle")}
       </button>
       <button className="btn btn-s" type="button" onClick={() => setAcik("durum")}>
-        Durumu Değiştir
+        {cevir("Durumu Değiştir")}
       </button>
       <button className="btn btn-p" type="button" onClick={() => setAcik("odeme")}>
         <Wallet />
-        Komisyon Ödemesi Kaydet
+        {cevir("Komisyon Ödemesi Kaydet")}
       </button>
       {acik === "durum" && <DurumPenceresi ortak={ortak} kapat={() => setAcik(null)} bitti={bitti} />}
       {acik === "duzenle" && <DuzenleCekmecesi ortak={ortak} yoneticiler={yoneticiler} kapat={() => setAcik(null)} bitti={bitti} />}
@@ -78,7 +79,7 @@ function DuzenleCekmecesi({ ortak, yoneticiler, kapat, bitti }: { ortak: OrtakFo
   const alan = (k: keyof OrtakForm, ad: string, zorunlu = false, tip = "text") => (
     <div>
       <label className="lbl" htmlFor={`od-${k}`}>
-        {ad} {zorunlu && <span className="req">*</span>}
+        {cevir(ad)} {zorunlu && <span className="req">*</span>}
       </label>
       <input id={`od-${k}`} className="inp" type={tip} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
     </div>
@@ -104,10 +105,10 @@ function DuzenleCekmecesi({ ortak, yoneticiler, kapat, bitti }: { ortak: OrtakFo
       altKisim={
         <>
           <button className="btn btn-s" type="button" onClick={kapat}>
-            Vazgeç
+            {cevir("Vazgeç")}
           </button>
           <button className="btn btn-p" type="submit" disabled={bekliyor}>
-            Değişiklikleri Kaydet
+            {cevir("Değişiklikleri Kaydet")}
           </button>
         </>
       }
@@ -121,12 +122,12 @@ function DuzenleCekmecesi({ ortak, yoneticiler, kapat, bitti }: { ortak: OrtakFo
       <div className="grid grid-cols-2 gap-3.5">
         <div>
           <label className="lbl" htmlFor="od-sehir">
-            İl
+            {cevir("İl")}
           </label>
           <select id="od-sehir" className="inp" value={f.sehir} onChange={(e) => setF({ ...f, sehir: e.target.value })}>
-            <option value="">Seçin</option>
+            <option value="">{cevir("Seçin")}</option>
             {[...new Set([...(f.sehir ? [f.sehir] : []), ...ILLER])].map((i) => (
-              <option key={i}>{i}</option>
+              <option key={i}>{cevir(i)}</option>
             ))}
           </select>
         </div>
@@ -139,24 +140,24 @@ function DuzenleCekmecesi({ ortak, yoneticiler, kapat, bitti }: { ortak: OrtakFo
       </div>
       <div>
         <label className="lbl" htmlFor="od-sorumlu">
-          Sorumlu yönetici
+          {cevir("Sorumlu yönetici")}
         </label>
         <select id="od-sorumlu" className="inp" value={f.sorumlu_id} onChange={(e) => setF({ ...f, sorumlu_id: e.target.value })}>
-          <option value="">Seçilmedi</option>
+          <option value="">{cevir("Seçilmedi")}</option>
           {yoneticiler.map((y) => (
             <option key={y.id} value={y.id}>
-              {y.ad_soyad}
+              {cevir(y.ad_soyad)}
             </option>
           ))}
         </select>
       </div>
       <div className="flex items-center gap-2 rounded-[10px] bg-[#F8F9FB] px-3 py-2.5 text-[13px] text-ikincil">
         <Lock className="h-4 w-4 flex-none" />
-        Komisyon bilgileri bu formdan değiştirilemez. Komisyon sekmesinden yeni anlaşma oluşturun.
+        {cevir("Komisyon bilgileri bu formdan değiştirilemez. Komisyon sekmesinden yeni anlaşma oluşturun.")}
       </div>
       {hata && (
         <p role="alert" className="errm m-0">
-          {hata}
+          {cevir(hata)}
         </p>
       )}
     </Cekmece>
@@ -199,57 +200,57 @@ function OdemePenceresi({ ortak, odenebilir, bugun, kapat, bitti }: { ortak: str
               <label key={h.id} className="flex cursor-pointer items-center gap-3 border-b border-cizgi-acik px-3.5 py-3 text-sm">
                 <input type="checkbox" checked={secili.has(h.id)} onChange={() => degistir(h.id)} className="h-[18px] w-[18px] flex-none accent-lacivert-900" />
                 <span className="min-w-0 flex-1">
-                  <strong>{h.ad}</strong>
+                  <strong>{cevir(h.ad)}</strong>
                   <span className="block text-xs text-soluk">
-                    {h.satis ? tarih(h.satis) : "—"} · {h.anlasma}
+                    {cevir(h.satis ? tarih(h.satis) : "—")} · {cevir(h.anlasma)}
                   </span>
                 </span>
-                <strong className="tabular-nums">{tl(h.tutar)}</strong>
+                <strong className="tabular-nums">{cevir(tl(h.tutar))}</strong>
               </label>
             ))}
             <div className="flex justify-between bg-[#F8F9FB] px-3.5 py-3 text-sm">
-              <span>Toplam</span>
-              <strong className="tabular-nums">{tl(toplam)}</strong>
+              <span>{cevir("Toplam")}</span>
+              <strong className="tabular-nums">{cevir(tl(toplam))}</strong>
             </div>
           </div>
         )}
         <div className="grid grid-cols-2 gap-3.5">
           <div>
             <label className="lbl" htmlFor="od-yontem">
-              Ödeme yöntemi <span className="req">*</span>
+              {cevir("Ödeme yöntemi ")}<span className="req">*</span>
             </label>
             <select id="od-yontem" className="inp" value={yontem} onChange={(e) => setYontem(e.target.value)}>
-              <option>Havale / EFT</option>
-              <option>Nakit</option>
+              <option>{cevir("Havale / EFT")}</option>
+              <option>{cevir("Nakit")}</option>
             </select>
           </div>
           <div>
             <label className="lbl" htmlFor="od-tarih">
-              Ödeme tarihi <span className="req">*</span>
+              {cevir("Ödeme tarihi ")}<span className="req">*</span>
             </label>
             <input id="od-tarih" className="inp" type="date" value={gun} onChange={(e) => setGun(e.target.value)} />
           </div>
         </div>
         <div>
           <label className="lbl" htmlFor="od-aciklama">
-            Dekont / açıklama
+            {cevir("Dekont / açıklama")}
           </label>
-          <input id="od-aciklama" className="inp" placeholder="Örn. dekont numarası" value={aciklama} onChange={(e) => setAciklama(e.target.value)} />
+          <input id="od-aciklama" className="inp" placeholder={cevir("Örn. dekont numarası")} value={aciklama} onChange={(e) => setAciklama(e.target.value)} />
         </div>
-        {odenebilir.length > 0 && secili.size === 0 && <p className="errm m-0">En az bir hak ediş seçin.</p>}
+        {odenebilir.length > 0 && secili.size === 0 && <p className="errm m-0">{cevir("En az bir hak ediş seçin.")}</p>}
         {hata && (
           <p role="alert" className="errm m-0">
-            {hata}
+            {cevir(hata)}
           </p>
         )}
-        <p className="hint m-0">Ödeme kaydı başka bir yöneticinin onayından sonra “Ödendi” olur ve iş ortağına bildirilir.</p>
+        <p className="hint m-0">{cevir("Ödeme kaydı başka bir yöneticinin onayından sonra “Ödendi” olur ve iş ortağına bildirilir.")}</p>
       </form>
       <div className="flex justify-end gap-2.5 py-5">
         <button className="btn btn-s" type="button" onClick={kapat}>
-          Vazgeç
+          {cevir("Vazgeç")}
         </button>
         <button className="btn btn-p" type="submit" form="odeme-formu" disabled={secili.size === 0 || !gun || bekliyor}>
-          Onaya Gönder
+          {cevir("Onaya Gönder")}
         </button>
       </div>
     </Pencere>
@@ -280,37 +281,37 @@ export function SubeEkleDugmesi({ ortak }: { ortak: string }) {
     <>
       <button className="btn btn-s btn-sm" type="button" onClick={() => setAcik(true)}>
         <Plus />
-        Şube Ekle
+        {cevir("Şube Ekle")}
       </button>
       <Pencere acik={acik} kapat={() => setAcik(false)} baslik="Şube ekle" aciklama="Şubeden gelen yönlendirmeler ayrı izlenir; komisyon iş ortağına ödenir.">
         <form id="sube-formu" onSubmit={kaydet} noValidate className="flex flex-col gap-3.5">
           <div>
             <label className="lbl" htmlFor="sb-ad">
-              Şube adı <span className="req">*</span>
+              {cevir("Şube adı ")}<span className="req">*</span>
             </label>
             <input id="sb-ad" className="inp" aria-invalid={denendi && !f.ad.trim()} value={f.ad} onChange={(e) => setF({ ...f, ad: e.target.value })} />
-            {denendi && !f.ad.trim() && <p className="errm">Şube adı zorunludur.</p>}
+            {denendi && !f.ad.trim() && <p className="errm">{cevir("Şube adı zorunludur.")}</p>}
           </div>
           <div>
             <label className="lbl" htmlFor="sb-adres">
-              Adres
+              {cevir("Adres")}
             </label>
             <input id="sb-adres" className="inp" value={f.adres} onChange={(e) => setF({ ...f, adres: e.target.value })} />
           </div>
           <div>
             <label className="lbl" htmlFor="sb-sorumlu">
-              Şube sorumlusu
+              {cevir("Şube sorumlusu")}
             </label>
             <input id="sb-sorumlu" className="inp" value={f.sorumlu} onChange={(e) => setF({ ...f, sorumlu: e.target.value })} />
           </div>
-          {hata && <p className="errm m-0">{hata}</p>}
+          {hata && <p className="errm m-0">{cevir(hata)}</p>}
         </form>
         <div className="flex justify-end gap-2.5 py-5">
           <button className="btn btn-s" type="button" onClick={() => setAcik(false)}>
-            Vazgeç
+            {cevir("Vazgeç")}
           </button>
           <button className="btn btn-p" type="submit" form="sube-formu" disabled={bekliyor}>
-            Şubeyi Kaydet
+            {cevir("Şubeyi Kaydet")}
           </button>
         </div>
       </Pencere>
@@ -342,28 +343,27 @@ export function YeniAnlasmaDugmesi({ ortak, gecerliNo, bugun }: { ortak: string;
   return (
     <>
       <button className="btn btn-s mt-4" type="button" onClick={() => setAcik(true)}>
-        Yeni Komisyon Anlaşması
+        {cevir("Yeni Komisyon Anlaşması")}
       </button>
       <Pencere acik={acik} kapat={() => setAcik(false)} genislik={520} baslik="Yeni komisyon anlaşması">
         <form id="anlasma-formu" onSubmit={kaydet} noValidate className="flex flex-col gap-4">
           <div className="uyari-b uyari">
-            {gecerliNo ? `Geçerli anlaşma (${gecerliNo}) başlangıç tarihinden bir gün önce kapanır ve geçmişte saklanır.` : "Anlaşma seçilen tarihte yürürlüğe girer."} Önceki satışların
-            hak edişleri değişmez.
+            {cevir("{0} Önceki satışların hak edişleri değişmez.", gecerliNo ? `Geçerli anlaşma (${gecerliNo}) başlangıç tarihinden bir gün önce kapanır ve geçmişte saklanır.` : "Anlaşma seçilen tarihte yürürlüğe girer.")}
           </div>
           <KomisyonAlanlari k={k} setK={setK} denendi={denendi} bugun={bugun} onek="ya" />
-          <p className="hint m-0">Bugünden önceki bir tarih seçilemez.</p>
+          <p className="hint m-0">{cevir("Bugünden önceki bir tarih seçilemez.")}</p>
           {hata && (
             <p role="alert" className="errm m-0">
-              {hata}
+              {cevir(hata)}
             </p>
           )}
         </form>
         <div className="flex justify-end gap-2.5 py-5">
           <button className="btn btn-s" type="button" onClick={() => setAcik(false)}>
-            Vazgeç
+            {cevir("Vazgeç")}
           </button>
           <button className="btn btn-p" type="submit" form="anlasma-formu" disabled={bekliyor}>
-            Anlaşmayı Oluştur
+            {cevir("Anlaşmayı Oluştur")}
           </button>
         </div>
       </Pencere>
@@ -391,14 +391,14 @@ export function OdemeOnayDugmeleri({ ortak, odeme, no, kendi }: { ortak: string;
       router.refresh();
       bilgi.goster(onay ? `${no} onaylandı.` : `${no} reddedildi.`);
     });
-  if (kendi) return <span className="text-xs text-soluk">Başka bir yönetici onaylar</span>;
+  if (kendi) return <span className="text-xs text-soluk">{cevir("Başka bir yönetici onaylar")}</span>;
   return (
     <span className="inline-flex gap-1.5">
       <button className="btn btn-t btn-sm" type="button" onClick={() => setRet(true)} disabled={bekliyor}>
-        Reddet
+        {cevir("Reddet")}
       </button>
       <button className="btn btn-p btn-sm" type="button" onClick={() => yap(true)} disabled={bekliyor}>
-        Onayla
+        {cevir("Onayla")}
       </button>
       <Pencere
         acik={ret}
@@ -408,19 +408,19 @@ export function OdemeOnayDugmeleri({ ortak, odeme, no, kendi }: { ortak: string;
         altKisim={
           <>
             <button className="btn btn-s" type="button" onClick={() => setRet(false)}>
-              Vazgeç
+              {cevir("Vazgeç")}
             </button>
             <button className="btn btn-d" type="button" disabled={!gerekce.trim() || bekliyor} onClick={() => yap(false)}>
-              Reddet
+              {cevir("Reddet")}
             </button>
           </>
         }
       >
         <label className="lbl" htmlFor={`ret-${odeme}`}>
-          Ret gerekçesi <span className="req">*</span>
+          {cevir("Ret gerekçesi ")}<span className="req">*</span>
         </label>
         <textarea id={`ret-${odeme}`} className="inp" value={gerekce} onChange={(e) => setGerekce(e.target.value)} />
-        {hata && <p className="errm">{hata}</p>}
+        {hata && <p className="errm">{cevir(hata)}</p>}
       </Pencere>
       {bilgi.bilesen}
     </span>
@@ -436,7 +436,7 @@ export function ItirazDugmesi({ ortak, komisyon, ad }: { ortak: string; komisyon
   return (
     <>
       <button className="btn btn-s btn-sm" type="button" onClick={() => setAcik(true)}>
-        Sonuçlandır
+        {cevir("Sonuçlandır")}
       </button>
       <Pencere
         acik={acik}
@@ -446,7 +446,7 @@ export function ItirazDugmesi({ ortak, komisyon, ad }: { ortak: string; komisyon
         altKisim={
           <>
             <button className="btn btn-s" type="button" onClick={() => setAcik(false)}>
-              Vazgeç
+              {cevir("Vazgeç")}
             </button>
             <button
               className="btn btn-p"
@@ -461,16 +461,16 @@ export function ItirazDugmesi({ ortak, komisyon, ad }: { ortak: string; komisyon
                 })
               }
             >
-              Sonucu Kaydet
+              {cevir("Sonucu Kaydet")}
             </button>
           </>
         }
       >
         <label className="lbl" htmlFor={`it-${komisyon}`}>
-          Sonuç <span className="req">*</span>
+          {cevir("Sonuç ")}<span className="req">*</span>
         </label>
-        <textarea id={`it-${komisyon}`} className="inp" value={sonuc} onChange={(e) => setSonuc(e.target.value)} placeholder="Örn. Tutar anlaşmaya uygun, itiraz reddedildi." />
-        {hata && <p className="errm">{hata}</p>}
+        <textarea id={`it-${komisyon}`} className="inp" value={sonuc} onChange={(e) => setSonuc(e.target.value)} placeholder={cevir("Örn. Tutar anlaşmaya uygun, itiraz reddedildi.")} />
+        {hata && <p className="errm">{cevir(hata)}</p>}
       </Pencere>
     </>
   );
@@ -498,21 +498,21 @@ export function YonlendirmeTablosu({ satirlar, bugun }: { satirlar: Yonlendirme[
     <section className="card overflow-hidden">
       <div className="flex flex-wrap items-center gap-2.5 border-b border-cizgi px-4 py-3.5">
         <label htmlFor="yf" className="sr-only-tr">
-          Sonuç
+          {cevir("Sonuç")}
         </label>
         <select id="yf" className="inp w-auto min-w-[200px]" value={sonuc} onChange={(e) => setSonuc(e.target.value)}>
-          <option value="">Tüm yönlendirmeler</option>
-          <option value="devam">Devam ediyor</option>
-          <option value="satis">Satışa döndü</option>
-          <option value="kayip">Sonuçlanmadı</option>
+          <option value="">{cevir("Tüm yönlendirmeler")}</option>
+          <option value="devam">{cevir("Devam ediyor")}</option>
+          <option value="satis">{cevir("Satışa döndü")}</option>
+          <option value="kayip">{cevir("Sonuçlanmadı")}</option>
         </select>
-        <select className="inp w-auto min-w-[150px]" aria-label="Dönem" value={donem} onChange={(e) => setDonem(e.target.value)}>
-          <option value="3ay">Son 3 ay</option>
-          <option value="yil">Bu yıl</option>
-          <option value="tum">Tüm zamanlar</option>
+        <select className="inp w-auto min-w-[150px]" aria-label={cevir("Dönem")} value={donem} onChange={(e) => setDonem(e.target.value)}>
+          <option value="3ay">{cevir("Son 3 ay")}</option>
+          <option value="yil">{cevir("Bu yıl")}</option>
+          <option value="tum">{cevir("Tüm zamanlar")}</option>
         </select>
         <span className="flex-1" />
-        <span className="max-w-[440px] text-xs text-soluk">İlk kaynak ilişkisi değiştirilemez; müşteri başka kanaldan dönse de yönlendirme bu iş ortağında kalır.</span>
+        <span className="max-w-[440px] text-xs text-soluk">{cevir("İlk kaynak ilişkisi değiştirilemez; müşteri başka kanaldan dönse de yönlendirme bu iş ortağında kalır.")}</span>
       </div>
       {gorunen.length === 0 ? (
         <BosDurum baslik="Bu filtreyle yönlendirme yok" aciklama="Dönemi veya sonuç filtresini değiştirin." />
@@ -521,13 +521,13 @@ export function YonlendirmeTablosu({ satirlar, bugun }: { satirlar: Yonlendirme[
           <table className="tb">
             <thead>
               <tr>
-                <th>Müşteri</th>
-                <th>Şube</th>
-                <th>Yönlendirme tarihi</th>
-                <th>Satış aşaması</th>
-                <th>Sorumlu</th>
-                <th className="num">Komisyon</th>
-                <th>Komisyon durumu</th>
+                <th>{cevir("Müşteri")}</th>
+                <th>{cevir("Şube")}</th>
+                <th>{cevir("Yönlendirme tarihi")}</th>
+                <th>{cevir("Satış aşaması")}</th>
+                <th>{cevir("Sorumlu")}</th>
+                <th className="num">{cevir("Komisyon")}</th>
+                <th>{cevir("Komisyon durumu")}</th>
               </tr>
             </thead>
             <tbody>
@@ -535,22 +535,22 @@ export function YonlendirmeTablosu({ satirlar, bugun }: { satirlar: Yonlendirme[
                 <tr key={r.id}>
                   <td>
                     <Link href={`/musteriler/${r.id}`} className="font-semibold">
-                      {r.ad}
+                      {cevir(r.ad)}
                     </Link>
                   </td>
-                  <td>{r.sube}</td>
-                  <td>{tarih(r.tarih)}</td>
-                  <td>{r.asama ? <span className={`tag ${asamaSinifi(r.sira, (r.sira ?? 0) >= 13 ? "kayip" : null)}`}>{r.asama}</span> : "—"}</td>
-                  <td className={r.sorumlu ? "" : "text-silik"}>{r.sorumlu ?? "Ortak havuzda"}</td>
-                  <td className="num font-semibold">{r.komisyon != null ? tl(r.komisyon) : "—"}</td>
-                  <td>{r.komisyonDurum ? <span className={`tag ${r.komisyonDurum[1]}`}>{r.komisyonDurum[0]}</span> : <span className="tag t-gray">—</span>}</td>
+                  <td>{cevir(r.sube)}</td>
+                  <td>{cevir(tarih(r.tarih))}</td>
+                  <td>{r.asama ? <span className={`tag ${asamaSinifi(r.sira, (r.sira ?? 0) >= 13 ? "kayip" : null)}`}>{cevir(r.asama)}</span> : "—"}</td>
+                  <td className={r.sorumlu ? "" : "text-silik"}>{cevir(r.sorumlu ?? "Ortak havuzda")}</td>
+                  <td className="num font-semibold">{cevir(r.komisyon != null ? tl(r.komisyon) : "—")}</td>
+                  <td>{r.komisyonDurum ? <span className={`tag ${r.komisyonDurum[1]}`}>{cevir(r.komisyonDurum[0])}</span> : <span className="tag t-gray">—</span>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      <div className="px-4 py-3 text-[13px] text-soluk">{gorunen.length} yönlendirme gösteriliyor</div>
+      <div className="px-4 py-3 text-[13px] text-soluk">{cevir("{0} yönlendirme gösteriliyor", gorunen.length)}</div>
     </section>
   );
 }

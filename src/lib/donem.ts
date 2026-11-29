@@ -1,4 +1,5 @@
 import { AY_ADLARI } from "./etiketler";
+import { cevir } from "@/lib/i18n";
 
 export const DONEM_ADI: Record<string, string> = {
   "bu-ay": "bu ay",
@@ -26,9 +27,9 @@ export function donemHesapla(anahtar: string, simdi: number) {
   const bd = bas.getUTCDate();
   const metin =
     by === y && bm === m - 1
-      ? `${bd}–${d} ${AY_ADLARI[m - 1]} ${y}`
+      ? `${bd}–${d} ${cevir(AY_ADLARI[m - 1])} ${y}`
       : by === y
-        ? `${bd} ${AY_ADLARI[bm]} – ${d} ${AY_ADLARI[m - 1]} ${y}`
-        : `${bd} ${AY_ADLARI[bm]} ${by} – ${d} ${AY_ADLARI[m - 1]} ${y}`;
+        ? `${bd} ${cevir(AY_ADLARI[bm])} – ${d} ${cevir(AY_ADLARI[m - 1])} ${y}`
+        : `${bd} ${cevir(AY_ADLARI[bm])} ${by} – ${d} ${cevir(AY_ADLARI[m - 1])} ${y}`;
   return { baslangic: bas.toISOString().slice(0, 10), metin };
 }

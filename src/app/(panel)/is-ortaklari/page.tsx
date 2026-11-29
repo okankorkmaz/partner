@@ -4,8 +4,9 @@ import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { gunKodu, suAn } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
 import { OrtakListesi, type OrtakSatiri } from "./OrtakListesi";
+import { cevir } from "@/lib/i18n";
 
-export const metadata = { title: "Berberler / İş Ortakları" };
+export const generateMetadata = () => ({ title: cevir("Berberler / İş Ortakları") });
 
 export default async function IsOrtaklari({ searchParams }: { searchParams: Promise<{ yeni?: string }> }) {
   const p = await searchParams;
