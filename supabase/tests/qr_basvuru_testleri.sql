@@ -54,19 +54,26 @@ begin
   end;
   assert (qr_basvuru('yanlis', 'Ayşe Kaya', '0532 111 22 33', p_kvkk => true) ->> 'durum') = 'gecersiz_kod';
 
-  r := qr_basvuru(k, '  Ayşe   Kaya ', '0532 111 22 33', 'Saç ekimi', 'Hemen', 'Akşam arayın', true, '1.1.1.1');
-  assert r ->> 'durum' = 'alindi', r::text;
+  r := qr_basvuru(k, '  Ayşe   Kaya ', '0532 111 22 33', 'Saç ekimi', 'uc_ay', 'Akşam arayın', true, '1.1.1.1',
+                  p_cinsiyet => 'erkek', p_derece => '4', p_sure => 3::smallint);
+  assert r ->> 'durum' = 'alindi' and r ? 'id', r::text;
   select * into m from musteriler where telefon_norm = telefon_normallestir('05321112233');
   assert m.ad_soyad = 'Ayşe Kaya' and m.kaynak = 'berber' and m.qr_basvurusu and m.kvkk_onay_tarihi is not null;
   assert m.is_ortagi_id = (select id from is_ortaklari where yonlendirme_kodu = k), 'iş ortağına bağlı olmalı';
   assert m.sorumlu_id is null, 'havuza düşmeli';
+  assert m.cinsiyet = 'erkek' and m.sac_dokulme_derecesi = '4' and m.dokulme_suresi_yil = 3 and m.islem_zamani = 'uc_ay', 'analiz alanları';
+  assert (qr_basvuru(k, 'Kadın Aday', '05447770000', p_kvkk => true, p_ip => '5.5.5.5', p_cinsiyet => 'kadin', p_derece => 'Ludwig 2') ->> 'durum') = 'alindi';
+  assert (select sac_dokulme_derecesi from musteriler where ad_soyad = 'Kadın Aday') = 'Ludwig 2';
+  assert (qr_basvuru(k, 'Hatalı Derece', '05447770001', p_kvkk => true, p_ip => '5.5.5.5', p_derece => '<script>') ->> 'durum') = 'alindi';
+  assert (select sac_dokulme_derecesi from musteriler where ad_soyad = 'Hatalı Derece') is null;
   assert (select count(*) from satis_surecleri where musteri_id = m.id) = 1, 'süreç açılmalı';
   assert (select count(*) from musteri_notlari where musteri_id = m.id and metin like '%Akşam arayın%') = 1;
-  assert (select count(*) from bildirimler where baslik = 'Yeni müşteri adayı havuza düştü') = 1, 'satışçıya bildirim';
+  assert (select count(*) from bildirimler where baslik = 'Yeni müşteri adayı havuza düştü') = 3, 'satışçıya bildirim';
 
   -- Mükerrer: yeni kayıt açılmaz ama sonuç aynı görünür
   assert (qr_basvuru(k, 'Başka Ad', '05321112233', p_kvkk => true, p_ip => '2.2.2.2') ->> 'durum') = 'alindi';
-  assert (select count(*) from musteriler) = 1, 'mükerrer kayıt açılmamalı';
+  assert (select count(*) from musteriler) = 3, 'mükerrer kayıt açılmamalı';
+  assert not ((qr_basvuru(k, 'Başka Ad', '05321112233', p_kvkk => true, p_ip => '2.2.2.2')) ? 'id'), 'mükerrerde kimlik dönmemeli';
 
   -- Aynı IP saatte 5 başvuru
   for i in 1..4 loop
@@ -99,7 +106,7 @@ do $$
 declare r jsonb; eski text := current_setting('test.kod'); yeni text;
 begin
   r := ortak_yonlendirmeleri(null);
-  assert (r ->> 'toplam')::int = 6 and (r ->> 'qr')::int = 6, r::text;
+  assert (r ->> 'toplam')::int = 8 and (r ->> 'qr')::int = 8, r::text;
   assert (r -> 'liste' -> 0 ->> 'ortak') = 'Makas Berber';
   yeni := yonlendirme_kodu_yenile((select id from is_ortaklari limit 1));
   assert yeni <> eski;
