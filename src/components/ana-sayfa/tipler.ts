@@ -31,6 +31,13 @@ export interface PersonelOzeti {
   is_ortaklari: { id: string; ad: string; yonlendirme: number; satis: number; bekleyen_komisyon: number }[] | null;
 }
 
+/** Yönetici ana sayfası: hangi iş ortağı hangi müşteriyi yönlendirdi */
+export interface OrtakYonlendirmeleri {
+  toplam: number;
+  qr: number;
+  liste: { id: string; musteri_no: number; ad_soyad: string; created_at: string; qr: boolean; is_ortagi_id: string; ortak: string; sorumlu: string | null; asama: string | null }[];
+}
+
 export interface BerberOzeti {
   rol: "berber";
   kartlar: {

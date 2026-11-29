@@ -11,7 +11,7 @@ import { BerberPaneli } from "@/components/ana-sayfa/BerberPaneli";
 import { IsOrtagiPaneli, type IsOrtagiPaneliVeri } from "@/components/ana-sayfa/IsOrtagiPaneli";
 import { MusteriPaneli } from "@/components/ana-sayfa/MusteriPaneli";
 import { DonemSecici } from "@/components/ana-sayfa/DonemSecici";
-import type { AnaSayfaOzeti, PersonelOzeti } from "@/components/ana-sayfa/tipler";
+import type { AnaSayfaOzeti, OrtakYonlendirmeleri, PersonelOzeti } from "@/components/ana-sayfa/tipler";
 
 export default async function AnaSayfa({ searchParams }: { searchParams: Promise<{ donem?: string }> }) {
   const { donem: d } = await searchParams;
@@ -20,9 +20,11 @@ export default async function AnaSayfa({ searchParams }: { searchParams: Promise
   const { baslangic, metin } = donemHesapla(donem, simdi);
   const supabase = await supabaseSunucu();
   // Profil ve özet sırayla değil aynı anda istenir (her sunucu turu beklemeyi uzatır).
-  const [profil, { data, error }] = await Promise.all([
+  const [profil, { data, error }, yonlendirme] = await Promise.all([
     oturumProfili(),
     supabase.rpc("ana_sayfa_ozeti", { p_baslangic: baslangic }),
+    // Yalnızca yöneticiler görür; diğer rollerde yetki hatası döner ve yok sayılır.
+    supabase.rpc("ortak_yonlendirmeleri", { p_baslangic: baslangic }),
   ]);
   if (profil.rol === "berber") {
     const panel = await supabase.rpc("is_ortagi_paneli");
@@ -77,7 +79,7 @@ export default async function AnaSayfa({ searchParams }: { searchParams: Promise
       ) : bos ? (
         <SistemHazir />
       ) : (
-        <PersonelPaneli ozet={ozet} simdi={simdi} donemAdi={DONEM_ADI[donem]} />
+        <PersonelPaneli ozet={ozet} simdi={simdi} donemAdi={DONEM_ADI[donem]} yonlendirmeler={yonlendirme.error ? null : (yonlendirme.data as OrtakYonlendirmeleri)} />
       )}
     </>
   );
