@@ -15,7 +15,7 @@ export default async function Teklifler() {
   const [liste, surumler, surecler, ayar, onay] = await Promise.all([
     supabase
       .from("teklif_listesi")
-      .select("id, teklif_no, versiyon, musteri_id, ad_soyad, surec_no, paket, normal_fiyat, indirim, son_fiyat, dahil_hizmetler, odeme_secenekleri, gecerlilik, notlar, durum, olusturan_id, hazirlayan, created_at, guncellendi")
+      .select("id, teklif_no, versiyon, musteri_id, ad_soyad, surec_no, paket, normal_fiyat, indirim, son_fiyat, dahil_hizmetler, odeme_secenekleri, gecerlilik, notlar, durum, olusturan_id, hazirlayan, created_at, guncellendi, para_birimi, doviz_kuru, tl_karsiligi, islem_fiyati, kalemler")
       .order("teklif_no", { ascending: false })
       .limit(500),
     supabase.from("teklif_surumleri").select("teklif_id, versiyon, ozet, created_at, olusturan:profiller(ad_soyad)").order("versiyon", { ascending: false }).limit(2000),

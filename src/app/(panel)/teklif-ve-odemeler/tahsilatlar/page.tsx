@@ -16,11 +16,11 @@ export default async function TahsilatSayfasi({ searchParams }: { searchParams: 
   const [liste, plan, teklifler, personel] = await Promise.all([
     supabase
       .from("tahsilat_listesi")
-      .select("id, tahsilat_no, tarih, musteri_id, ad_soyad, teklif_id, teklif_no, paket, tur, yontem, tutar, referans, aciklama, durum, ret_gerekcesi, olusturan_id, kaydeden, onaylayan, onay_tarihi, teslim_alan, created_at")
+      .select("id, tahsilat_no, tarih, musteri_id, ad_soyad, teklif_id, teklif_no, paket, tur, yontem, tutar, referans, aciklama, durum, ret_gerekcesi, olusturan_id, kaydeden, onaylayan, onay_tarihi, teslim_alan, created_at, para_birimi, tl_karsiligi")
       .order("tahsilat_no", { ascending: false })
       .limit(1000),
     supabase.from("odeme_plani").select("id, teklif_id, aciklama, tutar, vade, durum").order("vade"),
-    supabase.from("teklif_listesi").select("id, teklif_no, musteri_id, ad_soyad, paket, son_fiyat").eq("durum", "kabul").order("teklif_no", { ascending: false }),
+    supabase.from("teklif_listesi").select("id, teklif_no, musteri_id, ad_soyad, paket, son_fiyat, para_birimi, doviz_kuru").eq("durum", "kabul").order("teklif_no", { ascending: false }),
     supabase.from("profiller").select("id, ad_soyad").eq("aktif", true).in("rol", ["ana_yonetici", "yonetici", "satis_yoneticisi"]).order("ad_soyad"),
   ]);
   if (liste.error) return <HataDurum baslik="Tahsilatlar yüklenemedi" aciklama="Bağlantınızı kontrol edip yeniden deneyin." />;

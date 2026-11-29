@@ -4,8 +4,8 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Download, FileText, Plus, Search } from "lucide-react";
-import { DAHIL_HIZMETLER, ODEME_SECENEKLERI, PAKETLER, TEKLIF_DURUMU, tarih, tarihSaat, teklifNo, tl } from "@/lib/etiketler";
-import { teklifDurum, teklifKaydet, type TeklifGirdisi } from "@/lib/eylemler/teklif";
+import { KALEM_ONERILERI, ODEME_SECENEKLERI, PAKETLER, PARA_BIRIMLERI, paraBicim, TEKLIF_DURUMU, tarih, tarihSaat, teklifNo, tl } from "@/lib/etiketler";
+import { teklifDurum, teklifKaydet, type TeklifGirdisi, type TeklifKalemi } from "@/lib/eylemler/teklif";
 import { csvIndir } from "@/lib/csv";
 import { BosDurum, Kpi, SayfaBasligi } from "@/components/ui";
 import { Cekmece, Pencere, useBilgi } from "@/components/pencere";
@@ -31,6 +31,11 @@ export type TeklifSatiri = {
   hazirlayan: string | null;
   created_at: string;
   guncellendi: string;
+  para_birimi: string;
+  doviz_kuru: number;
+  tl_karsiligi: number;
+  islem_fiyati: number | null;
+  kalemler: { ad: string; detay: string | null; ucret: number }[];
 };
 export type Surum = { versiyon: number; ozet: string; created_at: string; kim: string };
 
@@ -41,6 +46,11 @@ const gunEkle = (gun: string, n: number) => {
   return d.toISOString().slice(0, 10);
 };
 const sayiOku = (s: string) => Number(String(s).replace(/[₺\s.]/g, "").replace(",", ".")) || 0;
+const kurOku = (s: string) => Number(String(s).replace(/\s/g, "").replace(",", ".")) || 0;
+const SIMGE: Record<string, string> = { TRY: "₺", EUR: "€", USD: "$" };
+/** Tutar teklifin para biriminde, kuruşsuz */
+const para = (n: number, pb = "TRY") => paraBicim(Number(n), pb, false);
+const bosKalem = (): TeklifKalemi => ({ ad: "", detay: "", ucret: "0" });
 const paketGrubu = (p: string) => (p.startsWith("FUE") ? "FUE" : p.startsWith("DHI") ? "DHI" : "Sakal / Kaş");
 
 export function TeklifListesi({
@@ -102,7 +112,18 @@ export function TeklifListesi({
     setDenendi(false);
     setHata("");
     setSecili(null);
-    setForm({ musteri_id: "", paket: p, normal: String(f), indirim: "0", dahil: DAHIL_HIZMETLER.slice(0, 3), odeme: ODEME_SECENEKLERI.slice(0, 2), gecerlilik: gunEkle(bugun, gecerlilikGun), notlar: "" });
+    setForm({
+      musteri_id: "",
+      paket: p,
+      normal: String(f),
+      indirim: "0",
+      para_birimi: "TRY",
+      kur: "",
+      kalemler: KALEM_ONERILERI.slice(0, 2).map(([ad, detay]) => ({ ad, detay, ucret: "0" })),
+      odeme: ODEME_SECENEKLERI.slice(0, 2),
+      gecerlilik: gunEkle(bugun, gecerlilikGun),
+      notlar: "",
+    });
   };
   const duzenleAc = (r: TeklifSatiri) => {
     setDenendi(false);
@@ -111,9 +132,13 @@ export function TeklifListesi({
       id: r.id,
       musteri_id: r.musteri_id,
       paket: r.paket,
-      normal: String(Number(r.normal_fiyat)),
+      normal: String(Number(r.islem_fiyati ?? r.normal_fiyat - r.kalemler.reduce((t, k) => t + Number(k.ucret), 0))),
       indirim: String(Number(r.indirim)),
-      dahil: (r.dahil_hizmetler ?? "").split(", ").filter(Boolean),
+      para_birimi: r.para_birimi ?? "TRY",
+      kur: r.para_birimi && r.para_birimi !== "TRY" ? String(Number(r.doviz_kuru)).replace(".", ",") : "",
+      kalemler: r.kalemler.length
+        ? r.kalemler.map((k) => ({ ad: k.ad, detay: k.detay ?? "", ucret: String(Number(k.ucret)) }))
+        : (r.dahil_hizmetler ?? "").split(", ").filter(Boolean).map((ad) => ({ ad, detay: "", ucret: "0" })),
       odeme: (r.odeme_secenekleri ?? "").split(" · ").filter(Boolean),
       gecerlilik: r.gecerlilik ?? gunEkle(bugun, gecerlilikGun),
       notlar: r.notlar ?? "",
@@ -121,15 +146,21 @@ export function TeklifListesi({
   };
 
   const f = form;
-  const normal = f ? sayiOku(f.normal) : 0;
+  const islem = f ? sayiOku(f.normal) : 0;
+  const ekUcret = f ? f.kalemler.filter((k) => k.ad.trim()).reduce((t, k) => t + sayiOku(k.ucret), 0) : 0;
+  const normal = islem + ekUcret;
   const indirim = f ? sayiOku(f.indirim) : 0;
+  const pb = f?.para_birimi ?? "TRY";
+  const kur = f && pb !== "TRY" ? kurOku(f.kur) : 1;
+  const simge = SIMGE[pb] ?? "";
   const son = normal - indirim;
   const oran = normal ? (indirim / normal) * 100 : 0;
   const onayGerekir = oran > esik && !yonetici;
   const formHata = f
     ? {
         musteri: !f.id && !f.musteri_id,
-        normal: normal <= 0,
+        normal: islem <= 0,
+        kur: pb !== "TRY" && kur <= 0,
         indirim: indirim < 0 || indirim >= normal,
         odeme: f.odeme.length === 0,
         gecerlilik: !f.gecerlilik || f.gecerlilik <= bugun,
@@ -169,8 +200,8 @@ export function TeklifListesi({
 
   const disaAktar = () =>
     csvIndir(`teklifler-${bugun}.csv`, [
-      ["Teklif", "Sürüm", "Müşteri", "Paket", "Normal fiyat", "İndirim", "Son fiyat", "Geçerlilik", "Durum", "Hazırlayan"],
-      ...gorunen.map((r) => [teklifNo(r.teklif_no), r.versiyon, r.ad_soyad, r.paket, r.normal_fiyat, r.indirim, r.son_fiyat, r.gecerlilik ? tarih(r.gecerlilik) : "", TEKLIF_DURUMU[r.durum]?.[0], r.hazirlayan]),
+      ["Teklif", "Sürüm", "Müşteri", "Paket", "Para birimi", "Normal fiyat", "İndirim", "Son fiyat", "Kur", "TL karşılığı", "Geçerlilik", "Durum", "Hazırlayan"],
+      ...gorunen.map((r) => [teklifNo(r.teklif_no), r.versiyon, r.ad_soyad, r.paket, r.para_birimi, r.normal_fiyat, r.indirim, r.son_fiyat, r.doviz_kuru, r.tl_karsiligi, r.gecerlilik ? tarih(r.gecerlilik) : "", TEKLIF_DURUMU[r.durum]?.[0], r.hazirlayan]),
     ]);
 
   return (
@@ -189,7 +220,7 @@ export function TeklifListesi({
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3.5">
         <Kpi baslik="Açık teklif" deger={acik.length} alt="sunuldu, yanıt bekleniyor" />
-        <Kpi baslik="Açık teklif toplamı" deger={tl(acik.reduce((t, r) => t + Number(r.son_fiyat), 0))} alt="son fiyat üzerinden" />
+        <Kpi baslik="Açık teklif toplamı" deger={tl(acik.reduce((t, r) => t + Number(r.tl_karsiligi ?? r.son_fiyat), 0))} alt={acik.some((r) => r.para_birimi !== "TRY") ? "son fiyat, dövizler TL karşılığıyla" : "son fiyat üzerinden"} />
         <Kpi baslik="Kabul oranı · bu ay" deger={buAy.length ? `%${Math.round((buAyKabul / buAy.length) * 100)}` : "—"} alt={`${buAy.length} tekliften ${buAyKabul} kabul`} />
         <Kpi baslik="7 gün içinde süresi dolacak" deger={acik.filter(yakinda).length} degerSinif="text-[#9A4A0B]" alt="yenilenmesi gerekebilir" />
       </div>
@@ -263,9 +294,12 @@ export function TeklifListesi({
                           </Link>
                         </td>
                         <td>{r.paket}</td>
-                        <td className="num text-soluk">{tl(Number(r.normal_fiyat))}</td>
-                        <td className="num text-[#166A45]">{Number(r.indirim) ? "−" + tl(Number(r.indirim)) : "—"}</td>
-                        <td className="num font-bold">{tl(Number(r.son_fiyat))}</td>
+                        <td className="num text-soluk">{para(r.normal_fiyat, r.para_birimi)}</td>
+                        <td className="num text-[#166A45]">{Number(r.indirim) ? "−" + para(r.indirim, r.para_birimi) : "—"}</td>
+                        <td className="num font-bold">
+                          {para(r.son_fiyat, r.para_birimi)}
+                          {r.para_birimi !== "TRY" && <div className="text-xs font-normal text-soluk">≈ {tl(Number(r.tl_karsiligi))}</div>}
+                        </td>
                         <td className={yakinda(r) ? "font-bold text-[#9A4A0B]" : ""}>{r.gecerlilik ? tarih(r.gecerlilik) : "—"}</td>
                         <td>
                           <span className={`tag ${cls}`}>{ad}</span>
@@ -346,13 +380,18 @@ export function TeklifListesi({
             <div className="flex flex-wrap items-end justify-between gap-3 rounded-[14px] bg-lacivert-900 px-5 py-[18px] text-white">
               <div>
                 <p className="m-0 text-xs text-[#C8D0E0]">Son fiyat</p>
-                <p className="h-baslik m-0 mt-1 text-[30px] font-extrabold text-[#E2CFA6]">{tl(Number(d.son_fiyat))}</p>
+                <p className="h-baslik m-0 mt-1 text-[30px] font-extrabold text-[#E2CFA6]">{para(d.son_fiyat, d.para_birimi)}</p>
+                {d.para_birimi !== "TRY" && (
+                  <p className="m-0 mt-0.5 text-xs text-[#C8D0E0]">
+                    ≈ {tl(Number(d.tl_karsiligi))} · kur ₺{String(Number(d.doviz_kuru)).replace(".", ",")}
+                  </p>
+                )}
               </div>
               {Number(d.indirim) > 0 && (
                 <div className="text-right text-[13px] text-[#C8D0E0]">
-                  <span className="line-through">{tl(Number(d.normal_fiyat))}</span>
+                  <span className="line-through">{para(d.normal_fiyat, d.para_birimi)}</span>
                   <br />
-                  İndirim {tl(Number(d.indirim))}
+                  İndirim {para(d.indirim, d.para_birimi)}
                 </div>
               )}
             </div>
@@ -366,10 +405,12 @@ export function TeklifListesi({
                 <dt>Paket / hizmet</dt>
                 <dd>{d.paket}</dd>
               </div>
-              <div>
-                <dt>Dahil hizmetler</dt>
-                <dd>{d.dahil_hizmetler || "—"}</dd>
-              </div>
+              {d.kalemler.length === 0 && (
+                <div>
+                  <dt>Dahil hizmetler</dt>
+                  <dd>{d.dahil_hizmetler || "—"}</dd>
+                </div>
+              )}
               <div>
                 <dt>Ödeme seçenekleri</dt>
                 <dd>{d.odeme_secenekleri || "—"}</dd>
@@ -385,6 +426,28 @@ export function TeklifListesi({
                 </div>
               )}
             </dl>
+            {d.kalemler.length > 0 && (
+              <div>
+                <h3 className="m-0 mb-2.5 text-base font-semibold">Paket kalemleri</h3>
+                <ul className="m-0 flex list-none flex-col divide-y divide-cizgi rounded-xl border border-cizgi p-0 text-sm">
+                  {d.kalemler.map((k, i) => (
+                    <li key={i} className="flex items-start justify-between gap-3 px-3.5 py-2.5">
+                      <span>
+                        <strong className="font-semibold">{k.ad}</strong>
+                        {k.detay && <span className="block text-xs text-soluk">{k.detay}</span>}
+                      </span>
+                      <span className={Number(k.ucret) ? "font-semibold" : "text-[#166A45]"}>{Number(k.ucret) ? "+" + para(k.ucret, d.para_birimi) : "Pakete dahil"}</span>
+                    </li>
+                  ))}
+                  {d.islem_fiyati != null && (
+                    <li className="flex justify-between gap-3 bg-[#F8F9FB] px-3.5 py-2.5 text-ikincil">
+                      <span>İşlem fiyatı</span>
+                      <span>{para(d.islem_fiyati, d.para_birimi)}</span>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            )}
             <div>
               <h3 className="m-0 mb-2.5 text-base font-semibold">Sürüm geçmişi</h3>
               <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
@@ -460,7 +523,9 @@ export function TeklifListesi({
                 value={f.paket}
                 onChange={(e) => {
                   const p = PAKETLER.find((x) => x[0] === e.target.value);
-                  setForm({ ...f, paket: e.target.value, normal: p ? String(p[1]) : f.normal });
+                  // Paket fiyatları TL'dir; dövizli teklifte girilen kurla çevrilir.
+                  const yeni = !p ? f.normal : pb === "TRY" ? String(p[1]) : kur > 0 ? String(Math.round(p[1] / kur)) : f.normal;
+                  setForm({ ...f, paket: e.target.value, normal: yeni });
                 }}
               >
                 {!PAKETLER.some((p) => p[0] === f.paket) && <option value={f.paket}>{f.paket}</option>}
@@ -473,14 +538,50 @@ export function TeklifListesi({
             </div>
             <div className="grid grid-cols-2 gap-3.5">
               <div>
+                <label className="lbl" htmlFor="t-para">
+                  Para birimi
+                </label>
+                <select
+                  id="t-para"
+                  className="inp"
+                  value={pb}
+                  onChange={(e) => setForm({ ...f, para_birimi: e.target.value, kur: e.target.value === "TRY" ? "" : f.kur })}
+                >
+                  {PARA_BIRIMLERI.map(([k, ad]) => (
+                    <option key={k} value={k}>
+                      {ad}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {pb !== "TRY" && (
+                <div>
+                  <label className="lbl" htmlFor="t-kur">
+                    Kur (1 {pb} = ? ₺) <span className="req">*</span>
+                  </label>
+                  <input
+                    id="t-kur"
+                    className="inp"
+                    inputMode="decimal"
+                    placeholder="Örn. 37,50"
+                    value={f.kur}
+                    aria-invalid={denendi && formHata.kur}
+                    onChange={(e) => setForm({ ...f, kur: e.target.value })}
+                  />
+                  {denendi && formHata.kur ? <p className="errm">Kur girin.</p> : <p className="hint">Elle girilir; TL karşılığı ve raporlar bu kurla hesaplanır.</p>}
+                </div>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-3.5">
+              <div>
                 <label className="lbl" htmlFor="t-normal">
-                  Normal fiyat (₺) <span className="req">*</span>
+                  İşlem fiyatı ({simge}) <span className="req">*</span>
                 </label>
                 <input id="t-normal" className="inp" inputMode="numeric" value={f.normal} aria-invalid={denendi && formHata.normal} onChange={(e) => setForm({ ...f, normal: e.target.value })} />
               </div>
               <div>
                 <label className="lbl" htmlFor="t-indirim">
-                  İndirim (₺)
+                  İndirim ({simge})
                 </label>
                 <input
                   id="t-indirim"
@@ -493,34 +594,78 @@ export function TeklifListesi({
                 />
               </div>
             </div>
-            {denendi && (formHata.normal || formHata.indirim) && <p className="errm -mt-3">{formHata.normal ? "Normal fiyat girin." : "İndirim normal fiyattan küçük olmalıdır."}</p>}
-            <div className="flex items-center justify-between rounded-xl border border-cizgi bg-[#F8F9FB] px-4 py-3.5">
-              <span className="text-sm text-ikincil">
-                Son fiyat <span className="text-xs">(%{oran.toFixed(1).replace(".", ",")} indirim)</span>
-              </span>
-              <strong className="h-baslik text-[22px] font-extrabold">{tl(Math.max(son, 0))}</strong>
+            {denendi && (formHata.normal || formHata.indirim) && <p className="errm -mt-3">{formHata.normal ? "İşlem fiyatı girin." : "İndirim toplam fiyattan küçük olmalıdır."}</p>}
+            <fieldset className="m-0 border-0 p-0">
+              <legend className="lbl">Paket kalemleri</legend>
+              <div className="flex flex-col gap-2">
+                {f.kalemler.map((k, i) => {
+                  const degis = (y: Partial<TeklifKalemi>) => setForm({ ...f, kalemler: f.kalemler.map((x, j) => (j === i ? { ...x, ...y } : x)) });
+                  return (
+                    <div key={i} className="grid grid-cols-[1fr_1fr_96px_32px] items-center gap-2">
+                      <input
+                        className="inp"
+                        aria-label={`${i + 1}. kalem`}
+                        list="t-kalem-onerileri"
+                        placeholder="Kalem"
+                        value={k.ad}
+                        onChange={(e) => {
+                          const o = KALEM_ONERILERI.find(([ad]) => ad === e.target.value);
+                          degis({ ad: e.target.value, ...(o && !k.detay ? { detay: o[1] } : {}) });
+                        }}
+                      />
+                      <input className="inp" aria-label={`${i + 1}. kalem detayı`} placeholder="Detay (örn. 3 gece)" value={k.detay} onChange={(e) => degis({ detay: e.target.value })} />
+                      <input
+                        className="inp text-right"
+                        aria-label={`${i + 1}. kalem ek ücreti`}
+                        inputMode="numeric"
+                        title="0 ise pakete dahil"
+                        value={k.ucret}
+                        onChange={(e) => degis({ ucret: e.target.value })}
+                      />
+                      <button className="btn btn-t btn-sm btn-ikon" type="button" aria-label={`${i + 1}. kalemi kaldır`} onClick={() => setForm({ ...f, kalemler: f.kalemler.filter((_, j) => j !== i) })}>
+                        ×
+                      </button>
+                    </div>
+                  );
+                })}
+                <datalist id="t-kalem-onerileri">
+                  {KALEM_ONERILERI.map(([ad]) => (
+                    <option key={ad} value={ad} />
+                  ))}
+                </datalist>
+                <div className="flex flex-wrap gap-1.5">
+                  {KALEM_ONERILERI.filter(([ad]) => !f.kalemler.some((k) => k.ad === ad)).map(([ad, detay]) => (
+                    <button key={ad} type="button" className="btn btn-s btn-sm" onClick={() => setForm({ ...f, kalemler: [...f.kalemler, { ad, detay, ucret: "0" }] })}>
+                      + {ad}
+                    </button>
+                  ))}
+                  <button type="button" className="btn btn-t btn-sm" onClick={() => setForm({ ...f, kalemler: [...f.kalemler, bosKalem()] })}>
+                    + Diğer kalem
+                  </button>
+                </div>
+              </div>
+              <p className="hint">Ek ücreti 0 olan kalem pakete dahildir; ücretli kalemler işlem fiyatına eklenir.</p>
+            </fieldset>
+            <div className="flex flex-col gap-1.5 rounded-xl border border-cizgi bg-[#F8F9FB] px-4 py-3.5">
+              {ekUcret > 0 && (
+                <div className="flex justify-between text-[13px] text-ikincil">
+                  <span>İşlem {paraBicim(islem, pb, false)} + ek kalemler {paraBicim(ekUcret, pb, false)}</span>
+                  <span>Toplam {paraBicim(normal, pb, false)}</span>
+                </div>
+              )}
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-ikincil">
+                  Son fiyat <span className="text-xs">(%{oran.toFixed(1).replace(".", ",")} indirim)</span>
+                </span>
+                <strong className="h-baslik text-[22px] font-extrabold">{paraBicim(Math.max(son, 0), pb, false)}</strong>
+              </div>
+              {pb !== "TRY" && kur > 0 && <div className="text-right text-xs text-soluk">≈ {tl(Math.max(son, 0) * kur)}</div>}
             </div>
             {onayGerekir && (
               <div role="alert" className="uyari uyari-y">
                 <strong>%{esik} üzeri indirim yönetici onayı gerektirir.</strong> Teklif “Onay Bekliyor” olarak kaydedilir ve müşteriye sunulamaz.
               </div>
             )}
-            <fieldset className="m-0 border-0 p-0">
-              <legend className="lbl">Dahil hizmetler</legend>
-              <div className="grid grid-cols-2 gap-x-3.5 gap-y-2 text-sm">
-                {DAHIL_HIZMETLER.map((h) => (
-                  <label key={h} className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      className="h-[17px] w-[17px] accent-lacivert-900"
-                      checked={f.dahil.includes(h)}
-                      onChange={(e) => setForm({ ...f, dahil: e.target.checked ? [...f.dahil, h] : f.dahil.filter((x) => x !== h) })}
-                    />
-                    {h}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
             <fieldset className="m-0 border-0 p-0">
               <legend className="lbl">
                 Ödeme seçenekleri <span className="req">*</span>

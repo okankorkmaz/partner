@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, History, Plus, Search, XCircle } from "lucide-react";
 import { asamaDegistir, musteriAra, surecAc } from "@/lib/eylemler/musteri";
-import { asamaRengi, asamaSinifi, KAYNAK_ADI, musteriNo, surecNo, tarihSaat, tl } from "@/lib/etiketler";
+import { asamaRengi, asamaSinifi, KAYNAK_ADI, musteriNo, paraBicim, surecNo, tarihSaat, tl } from "@/lib/etiketler";
 import { Cekmece, Pencere } from "@/components/pencere";
 import { Avatar } from "@/components/ui";
 
@@ -26,6 +26,8 @@ export type SurecKarti = {
   kaynak: string;
   is_ortagi_adi: string | null;
   teklif_tutari: number | null;
+  teklif_para_birimi: string | null;
+  teklif_tl_karsiligi: number | null;
   asama_tarihi: string;
 };
 export type GecmisSatiri = {
@@ -111,7 +113,7 @@ export function SatisPanosu({
       (!ortak || k.is_ortagi_adi === ortak) &&
       (!q || norm(`${k.ad_soyad} ${surecNo(k.surec_no)} ${musteriNo(k.musteri_no)}`).includes(norm(q))),
   );
-  const toplamTeklif = gorunen.filter((k) => k.acik).reduce((t, k) => t + (k.teklif_tutari ?? 0), 0);
+  const toplamTeklif = gorunen.filter((k) => k.acik).reduce((t, k) => t + Number(k.teklif_tl_karsiligi ?? k.teklif_tutari ?? 0), 0);
 
   const tasi = (kart: SurecKarti, hedef: Asama, nedenMetni?: string) => {
     if (kart.asama_id === hedef.id) return;
@@ -227,7 +229,7 @@ export function SatisPanosu({
             <div className="flex min-w-max items-start gap-3">
               {panoAsamalari.map((a) => {
                 const kolon = gorunen.filter((k) => k.asama_id === a.id);
-                const toplam = kolon.reduce((t, k) => t + (k.teklif_tutari ?? 0), 0);
+                const toplam = kolon.reduce((t, k) => t + Number(k.teklif_tl_karsiligi ?? k.teklif_tutari ?? 0), 0);
                 const sicak = uzerinde === a.id && !!surukle;
                 const sonraki = panoAsamalari.find((x) => x.sira === a.sira + 1);
                 return (
@@ -282,7 +284,7 @@ export function SatisPanosu({
                           </div>
                           <div className="mt-1 text-[13px] text-ikincil">{k.hizmet ?? "Hizmet belirtilmedi"}</div>
                           <div className="mt-2 flex items-center justify-between text-[13px]">
-                            <strong>{k.teklif_tutari ? tl(k.teklif_tutari) : <span className="font-normal text-silik">Teklif yok</span>}</strong>
+                            <strong>{k.teklif_tutari ? paraBicim(Number(k.teklif_tutari), k.teklif_para_birimi ?? "TRY", false) : <span className="font-normal text-silik">Teklif yok</span>}</strong>
                             <span className={eski ? "font-semibold text-[#9A4A0B]" : "text-soluk"}>{y}</span>
                           </div>
                           <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-cizgi-acik pt-2.5">
@@ -371,7 +373,7 @@ export function SatisPanosu({
                     <td>
                       <span className={`tag ${asamaSinifi(k.sira, k.grup)}`}>{k.asama_adi}</span>
                     </td>
-                    <td>{k.teklif_tutari ? tl(k.teklif_tutari) : "—"}</td>
+                    <td>{k.teklif_tutari ? paraBicim(Number(k.teklif_tutari), k.teklif_para_birimi ?? "TRY", false) : "—"}</td>
                     <td>{k.sorumlu_adi ?? "—"}</td>
                     <td>{yas(k.asama_tarihi, simdi)[0]}</td>
                     <td>
