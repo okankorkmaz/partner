@@ -5,8 +5,12 @@ import { oturumProfili, PERSONEL_ROLLERI, yoneticiMi } from "@/lib/oturum";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import {
   asamaSinifi,
+  dokulmeSuresiEtiketi,
+  FOTO_ACILARI,
+  FOTO_KOVASI,
   GOREV_DURUMU,
   GORUSME_SONUCU,
+  ISLEM_ZAMANI,
   KAYNAK_ADI,
   MUSTERI_DURUM_ETIKETI,
   ONCELIK,
@@ -14,16 +18,18 @@ import {
   TAHSILAT_DURUMU,
   TEKLIF_DURUMU,
   musteriNo,
+  norwoodEtiketi,
   paraBicim,
   randevuTuruSinifi,
   surecNo,
+  TEKNIK_ADI,
   tarih,
   tarihSaat,
   telefonBicim,
 } from "@/lib/etiketler";
 import { Avatar, BosDurum } from "@/components/ui";
 import { GorevKutusu } from "@/components/ana-sayfa/GorevKutusu";
-import { DetayMenusu, GorevFormu, GorusmeFormu, NotFormu, YeniSurecDugmesi } from "./Formlar";
+import { AdayAnaliziDuzenle, DetayMenusu, GorevFormu, GorusmeFormu, NotFormu, YeniSurecDugmesi } from "./Formlar";
 
 export const metadata = { title: "Müşteri Kartı" };
 
@@ -58,13 +64,16 @@ export default async function MusteriKarti({
   const { data: m } = await supabase.from("musteri_listesi").select("*").eq("id", id).maybeSingle();
   if (!m) notFound();
 
-  const [ek, surecler, asamalar, gorusmeler, notlar, gorevler, randevular, teklifler, tahsilatlar, aktiviteler, asamaGecmisi, etiketler, satiscilar] =
+  const [ek, fotoDosyalari, surecler, asamalar, gorusmeler, notlar, gorevler, randevular, teklifler, tahsilatlar, aktiviteler, asamaGecmisi, etiketler, satiscilar] =
     await Promise.all([
       supabase
         .from("musteriler")
-        .select("durum_gerekcesi, sac_dokulme_derecesi, tercih_edilen_iletisim, dusunulen_tarih, aciklama, ilk_iletisim_tarihi")
+        .select(
+          "durum_gerekcesi, sac_dokulme_derecesi, dokulme_suresi_yil, islem_zamani, tercih_edilen_teknik, ulke, dil, tercih_edilen_iletisim, dusunulen_tarih, aciklama, ilk_iletisim_tarihi",
+        )
         .eq("id", id)
         .single(),
+      supabase.storage.from(FOTO_KOVASI).list(id, { limit: 10 }),
       supabase.from("satis_panosu").select("id, surec_no, hizmet, asama_id, asama_adi, sira, grup, acik, sorumlu_adi, teklif_tutari, teklif_para_birimi, kayip_nedeni, created_at").eq("musteri_id", id).order("created_at", { ascending: false }),
       supabase.from("satis_asamalari").select("id, ad, sira, grup").eq("aktif", true).order("sira"),
       supabase.from("gorusmeler").select("id, tur, tarih, sure_dakika, sonuc, notlar, profiller(ad_soyad)").eq("musteri_id", id).order("tarih", { ascending: false }),
@@ -128,11 +137,29 @@ export default async function MusteriKarti({
   const bilgi = ek.data as {
     durum_gerekcesi: string | null;
     sac_dokulme_derecesi: string | null;
+    dokulme_suresi_yil: number | null;
+    islem_zamani: string | null;
+    tercih_edilen_teknik: string | null;
+    ulke: string | null;
+    dil: string | null;
     tercih_edilen_iletisim: string | null;
     dusunulen_tarih: string | null;
     aciklama: string | null;
     ilk_iletisim_tarihi: string | null;
   } | null;
+
+  // Aday fotoğrafları: gizli kovadan 1 saatlik imzalı bağlantılar
+  const acilar = FOTO_ACILARI.map(([k]) => k);
+  const fotoYollari = (fotoDosyalari.data ?? []).map((d) => d.name).filter((n) => acilar.includes(n));
+  const fotolar: Record<string, string> = {};
+  if (fotoYollari.length) {
+    const { data: imzali } = await supabase.storage
+      .from(FOTO_KOVASI)
+      .createSignedUrls(fotoYollari.map((n) => `${id}/${n}`), 3600);
+    for (const x of imzali ?? []) {
+      if (x.signedUrl && x.path) fotolar[x.path.split("/")[1]] = x.signedUrl;
+    }
+  }
 
   const sonGorusme = gorusmeListesi[0];
   const simdi = new Date().toISOString();
@@ -312,7 +339,27 @@ export default async function MusteriKarti({
               </div>
               <div>
                 <dt>Saç dökülme derecesi</dt>
-                <dd>{bilgi?.sac_dokulme_derecesi ?? "—"}</dd>
+                <dd>{norwoodEtiketi(bilgi?.sac_dokulme_derecesi) ?? "—"}</dd>
+              </div>
+              <div>
+                <dt>Dökülme süresi</dt>
+                <dd>{dokulmeSuresiEtiketi(bilgi?.dokulme_suresi_yil) ?? "—"}</dd>
+              </div>
+              <div>
+                <dt>İşlem zamanı tercihi</dt>
+                <dd>{bilgi?.islem_zamani ? (ISLEM_ZAMANI[bilgi.islem_zamani] ?? bilgi.islem_zamani) : "—"}</dd>
+              </div>
+              <div>
+                <dt>Tercih edilen teknik</dt>
+                <dd>{bilgi?.tercih_edilen_teknik ? (TEKNIK_ADI[bilgi.tercih_edilen_teknik] ?? bilgi.tercih_edilen_teknik) : "—"}</dd>
+              </div>
+              <div>
+                <dt>Ülke</dt>
+                <dd>{bilgi?.ulke ?? "—"}</dd>
+              </div>
+              <div>
+                <dt>İletişim dili</dt>
+                <dd>{bilgi?.dil ?? "—"}</dd>
               </div>
               <div>
                 <dt>Tercih edilen iletişim</dt>
@@ -326,6 +373,40 @@ export default async function MusteriKarti({
               )}
             </dl>
             {bilgi?.aciklama && <p className="m-0 mt-3 text-sm text-ikincil">{bilgi.aciklama}</p>}
+            <div className="mt-4 border-t border-cizgi pt-4">
+              <div className="mb-2.5 flex items-center justify-between gap-3">
+                <h3 className="m-0 text-sm font-semibold">Fotoğraflar</h3>
+                {duzenlenebilir && (
+                  <AdayAnaliziDuzenle
+                    musteriId={id}
+                    fotolar={fotolar}
+                    deger={{
+                      sac_dokulme_derecesi: bilgi?.sac_dokulme_derecesi ?? "",
+                      dokulme_suresi_yil: bilgi?.dokulme_suresi_yil?.toString() ?? "",
+                      islem_zamani: bilgi?.islem_zamani ?? "",
+                      tercih_edilen_teknik: bilgi?.tercih_edilen_teknik ?? "",
+                      ulke: bilgi?.ulke ?? "",
+                      dil: bilgi?.dil ?? "",
+                    }}
+                  />
+                )}
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                {FOTO_ACILARI.map(([aci, ad]) => (
+                  <figure key={aci} className="m-0 flex flex-col gap-1">
+                    {fotolar[aci] ? (
+                      <a href={fotolar[aci]} target="_blank" rel="noreferrer" className="block aspect-square overflow-hidden rounded-[10px] border border-cizgi">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={fotolar[aci]} alt={`${ad} fotoğrafı`} className="h-full w-full object-cover" />
+                      </a>
+                    ) : (
+                      <div className="flex aspect-square items-center justify-center rounded-[10px] border border-dashed border-cizgi bg-zemin text-xs text-silik">Yok</div>
+                    )}
+                    <figcaption className="text-xs text-soluk">{ad}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
           </section>
           <div className="flex flex-col gap-5">
             <section className="card p-5">
