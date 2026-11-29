@@ -16,15 +16,18 @@ import type { AnaSayfaOzeti, PersonelOzeti } from "@/components/ana-sayfa/tipler
 export default async function AnaSayfa({ searchParams }: { searchParams: Promise<{ donem?: string }> }) {
   const { donem: d } = await searchParams;
   const donem = d && DONEM_ADI[d] ? d : "bu-ay";
-  const profil = await oturumProfili();
   const simdi = suAn();
   const { baslangic, metin } = donemHesapla(donem, simdi);
   const supabase = await supabaseSunucu();
+  // Profil ve özet sırayla değil aynı anda istenir (her sunucu turu beklemeyi uzatır).
+  const [profil, { data, error }] = await Promise.all([
+    oturumProfili(),
+    supabase.rpc("ana_sayfa_ozeti", { p_baslangic: baslangic }),
+  ]);
   if (profil.rol === "berber") {
     const panel = await supabase.rpc("is_ortagi_paneli");
     if (!panel.error && panel.data) return <IsOrtagiPaneli veri={panel.data as IsOrtagiPaneliVeri} />;
   }
-  const { data, error } = await supabase.rpc("ana_sayfa_ozeti", { p_baslangic: baslangic });
   const ozet = data as AnaSayfaOzeti | null;
   const personel = ozet && ozet.rol !== "berber" && ozet.rol !== "musteri";
   const kapsam = yoneticiMi(profil) ? "İşletmenin" : profil.rol === "satis_yoneticisi" ? "Müşterilerinizin" : "Hesabınızın";
