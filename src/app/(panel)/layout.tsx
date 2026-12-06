@@ -52,7 +52,7 @@ export default async function PanelYerlesimi({ children }: { children: React.Rea
           bildirimler={(bildirimler ?? []) as BildirimOzeti[]}
           simdi={suAn()}
         />
-        <main className="flex w-full min-w-0 max-w-[1400px] flex-col gap-5 px-4 pb-28 pt-6 sm:px-8 sm:pt-7 lg:pb-12">
+        <main className="flex w-full min-w-0 max-w-[1400px] flex-col gap-5 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 sm:pt-7 lg:pb-12">
           {cevir(children)}
         </main>
       </div>

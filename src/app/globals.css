@@ -503,3 +503,31 @@ body {
     box-shadow: none !important;
   }
 }
+
+/* Telefonda sekme şeritleri alt satıra kırılmaz; yatay kaydırılır. */
+@media (max-width: 639px) {
+  :where([role="tablist"], nav, div):has(> .tab) {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    border-bottom: 0;
+    box-shadow: inset 0 -1px 0 var(--color-cizgi);
+  }
+  :where([role="tablist"], nav, div):has(> .tab)::-webkit-scrollbar {
+    display: none;
+  }
+  :where([role="tablist"], nav, div):has(> .tab) > .tab {
+    flex: none;
+    margin-bottom: 0;
+  }
+}
+
+/* Bölümlü düğme grupları (ör. Liste / Pano / Takvim) dar ekranda kaydırılır, düğmeler sıkışmaz. */
+[role="group"].overflow-x-auto > button {
+  flex: none;
+  white-space: nowrap;
+}
+[role="group"].overflow-x-auto {
+  scrollbar-width: none;
+}

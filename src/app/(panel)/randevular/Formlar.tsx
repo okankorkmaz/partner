@@ -170,8 +170,8 @@ export function RandevuFormu({
           ))}
         </select>
       </div>
-      <div className="grid grid-cols-3 gap-3">
-        <div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="col-span-2 sm:col-span-1">
           <label className="lbl" htmlFor="rf-g">
             {cevir("Gün ")}<span className="req">*</span>
           </label>

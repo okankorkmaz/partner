@@ -61,9 +61,9 @@ export function Bildirimler({ liste, okunmamis, simdi }: { liste: BildirimOzeti[
         <div
           role="dialog"
           aria-label={cevir("Bildirim merkezi")}
-          className="absolute right-0 top-[52px] z-40 w-[360px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[14px] border border-cizgi bg-white shadow-[0_18px_48px_rgba(15,30,61,.18)]"
+          className="fixed inset-x-3 top-[calc(4.25rem+env(safe-area-inset-top))] z-40 flex max-h-[calc(100dvh-9.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col overflow-hidden rounded-[14px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[52px] sm:max-h-[min(560px,calc(100dvh-7rem))] sm:w-[380px] border border-cizgi bg-white shadow-[0_18px_48px_rgba(15,30,61,.18)]"
         >
-          <div className="flex items-center justify-between border-b border-[#EEF0F4] px-4 py-3.5">
+          <div className="flex flex-none items-center justify-between gap-3 border-b border-[#EEF0F4] px-4 py-3.5">
             <strong className="text-[15px]">{cevir("Bildirimler")}</strong>
             {okunmamis > 0 && (
               <form action={tumunuOkunduSay}>
@@ -71,6 +71,7 @@ export function Bildirimler({ liste, okunmamis, simdi }: { liste: BildirimOzeti[
               </form>
             )}
           </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {liste.length === 0 && <p className="m-0 px-4 py-6 text-center text-sm text-soluk">{cevir("Henüz bildiriminiz yok.")}</p>}
           {liste.map((b) => (
             <Link
@@ -81,7 +82,7 @@ export function Bildirimler({ liste, okunmamis, simdi }: { liste: BildirimOzeti[
               style={{ background: b.okundu ? "#fff" : "#FFFBF5" }}
             >
               <span className="mt-1.5 h-2 w-2 flex-none rounded-full" style={{ background: nokta(b) }} />
-              <span className="flex flex-col gap-[3px]">
+              <span className="flex min-w-0 flex-col gap-[3px] break-words">
                 <span className="text-[13px] font-semibold leading-snug">{cevir(b.baslik)}</span>
                 <span className="text-xs text-soluk">
                   {cevir(b.icerik ? `${b.icerik} · ` : "")}
@@ -90,7 +91,8 @@ export function Bildirimler({ liste, okunmamis, simdi }: { liste: BildirimOzeti[
               </span>
             </Link>
           ))}
-          <Link href="/bildirimler" onClick={() => setAcik(false)} className="block p-3 text-center text-[13px] font-semibold text-metin no-underline">
+          </div>
+          <Link href="/bildirimler" onClick={() => setAcik(false)} className="block flex-none p-3 text-center text-[13px] font-semibold text-metin no-underline">
             {cevir("Bildirim Merkezine Git")}
           </Link>
         </div>

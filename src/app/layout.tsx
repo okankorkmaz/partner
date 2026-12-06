@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 import { MarkaSaglayici } from "@/components/MarkaSaglayici";
@@ -14,6 +14,9 @@ const manrope = Manrope({
   variable: "--font-manrope",
   display: "swap",
 });
+
+/** Telefonda çentik ve sistem çubuklarının altında kalan alanlar env(safe-area-inset-*) ile boşaltılır. */
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const [marka] = await Promise.all([markaAdi(), sistemDiliniYukle()]);

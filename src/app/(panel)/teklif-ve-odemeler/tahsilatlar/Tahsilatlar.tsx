@@ -211,7 +211,7 @@ export function Tahsilatlar({
           </div>
           <section className="card">
             <div className="flex flex-wrap items-center gap-2.5 border-b border-cizgi px-4 py-3.5">
-              <div role="group" aria-label={cevir("Onay durumu")} className="flex overflow-hidden rounded-[10px] border border-[#D5DAE3] bg-white">
+              <div role="group" aria-label={cevir("Onay durumu")} className="flex max-w-full overflow-x-auto rounded-[10px] border border-[#D5DAE3] bg-white">
                 {SEGMENTLER.map(([k, ad]) => (
                   <button
                     key={k}
@@ -230,10 +230,10 @@ export function Tahsilatlar({
                   <option key={y}>{cevir(y)}</option>
                 ))}
               </select>
-              <div className="flex items-center gap-1.5">
-                <input className="inp w-[150px]" type="date" aria-label={cevir("Başlangıç")} value={bas} onChange={(e) => setBas(e.target.value)} />
+              <div className="flex w-full items-center gap-1.5 sm:w-auto">
+                <input className="inp min-w-0 flex-1 sm:w-[150px] sm:flex-none" type="date" aria-label={cevir("Başlangıç")} value={bas} onChange={(e) => setBas(e.target.value)} />
                 <span className="text-soluk">–</span>
-                <input className="inp w-[150px]" type="date" aria-label={cevir("Bitiş")} value={son} onChange={(e) => setSon(e.target.value)} />
+                <input className="inp min-w-0 flex-1 sm:w-[150px] sm:flex-none" type="date" aria-label={cevir("Bitiş")} value={son} onChange={(e) => setSon(e.target.value)} />
               </div>
               <span className="flex-1" />
               <button className="btn btn-s" type="button" onClick={disaAktar}>
