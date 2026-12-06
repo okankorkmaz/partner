@@ -41,16 +41,16 @@ export function Pencere({
   if (!acik) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(15_30_61/0.45)] p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgb(15_30_61/0.45)] p-3 sm:p-5"
       onMouseDown={(e) => e.target === e.currentTarget && kapat()}
     >
       <div role="dialog" aria-modal="true" aria-label={cevir(baslik)} className="max-h-full w-full overflow-y-auto rounded-2xl bg-white shadow-pencere" style={{ maxWidth: genislik }}>
-        <div className="px-6 pb-1 pt-6">
+        <div className="px-5 pb-1 pt-5 sm:px-6 sm:pt-6">
           <h2 className="h-baslik m-0 mb-2 text-lg font-bold">{cevir(baslik)}</h2>
           {aciklama && <div className="m-0 text-sm leading-relaxed text-ikincil">{cevir(aciklama)}</div>}
         </div>
-        {children && <div className="px-6 pt-3">{cevir(children)}</div>}
-        {altKisim && <div className="flex flex-wrap justify-end gap-2.5 px-6 py-5">{cevir(altKisim)}</div>}
+        {children && <div className="px-5 pt-3 sm:px-6">{cevir(children)}</div>}
+        {altKisim && <div className="flex flex-wrap justify-end gap-2.5 px-5 py-5 sm:px-6">{cevir(altKisim)}</div>}
       </div>
     </div>
   );
@@ -80,7 +80,7 @@ export function Cekmece({
   if (!acik) return null;
   const ic = (
     <>
-      <div className="flex items-start justify-between gap-3 border-b border-cizgi p-6">
+      <div className="flex items-start justify-between gap-3 border-b border-cizgi p-5 pt-[calc(1.25rem+env(safe-area-inset-top))] sm:p-6 sm:pt-[calc(1.5rem+env(safe-area-inset-top))]">
         <div className="min-w-0">
           <h2 className="h-baslik m-0 text-xl font-extrabold">{cevir(baslik)}</h2>
           {aciklama && <div className="mt-1 text-[13px] text-soluk">{cevir(aciklama)}</div>}
@@ -89,8 +89,8 @@ export function Cekmece({
           <X />
         </button>
       </div>
-      <div className="flex flex-1 flex-col gap-[18px] overflow-y-auto p-6">{cevir(children)}</div>
-      {altKisim && <div className="flex flex-wrap justify-end gap-2.5 border-t border-cizgi px-6 py-4">{cevir(altKisim)}</div>}
+      <div className="flex flex-1 flex-col gap-[18px] overflow-y-auto overscroll-contain p-5 sm:p-6">{cevir(children)}</div>
+      {altKisim && <div className="flex flex-wrap justify-end gap-2.5 border-t border-cizgi px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6">{cevir(altKisim)}</div>}
     </>
   );
   const sinif = "flex h-full w-full flex-col bg-white shadow-[-20px_0_50px_rgb(15_30_61/0.2)]";

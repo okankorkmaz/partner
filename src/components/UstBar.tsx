@@ -34,7 +34,7 @@ export async function UstBar({
   const marka = await markaAdi();
   const personel = ["ana_yonetici", "yonetici", "satis_yoneticisi"].includes(profil.rol);
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-cizgi bg-white px-4 sm:px-7 lg:h-[72px]">
+    <header className="sticky top-0 z-20 flex h-[calc(4rem+env(safe-area-inset-top))] items-center gap-3 border-b border-cizgi bg-white px-4 pt-[env(safe-area-inset-top)] sm:gap-4 sm:px-7 lg:h-[72px] lg:pt-0">
       <Link href="/" className="flex items-center gap-2.5 text-metin no-underline lg:hidden">
         <LogoIsaret boyut={32} />
         <span className="h-baslik text-[17px] font-extrabold">{cevir(marka)}</span>

@@ -139,16 +139,16 @@ export function RandevuListesi({ satirlar, secenekler, bas, son, simdi, bugun }:
               </option>
             ))}
           </select>
-          <div className="flex items-center gap-1.5">
+          <div className="flex w-full items-center gap-1.5 sm:w-auto">
             <label htmlFor="rl-b" className="sr-only-tr">
               {cevir("Başlangıç tarihi")}
             </label>
-            <input id="rl-b" className="inp w-auto" type="date" defaultValue={bas} onChange={(e) => tarihDegistir(e.target.value, son)} />
+            <input id="rl-b" className="inp min-w-0 flex-1 sm:w-auto sm:flex-none" type="date" defaultValue={bas} onChange={(e) => tarihDegistir(e.target.value, son)} />
             <span className="text-soluk">–</span>
             <label htmlFor="rl-s" className="sr-only-tr">
               {cevir("Bitiş tarihi")}
             </label>
-            <input id="rl-s" className="inp w-auto" type="date" defaultValue={son} onChange={(e) => tarihDegistir(bas, e.target.value)} />
+            <input id="rl-s" className="inp min-w-0 flex-1 sm:w-auto sm:flex-none" type="date" defaultValue={son} onChange={(e) => tarihDegistir(bas, e.target.value)} />
           </div>
           <span className="flex-1" />
           <button className="btn btn-s" type="button" onClick={disaAktar} disabled={gorunen.length === 0}>

@@ -197,7 +197,7 @@ export function Takvim({
               </option>
             ))}
           </select>
-          <div role="group" aria-label={cevir("Takvim görünümü")} className="flex overflow-hidden rounded-[10px] border border-girdi bg-white">
+          <div role="group" aria-label={cevir("Takvim görünümü")} className="flex max-w-full overflow-x-auto rounded-[10px] border border-girdi bg-white">
             {(
               [
                 ["gun", "Gün"],

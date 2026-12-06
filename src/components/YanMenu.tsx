@@ -160,7 +160,7 @@ export function MobilAltMenu({
     <>
       <nav
         aria-label={cevir("Alt menü")}
-        className="fixed inset-x-0 bottom-0 z-30 flex h-[72px] border-t border-cizgi bg-white px-2 pb-2 pt-1 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(72px+env(safe-area-inset-bottom))] border-t border-cizgi bg-white px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-1 lg:hidden"
       >
         {altOgeler.map((o) => {
           const aktif = aktifMi(yol, o.yol);

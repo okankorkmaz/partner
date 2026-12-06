@@ -329,7 +329,7 @@ export function GorevEkrani({
             </button>
           )}
           <span className="flex-1" />
-          <div role="group" aria-label={cevir("Görünüm")} className="flex overflow-hidden rounded-[10px] border border-girdi bg-white">
+          <div role="group" aria-label={cevir("Görünüm")} className="flex max-w-full overflow-x-auto rounded-[10px] border border-girdi bg-white">
             {(
               [
                 ["liste", "Liste", List],

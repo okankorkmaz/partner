@@ -330,7 +330,7 @@ export function KomisyonYonetimi({
       {sekme === "hakedis" && (
         <section className="card">
           <div className="flex flex-wrap items-center gap-2.5 border-b border-cizgi px-4 py-3.5">
-            <div role="group" aria-label={cevir("Komisyon durumu")} className="flex overflow-hidden rounded-[10px] border border-[#D5DAE3] bg-white">
+            <div role="group" aria-label={cevir("Komisyon durumu")} className="flex max-w-full overflow-x-auto rounded-[10px] border border-[#D5DAE3] bg-white">
               {DURUMLAR.map(([k, ad]) => (
                 <button key={k} type="button" aria-pressed={seg === k} onClick={() => setSeg(k)} className={`h-9 px-3.5 text-[13px] font-semibold ${seg === k ? "bg-lacivert-900 text-white" : "bg-white text-[#33405C]"}`}>
                   {cevir(ad)}

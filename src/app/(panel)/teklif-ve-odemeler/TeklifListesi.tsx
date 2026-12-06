@@ -610,7 +610,7 @@ export function TeklifListesi({
                 {f.kalemler.map((k, i) => {
                   const degis = (y: Partial<TeklifKalemi>) => setForm({ ...f, kalemler: f.kalemler.map((x, j) => (j === i ? { ...x, ...y } : x)) });
                   return (
-                    <div key={i} className="grid grid-cols-[1fr_1fr_96px_32px] items-center gap-2">
+                    <div key={i} className="grid grid-cols-[1fr_96px_32px] items-center gap-2 sm:grid-cols-[1fr_1fr_96px_32px]">
                       <input
                         className="inp"
                         aria-label={cevir(`${i + 1}. kalem`)}
@@ -622,7 +622,7 @@ export function TeklifListesi({
                           degis({ ad: e.target.value, ...(o && !k.detay ? { detay: o[1] } : {}) });
                         }}
                       />
-                      <input className="inp" aria-label={cevir(`${i + 1}. kalem detayı`)} placeholder={cevir("Detay (örn. 3 gece)")} value={k.detay} onChange={(e) => degis({ detay: e.target.value })} />
+                      <input className="inp order-last col-span-3 sm:order-none sm:col-span-1" aria-label={cevir(`${i + 1}. kalem detayı`)} placeholder={cevir("Detay (örn. 3 gece)")} value={k.detay} onChange={(e) => degis({ detay: e.target.value })} />
                       <input
                         className="inp text-right"
                         aria-label={cevir(`${i + 1}. kalem ek ücreti`)}
