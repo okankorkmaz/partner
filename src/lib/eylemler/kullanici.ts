@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { EPOSTA_DESENI, sifreHatasi } from "@/lib/sifre";
 import { SERVIS_EKSIK, supabaseServis } from "@/lib/supabase/servis";
-import { tumOturumlariKapat } from "@/lib/guvenlik";
+import { SIZDIRILMIS_SIFRE_MESAJI, tumOturumlariKapat, zayifSifreMi } from "@/lib/guvenlik";
 import type { Sonuc } from "./musteri";
 
 async function koken() {
@@ -172,6 +172,7 @@ export async function kullaniciOlustur(girdi: {
     user_metadata: { ad_soyad: ad },
   });
   if (error || !olusan.user) {
+    if (zayifSifreMi(error)) return { hata: SIZDIRILMIS_SIFRE_MESAJI };
     return { hata: /already|exists|registered/i.test(error?.message ?? "") ? "Bu e-posta ile kayıtlı bir hesap var." : "Hesap oluşturulamadı. Lütfen yeniden deneyin." };
   }
   const uid = olusan.user.id;
@@ -215,7 +216,7 @@ export async function kullaniciSifresiBelirle(kullanici: string, sifre: string):
   if (sifreSorunu) return { hata: sifreSorunu };
 
   const { data: k, error } = await servis.auth.admin.updateUserById(kullanici, { password: sifre });
-  if (error || !k.user) return { hata: "Şifre güncellenemedi. Lütfen yeniden deneyin." };
+  if (error || !k.user) return { hata: zayifSifreMi(error) ? SIZDIRILMIS_SIFRE_MESAJI : "Şifre güncellenemedi. Lütfen yeniden deneyin." };
   const eposta = (k.user.email ?? "").toLowerCase();
   // Açık şifre yenileme bağlantılarını geçersiz kıl, giriş kilidini kaldır, oturumları kapat.
   await servis.from("sifre_talepleri").update({ durum: "iptal", token: null }).eq("kullanici_id", kullanici).in("durum", ["bekliyor", "baglanti_hazir"]);

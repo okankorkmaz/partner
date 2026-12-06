@@ -2317,4 +2317,5 @@ export const ITALYANCA: Record<string, string> = {
   "Kullanıcı adı ": "Nome utente ",
   "E-posta adresi veya kullanıcı adı ": "Indirizzo email o nome utente ",
   "Çok fazla deneme yapıldı. Lütfen bir süre sonra tekrar deneyin.": "Troppi tentativi. Riprova più tardi.",
+  "Bu şifre daha önce bir veri sızıntısında görülmüş veya güvenlik kurallarını karşılamıyor. Başka bir şifre seçin.": "Questa password è comparsa in una violazione di dati o non rispetta le regole di sicurezza. Scegline un'altra.",
 };

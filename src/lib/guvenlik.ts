@@ -50,3 +50,12 @@ export async function tumOturumlariKapat(kullaniciId: string, eposta: string, si
   const { error } = await gecici.auth.signInWithPassword({ email: eposta, password: sifre });
   if (!error) await gecici.auth.signOut({ scope: "global" });
 }
+
+export const SIZDIRILMIS_SIFRE_MESAJI =
+  "Bu şifre daha önce bir veri sızıntısında görülmüş veya güvenlik kurallarını karşılamıyor. Başka bir şifre seçin.";
+
+/** Supabase Auth şifreyi reddettiyse (ör. sızdırılmış şifre koruması) kullanıcıya gösterilecek metin. */
+export function zayifSifreMi(hata: { code?: string; message?: string } | null | undefined) {
+  if (!hata) return false;
+  return hata.code === "weak_password" || /weak.?password|pwned|leaked/i.test(hata.message ?? "");
+}

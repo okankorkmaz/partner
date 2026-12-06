@@ -2,7 +2,7 @@
 
 import { SERVIS_EKSIK, supabaseServis } from "@/lib/supabase/servis";
 import { cepTelefonuGecerli, sifreHatasi } from "@/lib/sifre";
-import { HIZ_SINIRI_MESAJI, hizSiniri } from "@/lib/guvenlik";
+import { HIZ_SINIRI_MESAJI, SIZDIRILMIS_SIFRE_MESAJI, hizSiniri, zayifSifreMi } from "@/lib/guvenlik";
 
 export interface DavetDurumu {
   hata?: string;
@@ -67,6 +67,7 @@ export async function davetiKabulEt(_o: DavetDurumu, form: FormData): Promise<Da
   });
   if (error || !olusan.user) {
     await servis.from("davetler").update({ kullanildi_tarihi: null }).eq("id", davet.id);
+    if (zayifSifreMi(error)) return { hata: SIZDIRILMIS_SIFRE_MESAJI, alan: { sifre: true }, deger };
     return { hata: "Hesap oluşturulamadı. Bu e-posta ile kayıtlı bir hesap olabilir; yöneticinize başvurun.", deger };
   }
   const uid = olusan.user.id;
