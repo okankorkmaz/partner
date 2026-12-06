@@ -1,0 +1,70 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+android {
+    namespace = "com.fyndahealthclinic.crm"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.fyndahealthclinic.crm"
+        minSdkVersion rootProject.ext.minSdkVersion
+        // Her mağaza yüklemesinde sürüm kodu artmalı: GitHub Actions çalışma numarasını kullanır.
+        versionCode (System.getenv("SURUM_KODU") ?: "1").toInteger()
+        versionName System.getenv("SURUM_ADI") ?: "1.0.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // Yükleme anahtarı: GitHub gizli değişkenlerinden (ANDROID_IMZA_*) ya da yerel imza.properties dosyasından.
+    def imzaDosyasi = rootProject.file("imza.properties")
+    def imza = new Properties()
+    if (imzaDosyasi.exists()) imzaDosyasi.withInputStream { imza.load(it) }
+    def imzaDegeri = { String ad -> System.getenv("ANDROID_IMZA_" + ad) ?: imza.getProperty(ad) }
+    signingConfigs {
+        if (imzaDegeri("DOSYA")) {
+            release {
+                storeFile file(imzaDegeri("DOSYA"))
+                storePassword imzaDegeri("SIFRE")
+                keyAlias imzaDegeri("TAKMA_AD")
+                keyPassword imzaDegeri("ANAHTAR_SIFRE") ?: imzaDegeri("SIFRE")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (imzaDegeri("DOSYA")) signingConfig signingConfigs.release
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

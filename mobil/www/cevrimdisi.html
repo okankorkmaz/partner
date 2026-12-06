@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bağlantı yok</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:#0F1E3D;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px calc(32px + env(safe-area-inset-bottom));text-align:center}
+  .kart{max-width:380px;width:100%;background:#fff;color:#0F1E3D;border-radius:18px;padding:32px 24px;box-shadow:0 18px 48px rgba(0,0,0,.25)}
+  h1{margin:18px 0 8px;font-size:21px}
+  p{margin:0 0 22px;line-height:1.55;color:#46516A;font-size:15px}
+  button{width:100%;border:0;border-radius:12px;padding:14px 16px;background:#C9A86A;color:#0F1E3D;font-weight:700;font-size:16px}
+  button:active{opacity:.85}
+  small{display:block;margin-top:14px;color:#7A8499;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <div class="kart">
+    <svg width="56" height="56" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="10" fill="#0F1E3D"/>
+      <path d="M11 27c0-6 2-10 5-14M18 27c0-7 1-11 3-16M25 27c0-5-1-9-3-12" stroke="#C9A86A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <h1>İnternet bağlantısı yok</h1>
+    <p>CRM'e ulaşılamadı. Wi-Fi veya mobil veri bağlantınızı kontrol edip tekrar deneyin.</p>
+    <button type="button" id="tekrar">Tekrar dene</button>
+    <small id="durum" aria-live="polite"></small>
+  </div>
+</main>
+<script>
+  var ADRES = "https://www.fyndahealthclinic.com/";
+  function dene() {
+    document.getElementById("durum").textContent = "Bağlanılıyor…";
+    location.replace(ADRES);
+  }
+  document.getElementById("tekrar").addEventListener("click", dene);
+  // Bağlantı geri gelince kendiliğinden yeniden dener.
+  window.addEventListener("online", dene);
+</script>
+</body>
+</html>

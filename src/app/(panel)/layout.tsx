@@ -5,6 +5,7 @@ import { ROL_ADI, suAn } from "@/lib/etiketler";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { MobilAltMenu, YanMenu } from "@/components/YanMenu";
 import { UstBar } from "@/components/UstBar";
+import { MobilKopru } from "@/components/MobilKopru";
 import type { BildirimOzeti } from "@/components/ustbar/Bildirimler";
 import { cevir } from "@/lib/i18n";
 
@@ -56,6 +57,7 @@ export default async function PanelYerlesimi({ children }: { children: React.Rea
         </main>
       </div>
       <MobilAltMenu ogeler={menu} rozetler={rozetler} baslik={baslik} />
+      <MobilKopru kullaniciId={profil.id} personel={personel} />
     </div>
   );
 }

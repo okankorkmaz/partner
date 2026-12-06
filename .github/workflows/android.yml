@@ -1,0 +1,87 @@
+name: Android uygulaması
+
+# Fynda CRM Android paketini derler.
+# - Hata ayıklama APK'sı: telefona doğrudan kurup denemek için.
+# - İmzalı AAB: Google Play Console'a yüklemek için (imza gizli değişkenleri tanımlıysa).
+# Çıktılar, çalışmanın "Artifacts" bölümünden indirilir.
+
+on:
+  workflow_dispatch:
+    inputs:
+      surum_adi:
+        description: "Sürüm adı (ör. 1.0.1)"
+        required: false
+        default: "1.0.0"
+  push:
+    branches: [main]
+    paths: ["mobil/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["mobil/**", ".github/workflows/android.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobil
+    env:
+      SURUM_KODU: ${{ github.run_number }}
+      SURUM_ADI: ${{ inputs.surum_adi || '1.0.0' }}
+      IMZA_B64: ${{ secrets.ANDROID_IMZA_DOSYA_B64 }}
+      ANDROID_IMZA_SIFRE: ${{ secrets.ANDROID_IMZA_SIFRE }}
+      ANDROID_IMZA_TAKMA_AD: ${{ secrets.ANDROID_IMZA_TAKMA_AD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobil/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Capacitor eşitle
+        run: npx cap sync android
+
+      - name: Yükleme anahtarını hazırla
+        if: env.IMZA_B64 != ''
+        run: |
+          echo "$IMZA_B64" | base64 -d > "$RUNNER_TEMP/yukleme.jks"
+          echo "ANDROID_IMZA_DOSYA=$RUNNER_TEMP/yukleme.jks" >> "$GITHUB_ENV"
+
+      - name: Derle
+        working-directory: mobil/android
+        run: |
+          chmod +x gradlew
+          if [ -n "$IMZA_B64" ]; then
+            ./gradlew --no-daemon assembleDebug bundleRelease
+          else
+            echo "::warning::İmza gizli değişkenleri tanımlı değil; yalnızca hata ayıklama APK'sı derleniyor."
+            ./gradlew --no-daemon assembleDebug
+          fi
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: fynda-crm-deneme-apk
+          path: mobil/android/app/build/outputs/apk/debug/*.apk
+
+      - name: AAB'yi yükle
+        if: env.IMZA_B64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fynda-crm-play-aab
+          path: mobil/android/app/build/outputs/bundle/release/*.aab
