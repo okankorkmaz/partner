@@ -2319,6 +2319,7 @@ export const INGILIZCE: Record<string, string> = {
   "Kullanıcı adı ": "Username ",
   "E-posta adresi veya kullanıcı adı ": "Email address or username ",
   "Çok fazla deneme yapıldı. Lütfen bir süre sonra tekrar deneyin.": "Too many attempts. Please try again later.",
+  "Bu şifre daha önce bir veri sızıntısında görülmüş veya güvenlik kurallarını karşılamıyor. Başka bir şifre seçin.": "This password has appeared in a data breach or does not meet the security rules. Choose another password.",
   "Şehir zorunludur.": "City is required.",
   "Semt / bölge": "District / area",
   "Diğer ülkeler": "Other countries",

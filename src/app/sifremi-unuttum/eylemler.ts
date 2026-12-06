@@ -2,7 +2,7 @@
 
 import { SERVIS_EKSIK, supabaseServis } from "@/lib/supabase/servis";
 import { sifreHatasi } from "@/lib/sifre";
-import { HIZ_SINIRI_MESAJI, hizSiniri, tumOturumlariKapat } from "@/lib/guvenlik";
+import { HIZ_SINIRI_MESAJI, SIZDIRILMIS_SIFRE_MESAJI, hizSiniri, tumOturumlariKapat, zayifSifreMi } from "@/lib/guvenlik";
 
 export interface TalepDurumu {
   hata?: boolean;
@@ -64,6 +64,12 @@ export async function yeniSifreKaydet(_o: YeniSifreDurumu, form: FormData): Prom
 
   const { data: kullanici, error } = await servis.auth.admin.updateUserById(talep.kullanici_id, { password: sifre });
   if (error || !kullanici.user) {
+    // Bağlantı boşa harcanmasın: şifre kabul edilmediyse bağlantıyı yeniden geçerli yap.
+    await servis
+      .from("sifre_talepleri")
+      .update({ durum: "baglanti_hazir", tamamlanma: null, token })
+      .eq("id", talep.id);
+    if (zayifSifreMi(error)) return { hata: SIZDIRILMIS_SIFRE_MESAJI };
     return { hata: "Şifre güncellenemedi. Yöneticinizden yeni bir bağlantı isteyin." };
   }
   const eposta = (kullanici.user.email ?? talep.e_posta).toLowerCase();
