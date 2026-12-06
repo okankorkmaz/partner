@@ -225,3 +225,62 @@ export async function kullaniciSifresiBelirle(kullanici: string, sifre: string):
   revalidatePath("/kullanicilar");
   return { tamam: true };
 }
+
+/**
+ * Kullanıcının rolünü değiştirir (Ana Yönetici ve Yönetici).
+ * - Ana Yönetici rolü buradan verilemez; Ana Yönetici hesabının rolü buradan değiştirilemez.
+ * - Yönetici rolünü yalnızca Ana Yönetici verebilir veya geri alabilir (hesap açma kuralıyla aynı).
+ * - İş Ortağı rolünden çıkan hesabın iş ortağı kaydıyla bağı kaldırılır; kayıt ve yönlendirmeleri silinmez.
+ * - İş Ortağı rolüne geçen hesap, hesabı olmayan bir iş ortağı kaydına bağlanır.
+ */
+export async function kullaniciRolDegistir(kullanici: string, rol: string, is_ortagi_id?: string): Promise<Sonuc> {
+  const cagiran = await cagiranRol();
+  if (!cagiran || !["ana_yonetici", "yonetici"].includes(cagiran.rol)) return { hata: "Bu işlem için yetkiniz yok." };
+  if (kullanici === cagiran.id) return { hata: "Kendi rolünüzü değiştiremezsiniz." };
+  if (!["yonetici", "satis_yoneticisi", "berber"].includes(rol)) return { hata: "Rol seçin." };
+  if (rol === "berber" && !is_ortagi_id) return { hata: "İş ortağı rolü için bağlanacak iş ortağı kaydını seçin." };
+
+  const servis = supabaseServis();
+  if (!servis) return { hata: SERVIS_EKSIK };
+  const { data: hedef } = await servis.from("profiller").select("id, rol").eq("id", kullanici).maybeSingle();
+  if (!hedef || hedef.rol === "musteri") return { hata: "Kullanıcı bulunamadı." };
+  if (hedef.rol === "ana_yonetici") return { hata: "Ana Yönetici hesabının rolü buradan değiştirilemez." };
+  if ((hedef.rol === "yonetici" || rol === "yonetici") && cagiran.rol !== "ana_yonetici")
+    return { hata: "Yönetici rolünü yalnızca Ana Yönetici verebilir veya kaldırabilir." };
+
+  const { data: eskiOrtak } = await servis.from("is_ortaklari").select("id").eq("kullanici_id", kullanici).maybeSingle();
+  const ayniOrtak = rol === "berber" && eskiOrtak?.id === is_ortagi_id;
+  if (hedef.rol === rol && (rol !== "berber" || ayniOrtak)) return { tamam: true };
+
+  if (rol === "berber" && !ayniOrtak) {
+    const { data: ortak } = await servis.from("is_ortaklari").select("id, kullanici_id, durum").eq("id", is_ortagi_id!).maybeSingle();
+    if (!ortak || ortak.kullanici_id || ortak.durum === "sonlandirildi")
+      return { hata: "Seçilen iş ortağı kaydının zaten bir hesabı var veya kayıt sonlandırılmış." };
+  }
+
+  // Önce eski iş ortağı bağı kaldırılır (iş ortağı kaydında tek hesap kuralı).
+  if (eskiOrtak && !ayniOrtak) {
+    const { error } = await servis.from("is_ortaklari").update({ kullanici_id: null }).eq("id", eskiOrtak.id);
+    if (error) return { hata: "İş ortağı bağlantısı kaldırılamadı. Lütfen yeniden deneyin." };
+  }
+  const { error: rolHatasi } = await servis.from("profiller").update({ rol }).eq("id", kullanici);
+  if (rolHatasi) {
+    if (eskiOrtak && !ayniOrtak) await servis.from("is_ortaklari").update({ kullanici_id: kullanici }).eq("id", eskiOrtak.id);
+    return { hata: "Rol değiştirilemedi. Lütfen yeniden deneyin." };
+  }
+  if (rol === "berber" && !ayniOrtak) {
+    await servis.from("is_ortaklari").update({ kullanici_id: kullanici, durum: "aktif" }).eq("id", is_ortagi_id!);
+  }
+  await servis.auth.admin.updateUserById(kullanici, { app_metadata: { rol } });
+  // Servis anahtarıyla yapıldığı için denetim kaydına işlemi yapan yönetici ayrıca yazılır.
+  await servis.from("denetim_kayitlari").insert({
+    kullanici_id: cagiran.id,
+    islem: "rol_degistirme",
+    tablo: "profiller",
+    kayit_id: kullanici,
+    onceki: { rol: hedef.rol, is_ortagi_id: eskiOrtak?.id ?? null },
+    yeni: { rol, is_ortagi_id: rol === "berber" ? is_ortagi_id : null },
+  });
+  revalidatePath("/kullanicilar");
+  return { tamam: true };
+}
