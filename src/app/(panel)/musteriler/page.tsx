@@ -11,7 +11,7 @@ import { SatirMenusu } from "./SatirMenusu";
 import { YeniMusteriDugmesi, YeniMusteriPaneli } from "./YeniMusteriPaneli";
 import { cevir, yerel } from "@/lib/i18n";
 
-export const generateMetadata = () => ({ title: cevir("Müşteriler") });
+export const generateMetadata = () => ({ title: cevir("Hastalar") });
 
 const KISA_TARIH = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString(yerel(), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Istanbul" }) : "—";
@@ -80,9 +80,9 @@ export default async function Musteriler({ searchParams }: { searchParams: Promi
   return (
     <>
       <SayfaBasligi
-        baslik="Müşteriler"
+        baslik="Hastalar"
         aciklama="Tüm müşteri kayıtları, ilk başvuru kaynakları ve güncel satış aşamaları."
-        konum={[{ ad: "Ana Sayfa", yol: "/" }, { ad: "Müşteriler" }]}
+        konum={[{ ad: "Ana Sayfa", yol: "/" }, { ad: "Hastalar" }]}
       >
         <a className="btn btn-s hidden sm:inline-flex" href={`/musteriler/disa-aktar?${new URLSearchParams(Object.entries({ ...p, yeni: "" }).filter(([, v]) => v) as [string, string][]).toString()}`}>
           <Download />

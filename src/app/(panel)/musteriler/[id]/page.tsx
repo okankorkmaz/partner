@@ -199,7 +199,7 @@ export default async function MusteriKarti({
         </Link>{" "}
         /{" "}
         <Link href="/musteriler" className="text-soluk underline">
-          {cevir("Müşteriler")}
+          {cevir("Hastalar")}
         </Link>{" "}
         / <span className="font-semibold text-metin">{cevir(m.ad_soyad)}</span>
       </nav>

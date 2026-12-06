@@ -222,7 +222,7 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
         </Link>{" "}
         /{" "}
         <Link href="/is-ortaklari" className="text-soluk underline">
-          {cevir("Berberler / İş Ortakları")}
+          {cevir("Partnerler / İş Ortakları")}
         </Link>{" "}
         / <span className="font-semibold text-metin">{cevir(o.ad)}</span>
       </nav>

@@ -152,7 +152,7 @@ export function AdayHavuzu({
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="h-baslik m-0 mb-1.5 text-2xl font-extrabold sm:text-[28px]">{cevir("Müşteri Adayları")}</h1>
+          <h1 className="h-baslik m-0 mb-1.5 text-2xl font-extrabold sm:text-[28px]">{cevir("Hasta Adayları")}</h1>
           <p className="m-0 text-sm text-soluk">
             {cevir("Henüz sahiplenilmemiş adaylar ortak havuzda bekler. {0}", yonetici ? "Adayları satış yöneticilerine atayabilirsiniz." : "Sahiplendiğinizde iletişim bilgileri açılır.")}
           </p>

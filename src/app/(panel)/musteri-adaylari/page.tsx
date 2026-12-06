@@ -6,7 +6,7 @@ import { suAn } from "@/lib/etiketler";
 import { AdayHavuzu, type Aday, type HavuzOzeti, type Sahiplenilen } from "./AdayHavuzu";
 import { cevir } from "@/lib/i18n";
 
-export const generateMetadata = () => ({ title: cevir("Müşteri Adayları") });
+export const generateMetadata = () => ({ title: cevir("Hasta Adayları") });
 
 export default async function MusteriAdaylari({ searchParams }: { searchParams: Promise<{ sekme?: string }> }) {
   const { sekme } = await searchParams;
