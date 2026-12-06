@@ -1,7 +1,8 @@
 "use server";
 
 import { SERVIS_EKSIK, supabaseServis } from "@/lib/supabase/servis";
-import { DAVET_SIFRE_KURALLARI, cepTelefonuGecerli, sifreGecerli } from "@/lib/sifre";
+import { cepTelefonuGecerli, sifreHatasi } from "@/lib/sifre";
+import { HIZ_SINIRI_MESAJI, hizSiniri } from "@/lib/guvenlik";
 
 export interface DavetDurumu {
   hata?: string;
@@ -25,23 +26,35 @@ export async function davetiKabulEt(_o: DavetDurumu, form: FormData): Promise<Da
     ad: !ad,
     soyad: !soyad,
     tel: !cepTelefonuGecerli(tel),
-    sifre: !sifreGecerli(sifre, DAVET_SIFRE_KURALLARI),
+    sifre: !!sifreHatasi(sifre),
     tekrar: sifre !== tekrar,
     kvkk: !kvkk,
   };
   const deger = { ad, soyad, tel };
-  if (Object.values(alan).some(Boolean)) return { alan, deger };
+  if (Object.values(alan).some(Boolean)) return { alan, deger, ...(alan.sifre && sifre ? { hata: sifreHatasi(sifre) ?? undefined } : {}) };
+  if (token.length < 32 || token.length > 128) return { hata: "Bu davetin süresi dolmuş veya daha önce kullanılmış.", deger };
+  if (!(await hizSiniri("davet", 10, 60 * 60))) return { hata: HIZ_SINIRI_MESAJI, deger };
 
   const servis = supabaseServis();
   if (!servis) return { hata: SERVIS_EKSIK, deger };
 
+  // Davet tek seferlik: tek sorguda doğrulanır ve kullanıldı olarak işaretlenir.
+  // Aynı bağlantı aynı anda iki kez gönderilse bile yalnızca biri hesap açar.
+  const simdi = new Date().toISOString();
   const { data: davet } = await servis
     .from("davetler")
-    .select("id, e_posta, rol, hitap, is_ortagi_id, son_gecerlilik, kullanildi_tarihi, iptal")
+    .update({ kullanildi_tarihi: simdi })
     .eq("token", token)
+    .eq("iptal", false)
+    .is("kullanildi_tarihi", null)
+    .gt("son_gecerlilik", simdi)
+    .select("id, e_posta, rol, hitap, is_ortagi_id")
     .maybeSingle();
-  if (!davet || davet.iptal || davet.kullanildi_tarihi || new Date(davet.son_gecerlilik) < new Date()) {
+  if (!davet) {
     return { hata: "Bu davetin süresi dolmuş veya daha önce kullanılmış.", deger };
+  }
+  if (!["yonetici", "satis_yoneticisi", "berber"].includes(davet.rol)) {
+    return { hata: "Bu davet geçersiz. Yöneticinize başvurun.", deger };
   }
 
   const adSoyad = `${ad} ${soyad}`;
@@ -53,6 +66,7 @@ export async function davetiKabulEt(_o: DavetDurumu, form: FormData): Promise<Da
     user_metadata: { ad_soyad: adSoyad },
   });
   if (error || !olusan.user) {
+    await servis.from("davetler").update({ kullanildi_tarihi: null }).eq("id", davet.id);
     return { hata: "Hesap oluşturulamadı. Bu e-posta ile kayıtlı bir hesap olabilir; yöneticinize başvurun.", deger };
   }
   const uid = olusan.user.id;
@@ -69,7 +83,7 @@ export async function davetiKabulEt(_o: DavetDurumu, form: FormData): Promise<Da
   }
   await servis
     .from("davetler")
-    .update({ kullanildi_tarihi: new Date().toISOString(), kullanici_id: uid })
+    .update({ kullanici_id: uid })
     .eq("id", davet.id);
   if (davet.rol === "berber" && davet.is_ortagi_id) {
     await servis.from("is_ortaklari").update({ kullanici_id: uid, durum: "aktif" }).eq("id", davet.is_ortagi_id);

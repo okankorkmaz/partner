@@ -15,6 +15,7 @@ begin
   perform set_config('request.jwt.claim.sub', uid, false);
   execute 'set role authenticated';
 end $$;
+grant execute on function pg_temp.ol(text) to public;
 
 -- Müşteriler: biri Satışçı Bir'e, biri Satışçı İki'ye ait
 select pg_temp.ol('00000000-0000-0000-0000-000000000001');

@@ -7,6 +7,8 @@ import { HATIRLA_CEREZI } from "@/lib/supabase/ortam";
 import { EPOSTA_DESENI } from "@/lib/sifre";
 import { DIL_CEREZI, dilGecerli } from "@/lib/i18n";
 import { dilCereziYaz } from "@/lib/eylemler/dil";
+import { SERVIS_EKSIK, supabaseServis } from "@/lib/supabase/servis";
+import { HIZ_SINIRI_MESAJI, hizSiniri } from "@/lib/guvenlik";
 
 export interface GirisDurumu {
   hata?: string;
@@ -33,14 +35,20 @@ export async function girisYap(_onceki: GirisDurumu, form: FormData): Promise<Gi
   const alan = { eposta: kimlik.includes("@") ? !EPOSTA_DESENI.test(kimlik) : kimlik.length < 2, sifre: !sifre };
   if (alan.eposta || alan.sifre) return { alan, eposta: kimlik };
 
+  // IP başına: 15 dakikada en çok 20 giriş denemesi (hesap kilidinden bağımsız).
+  if (!(await hizSiniri("giris", 20, 15 * 60))) return { hata: HIZ_SINIRI_MESAJI, eposta: kimlik };
+
+  // Kullanıcı adı araması ve deneme sayacı yalnızca sunucu anahtarıyla yapılır;
+  // dışarıdan doğrudan API çağrısıyla e-posta öğrenilemez, hesap kilitlenemez.
+  const servis = supabaseServis();
+  if (!servis) return { hata: SERVIS_EKSIK, eposta: kimlik };
   const supabase = await supabaseSunucu();
-  // Kullanıcı adıyla girişte e-posta adresi bulunur.
   let eposta = kimlik;
   if (!kimlik.includes("@")) {
-    const { data } = await supabase.rpc("kullanici_adi_eposta", { p_kullanici_adi: kimlik });
+    const { data } = await servis.rpc("kullanici_adi_eposta", { p_kullanici_adi: kimlik });
     eposta = (data as string | null)?.toLowerCase() ?? `${kimlik}@kullanici-adi.yok`;
   }
-  const { data: durum } = await supabase.rpc("giris_durumu", { p_e_posta: eposta });
+  const { data: durum } = await servis.rpc("giris_durumu", { p_e_posta: eposta });
   const kilit = durum as KilitDurumu | null;
   if (kilit?.kilitli) return { hata: kilitMesaji(kilit.kilit_bitis), eposta: kimlik };
 
@@ -58,7 +66,7 @@ export async function girisYap(_onceki: GirisDurumu, form: FormData): Promise<Gi
     if (error.status === 429) {
       return { hata: "Çok fazla deneme yapıldı. Lütfen birkaç dakika sonra tekrar deneyin.", eposta: kimlik };
     }
-    const { data } = await supabase.rpc("giris_basarisiz", { p_e_posta: eposta });
+    const { data } = await servis.rpc("giris_basarisiz", { p_e_posta: eposta });
     const sonuc = data as KilitDurumu | null;
     if (sonuc?.kilitli) return { hata: kilitMesaji(sonuc.kilit_bitis), alan: { eposta: true, sifre: true }, eposta: kimlik };
     const kalan = sonuc?.kalan_hak ?? 0;

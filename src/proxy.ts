@@ -29,6 +29,29 @@ const EKSIK_AYAR_SAYFASI = `<!doctype html><html lang="tr"><head><meta charset="
 <b>NEXT_PUBLIC_SUPABASE_URL</b> ve <b>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</b> değişkenlerinin bu ortam (Production / Preview) için
 eklendiğini kontrol edip dağıtımı yeniden başlatın.</p></main></body></html>`;
 
+/** Her istek için yeni nonce ile içerik güvenlik politikası (CSP). Next.js nonce'u kendi betiklerine ekler. */
+function guvenlikPolitikasi(nonce: string) {
+  const supabase = SUPABASE_URL.replace(/\/$/, "");
+  const ws = supabase.replace(/^http/, "ws");
+  const gelistirme = process.env.NODE_ENV === "development";
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${gelistirme ? " 'unsafe-eval'" : ""}`,
+    // Bileşenlerdeki style="" öznitelikleri nonce ile çalışmaz; stiller için satır içi izin gerekir.
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' data: blob: ${supabase}`,
+    "font-src 'self' data:",
+    `connect-src 'self' ${supabase} ${ws}`,
+    `media-src 'self' blob: ${supabase}`,
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(gelistirme ? [] : ["upgrade-insecure-requests"]),
+  ].join("; ");
+}
+
 export async function proxy(istek: NextRequest) {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     return new NextResponse(EKSIK_AYAR_SAYFASI, {
@@ -44,6 +67,15 @@ export async function proxy(istek: NextRequest) {
     const d = tarayiciDili(istek.headers.get("accept-language"));
     if (d) istek.cookies.set(DIL_CEREZI, d);
   }
+
+  const nonce = btoa(crypto.randomUUID());
+  const csp = guvenlikPolitikasi(nonce);
+  istek.headers.set("x-nonce", nonce);
+  istek.headers.set("content-security-policy", csp);
+  const cspEkle = <T extends NextResponse>(y: T) => {
+    y.headers.set("content-security-policy", csp);
+    return y;
+  };
 
   let yanit = NextResponse.next({ request: istek });
   const hatirla = istek.cookies.get(HATIRLA_CEREZI)?.value !== "0";
@@ -72,14 +104,14 @@ export async function proxy(istek: NextRequest) {
     const url = istek.nextUrl.clone();
     url.pathname = "/giris";
     url.search = "";
-    return NextResponse.redirect(url);
+    return cspEkle(NextResponse.redirect(url));
   }
   if (girisli && yol === "/giris") {
     const url = istek.nextUrl.clone();
     url.pathname = "/";
-    return NextResponse.redirect(url);
+    return cspEkle(NextResponse.redirect(url));
   }
-  return yanit;
+  return cspEkle(yanit);
 }
 
 export const config = {

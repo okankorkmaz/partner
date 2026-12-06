@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
 import { davetiKabulEt, type DavetDurumu } from "../eylemler";
 import { cevir } from "@/lib/i18n";
+import { SIFRE_KURAL_METNI } from "@/lib/sifre";
 
 export function DavetFormu({
   token,
@@ -76,7 +77,7 @@ export function DavetFormu({
         <div>
           <label className="lbl" htmlFor="pw">{cevir("Şifre ")}<span className="req">*</span></label>
           <input className="inp" id="pw" name="sifre" type="password" autoComplete="new-password" aria-invalid={a.sifre || undefined} />
-          <p className="hint" style={a.sifre ? { color: "#B42318" } : undefined}>{cevir("En az 8 karakter, bir büyük harf ve bir rakam.")}</p>
+          <p className="hint" style={a.sifre ? { color: "#B42318" } : undefined}>{cevir(SIFRE_KURAL_METNI)}</p>
         </div>
         <div>
           <label className="lbl" htmlFor="pw2">{cevir("Şifre (tekrar) ")}<span className="req">*</span></label>

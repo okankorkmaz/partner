@@ -5,7 +5,8 @@ import { supabaseSunucu } from "@/lib/supabase/sunucu";
 export async function GET(istek: NextRequest) {
   const kod = istek.nextUrl.searchParams.get("code");
   const sonraki = istek.nextUrl.searchParams.get("sonraki") ?? "/";
-  const guvenliSonraki = sonraki.startsWith("/") && !sonraki.startsWith("//") ? sonraki : "/";
+  // Açık yönlendirmeyi önle: yalnızca site içi yollar ("//" ve "/\\" başka siteye gider).
+  const guvenliSonraki = /^\/(?![/\\])/.test(sonraki) && !/[\r\n\t]/.test(sonraki) ? sonraki : "/";
   if (kod) {
     const supabase = await supabaseSunucu();
     const { error } = await supabase.auth.exchangeCodeForSession(kod);
