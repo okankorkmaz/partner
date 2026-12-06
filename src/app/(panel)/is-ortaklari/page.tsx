@@ -6,7 +6,7 @@ import { HataDurum } from "@/components/ui";
 import { OrtakListesi, type OrtakSatiri } from "./OrtakListesi";
 import { cevir } from "@/lib/i18n";
 
-export const generateMetadata = () => ({ title: cevir("Berberler / İş Ortakları") });
+export const generateMetadata = () => ({ title: cevir("Partnerler / İş Ortakları") });
 
 export default async function IsOrtaklari({ searchParams }: { searchParams: Promise<{ yeni?: string }> }) {
   const p = await searchParams;

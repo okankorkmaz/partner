@@ -23,16 +23,16 @@ const YONETIM: Rol[] = ["ana_yonetici", "yonetici"];
 const PERSONEL: Rol[] = [...YONETIM, "satis_yoneticisi"];
 const TUMU: Rol[] = [...PERSONEL, "berber", "musteri"];
 
-/** Tasarım: Bileşen · Sol Menü. Adlar tasarımla aynıdır. Sıra kullanıcı isteğiyle: Ana Sayfa, Satış, Teklifler ve Ödemeler, Randevular, Görevler, ardından diğerleri. */
+/** Tasarım: Bileşen · Sol Menü. Sıra ve adlar kullanıcı isteğiyle: Ana Sayfa, Partnerler, Hasta Adayları, Hastalar, Satış, Teklifler ve Ödemeler, Randevular, Görevler, Komisyonlar, ardından diğerleri. */
 export const MENU: MenuOgesi[] = [
   { yol: "/", ad: "Ana Sayfa", ikon: "ana-sayfa", roller: TUMU, aciklama: "" },
+  { yol: "/is-ortaklari", ad: "Partnerler / İş Ortakları", ikon: "ortaklar", roller: YONETIM, aciklama: "İş ortağı kayıtları, davetler, yönlendirme bağlantıları ve komisyon anlaşmaları." },
+  { yol: "/musteri-adaylari", ad: "Hasta Adayları", kisaAd: "Adaylar", ikon: "adaylar", roller: PERSONEL, aciklama: "" },
+  { yol: "/musteriler", ad: "Hastalar", ikon: "musteriler", roller: PERSONEL, aciklama: "" },
   { yol: "/satis-yonetimi", ad: "Satış Yönetimi", kisaAd: "Satış", ikon: "satis", roller: PERSONEL, aciklama: "" },
   { yol: "/teklif-ve-odemeler", ad: "Teklifler ve Ödemeler", ikon: "teklif", roller: PERSONEL, aciklama: "" },
   { yol: "/randevular", ad: "Randevular", ikon: "randevular", roller: PERSONEL, aciklama: "Günlük ve haftalık takvim, randevu listesi ve çakışma kontrolü." },
   { yol: "/gorevler", ad: "Görevler", ikon: "gorevler", roller: PERSONEL, aciklama: "Liste ve pano görünümü, alt görevler, yorumlar ve hatırlatmalar." },
-  { yol: "/musteriler", ad: "Müşteriler", ikon: "musteriler", roller: PERSONEL, aciklama: "" },
-  { yol: "/musteri-adaylari", ad: "Müşteri Adayları", kisaAd: "Adaylar", ikon: "adaylar", roller: PERSONEL, aciklama: "" },
-  { yol: "/is-ortaklari", ad: "Berberler / İş Ortakları", ikon: "ortaklar", roller: YONETIM, aciklama: "İş ortağı kayıtları, davetler, yönlendirme bağlantıları ve komisyon anlaşmaları." },
   { yol: "/komisyonlar", ad: "Komisyonlar", ikon: "komisyon", roller: YONETIM, aciklama: "" },
   { yol: "/raporlar", ad: "Raporlar", ikon: "raporlar", roller: PERSONEL, aciklama: "" },
   { yol: "/kullanicilar", ad: "Kullanıcılar ve Yetkiler", ikon: "kullanicilar", roller: YONETIM, aciklama: "" },
