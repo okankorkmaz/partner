@@ -3,7 +3,9 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
-import { EPOSTA_DESENI } from "@/lib/sifre";
+import { EPOSTA_DESENI, sifreHatasi } from "@/lib/sifre";
+import { SERVIS_EKSIK, supabaseServis } from "@/lib/supabase/servis";
+import { tumOturumlariKapat } from "@/lib/guvenlik";
 import type { Sonuc } from "./musteri";
 
 async function koken() {
@@ -99,4 +101,126 @@ export async function davetYenile(id: string): Promise<Sonuc<{ baglanti: string;
   const { error: e2 } = await supabase.from("davetler").update({ iptal: true }).eq("id", id);
   if (e2) return { hata: hataMetni(e2.message) };
   return davetOlustur({ e_posta: d.e_posta, rol: d.rol, hitap: d.hitap ?? "", is_ortagi_id: d.is_ortagi_id ?? undefined, ad_soyad: d.ad_soyad ?? d.e_posta.split("@")[0], telefon: d.telefon ?? "" });
+}
+
+// ---------------------------------------------------------------------------
+// Panel içinden hesap açma ve şifre belirleme (yalnızca yöneticiler)
+// ---------------------------------------------------------------------------
+
+/** Oturumdaki kullanıcının aktif rolü; giriş yoksa null. */
+async function cagiranRol(): Promise<{ id: string; rol: string } | null> {
+  const supabase = await supabaseSunucu();
+  const { data } = await supabase.auth.getClaims();
+  const id = data?.claims?.sub;
+  if (!id) return null;
+  const { data: rol } = await supabase.rpc("aktif_rol");
+  return rol ? { id, rol: rol as string } : null;
+}
+
+const KULLANICI_ADI_DESENI = /^[a-z0-9._-]{3,30}$/;
+
+export async function kullaniciOlustur(girdi: {
+  ad_soyad: string;
+  kullanici_adi: string;
+  e_posta?: string;
+  telefon?: string;
+  rol: string;
+  hitap?: string;
+  is_ortagi_id?: string;
+  sifre: string;
+}): Promise<Sonuc<{ kullanici_adi: string }>> {
+  const cagiran = await cagiranRol();
+  if (!cagiran || !["ana_yonetici", "yonetici"].includes(cagiran.rol)) return { hata: "Bu işlem için yetkiniz yok." };
+
+  const ad = (girdi.ad_soyad ?? "").trim().replace(/\s+/g, " ").slice(0, 120);
+  const kAdi = (girdi.kullanici_adi ?? "").trim().toLocaleLowerCase("tr-TR");
+  const eposta = (girdi.e_posta ?? "").trim().toLowerCase();
+  const tel = (girdi.telefon ?? "").replace(/\D/g, "");
+  if (!ad) return { hata: "Ad soyad zorunludur." };
+  if (!KULLANICI_ADI_DESENI.test(kAdi)) return { hata: "Kullanıcı adı 3-30 karakter olmalı; yalnızca küçük harf (a-z), rakam, nokta, tire ve alt çizgi içerebilir." };
+  if (eposta && !EPOSTA_DESENI.test(eposta)) return { hata: "Geçerli bir e-posta adresi girin." };
+  if (tel && !/^0?5\d{9}$/.test(tel)) return { hata: "Telefon numarası 05XX XXX XX XX biçiminde olmalı." };
+  if (!["yonetici", "satis_yoneticisi", "berber"].includes(girdi.rol)) return { hata: "Rol seçin." };
+  if (girdi.rol === "yonetici" && cagiran.rol !== "ana_yonetici") return { hata: "Yönetici hesabını yalnızca Ana Yönetici oluşturabilir." };
+  if (girdi.rol === "berber" && !girdi.is_ortagi_id) return { hata: "İş ortağı hesabı için iş ortağı kaydını seçin." };
+  if (girdi.hitap && !["Bey", "Hanım"].includes(girdi.hitap)) return { hata: "Hitap geçersiz." };
+  const sifreSorunu = sifreHatasi(girdi.sifre ?? "", kAdi);
+  if (sifreSorunu) return { hata: sifreSorunu };
+
+  const servis = supabaseServis();
+  if (!servis) return { hata: SERVIS_EKSIK };
+
+  const kacis = (m: string) => m.replace(/[\\%_]/g, (c) => "\\" + c);
+  const { data: ayniAd } = await servis.from("profiller").select("id").ilike("kullanici_adi", kacis(kAdi)).limit(1);
+  if (ayniAd?.length) return { hata: "Bu kullanıcı adı kullanılıyor." };
+  if (eposta) {
+    const { data: ayniEposta } = await servis.from("profiller").select("id").ilike("e_posta", kacis(eposta)).limit(1);
+    if (ayniEposta?.length) return { hata: "Bu e-posta ile kayıtlı bir kullanıcı var." };
+  }
+  if (girdi.rol === "berber") {
+    const { data: ortak } = await servis.from("is_ortaklari").select("id, kullanici_id, durum").eq("id", girdi.is_ortagi_id!).maybeSingle();
+    if (!ortak || ortak.kullanici_id || ortak.durum === "sonlandirildi") return { hata: "Seçilen iş ortağı kaydının zaten bir hesabı var veya kayıt sonlandırılmış." };
+  }
+
+  // E-postası olmayan hesaplar için girişte kullanılmayan yer tutucu adres (ör. okan@proje1.local)
+  const authEposta = eposta || `${kAdi}@proje1.local`;
+  const { data: olusan, error } = await servis.auth.admin.createUser({
+    email: authEposta,
+    password: girdi.sifre,
+    email_confirm: true,
+    app_metadata: { rol: girdi.rol, aktif: true },
+    user_metadata: { ad_soyad: ad },
+  });
+  if (error || !olusan.user) {
+    return { hata: /already|exists|registered/i.test(error?.message ?? "") ? "Bu e-posta ile kayıtlı bir hesap var." : "Hesap oluşturulamadı. Lütfen yeniden deneyin." };
+  }
+  const uid = olusan.user.id;
+  const { error: profilHatasi } = await servis
+    .from("profiller")
+    .update({
+      ad_soyad: ad,
+      kullanici_adi: kAdi,
+      e_posta: eposta || null,
+      telefon: tel ? (tel.startsWith("0") ? tel : "0" + tel).replace(/^(\d{4})(\d{3})(\d{2})(\d{2})$/, "$1 $2 $3 $4") : null,
+      hitap: girdi.hitap || null,
+      rol: girdi.rol,
+      aktif: true,
+    })
+    .eq("id", uid);
+  if (profilHatasi) {
+    // Yarım kalan hesabı geri al
+    await servis.auth.admin.deleteUser(uid);
+    return { hata: "Hesap oluşturulamadı (profil kaydedilemedi). Lütfen yeniden deneyin." };
+  }
+  if (girdi.rol === "berber") {
+    await servis.from("is_ortaklari").update({ kullanici_id: uid, durum: "aktif" }).eq("id", girdi.is_ortagi_id!);
+  }
+  revalidatePath("/kullanicilar");
+  return { tamam: true, veri: { kullanici_adi: kAdi } };
+}
+
+/** Yönetici, başka bir kullanıcının şifresini doğrudan belirler; kullanıcının tüm oturumları kapanır. */
+export async function kullaniciSifresiBelirle(kullanici: string, sifre: string): Promise<Sonuc> {
+  const cagiran = await cagiranRol();
+  if (!cagiran || !["ana_yonetici", "yonetici"].includes(cagiran.rol)) return { hata: "Bu işlem için yetkiniz yok." };
+  if (kullanici === cagiran.id) return { hata: "Kendi şifrenizi buradan değiştiremezsiniz." };
+
+  const servis = supabaseServis();
+  if (!servis) return { hata: SERVIS_EKSIK };
+  const { data: hedef } = await servis.from("profiller").select("id, rol, kullanici_adi").eq("id", kullanici).maybeSingle();
+  if (!hedef || hedef.rol === "musteri") return { hata: "Kullanıcı bulunamadı." };
+  if (hedef.rol === "ana_yonetici" && cagiran.rol !== "ana_yonetici") return { hata: "Ana Yönetici şifresini yalnızca Ana Yönetici belirleyebilir." };
+  if (hedef.rol === "yonetici" && cagiran.rol !== "ana_yonetici") return { hata: "Yönetici şifresini yalnızca Ana Yönetici belirleyebilir." };
+  const sifreSorunu = sifreHatasi(sifre ?? "", hedef.kullanici_adi);
+  if (sifreSorunu) return { hata: sifreSorunu };
+
+  const { data: k, error } = await servis.auth.admin.updateUserById(kullanici, { password: sifre });
+  if (error || !k.user) return { hata: "Şifre güncellenemedi. Lütfen yeniden deneyin." };
+  const eposta = (k.user.email ?? "").toLowerCase();
+  // Açık şifre yenileme bağlantılarını geçersiz kıl, giriş kilidini kaldır, oturumları kapat.
+  await servis.from("sifre_talepleri").update({ durum: "iptal", token: null }).eq("kullanici_id", kullanici).in("durum", ["bekliyor", "baglanti_hazir"]);
+  if (eposta) await servis.from("giris_denemeleri").delete().eq("e_posta", eposta);
+  await tumOturumlariKapat(kullanici, eposta, sifre);
+  revalidatePath("/kullanicilar");
+  return { tamam: true };
 }
