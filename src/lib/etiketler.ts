@@ -217,14 +217,8 @@ export const PLAN_DURUMU: Record<string, [string, string]> = {
   bekliyor: ["Bekliyor", "t-gray"],
 };
 export const TAHSILAT_YONTEMLERI = ["Nakit", "Havale / EFT", "Kredi kartı (fiziki POS)"] as const;
-export const PAKETLER: [string, number][] = [
-  ["FUE 3.000 greft", 120000],
-  ["FUE 4.000 greft", 165000],
-  ["FUE 5.000 greft", 195000],
-  ["DHI 3.000 greft", 140000],
-  ["Sakal ekimi", 70000],
-  ["Kaş ekimi", 45000],
-];
+/** Paket / hizmet seçenekleri: yalnızca greft bilgisi; fiyat teklifte elle girilir. */
+export const PAKETLER: string[] = ["FUE 3.000 greft", "FUE 4.000 greft", "FUE 5.000 greft", "DHI 3.000 greft", "Sakal ekimi", "Kaş ekimi"];
 /** Paket kalemi önerileri: [ad, varsayılan detay] */
 export const KALEM_ONERILERI: [string, string][] = [
   ["Otel konaklaması", "2 gece"],

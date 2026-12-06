@@ -43,6 +43,8 @@ export type TeklifGirdisi = {
   kur: string;
   kalemler: TeklifKalemi[];
   odeme: string[];
+  /** "Kapora + kalan işlem günü" seçiliyse kapora tutarı */
+  kapora: string;
   gecerlilik: string;
   notlar?: string;
 };
@@ -66,6 +68,7 @@ export async function teklifKaydet(g: TeklifGirdisi, taslak: boolean): Promise<S
     p_kalemler: g.kalemler
       .filter((k) => k.ad.trim())
       .map((k) => ({ ad: k.ad.trim(), detay: k.detay.trim(), ucret: sayiOku(k.ucret) })),
+    p_kapora: sayiOku(g.kapora) || null,
   });
   if (error) return { hata: hataMetni(error) };
   yenile(g.musteri_id);

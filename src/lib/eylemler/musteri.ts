@@ -86,6 +86,13 @@ export async function musteriAta(id: string, sorumlu: string): Promise<Sonuc> {
   return { tamam: true };
 }
 
+/** Boş → null; geçersiz veya sıfır/negatif → NaN. "12.500" ve "12500,50" kabul edilir. */
+function tutarOku(s?: string) {
+  if (!s?.trim()) return null;
+  const n = Number(s.replace(/[₺€$\s.]/g, "").replace(",", "."));
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : NaN;
+}
+
 export async function gorusmeEkle(girdi: {
   musteri_id: string;
   surec_id?: string | null;
@@ -93,7 +100,16 @@ export async function gorusmeEkle(girdi: {
   sonuc: string;
   tarih?: string;
   notlar?: string;
+  /** İsteğe bağlı: görüşmede konuşulan teklif tutarı ve harcama */
+  teklif_tutari?: string;
+  harcama_tutari?: string;
+  harcama_aciklama?: string;
+  para_birimi?: string;
 }): Promise<Sonuc> {
+  const teklif = tutarOku(girdi.teklif_tutari);
+  const harcama = tutarOku(girdi.harcama_tutari);
+  if (Number.isNaN(teklif) || Number.isNaN(harcama)) return { hata: "Tutarlar sıfırdan büyük bir sayı olmalıdır." };
+  if (girdi.harcama_aciklama?.trim() && !harcama) return { hata: "Harcama açıklaması için harcama tutarını girin." };
   const supabase = await supabaseSunucu();
   const { error } = await supabase.from("gorusmeler").insert({
     musteri_id: girdi.musteri_id,
@@ -102,6 +118,10 @@ export async function gorusmeEkle(girdi: {
     sonuc: girdi.sonuc,
     tarih: girdi.tarih ? new Date(girdi.tarih).toISOString() : undefined,
     notlar: girdi.notlar?.trim() || null,
+    teklif_tutari: teklif,
+    harcama_tutari: harcama,
+    harcama_aciklama: harcama ? girdi.harcama_aciklama?.trim() || null : null,
+    para_birimi: ["TRY", "EUR", "USD"].includes(girdi.para_birimi ?? "") ? girdi.para_birimi : "TRY",
   });
   if (error) return { hata: hataMetni(error) };
   yenile(girdi.musteri_id);

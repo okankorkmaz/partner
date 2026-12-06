@@ -37,6 +37,7 @@ export type TeklifSatiri = {
   tl_karsiligi: number;
   islem_fiyati: number | null;
   kalemler: { ad: string; detay: string | null; ucret: number }[];
+  kapora: number | null;
 };
 export type Surum = { versiyon: number; ozet: string; created_at: string; kim: string };
 
@@ -52,6 +53,7 @@ const SIMGE: Record<string, string> = { TRY: "₺", EUR: "€", USD: "$" };
 /** Tutar teklifin para biriminde, kuruşsuz */
 const para = (n: number, pb = "TRY") => paraBicim(Number(n), pb, false);
 const bosKalem = (): TeklifKalemi => ({ ad: "", detay: "", ucret: "0" });
+const KAPORA = ODEME_SECENEKLERI[1];
 const paketGrubu = (p: string) => (p.startsWith("FUE") ? "FUE" : p.startsWith("DHI") ? "DHI" : "Sakal / Kaş");
 
 export function TeklifListesi({
@@ -109,19 +111,19 @@ export function TeklifListesi({
   const d = satirlar.find((r) => r.id === secili) ?? null;
 
   const yeniAc = () => {
-    const [p, f] = PAKETLER[1];
     setDenendi(false);
     setHata("");
     setSecili(null);
     setForm({
       musteri_id: "",
-      paket: p,
-      normal: String(f),
+      paket: PAKETLER[1],
+      normal: "",
       indirim: "0",
       para_birimi: "TRY",
       kur: "",
       kalemler: KALEM_ONERILERI.slice(0, 2).map(([ad, detay]) => ({ ad, detay, ucret: "0" })),
       odeme: ODEME_SECENEKLERI.slice(0, 2),
+      kapora: "",
       gecerlilik: gunEkle(bugun, gecerlilikGun),
       notlar: "",
     });
@@ -141,6 +143,7 @@ export function TeklifListesi({
         ? r.kalemler.map((k) => ({ ad: k.ad, detay: k.detay ?? "", ucret: String(Number(k.ucret)) }))
         : (r.dahil_hizmetler ?? "").split(", ").filter(Boolean).map((ad) => ({ ad, detay: "", ucret: "0" })),
       odeme: (r.odeme_secenekleri ?? "").split(" · ").filter(Boolean),
+      kapora: r.kapora ? String(Number(r.kapora)) : "",
       gecerlilik: r.gecerlilik ?? gunEkle(bugun, gecerlilikGun),
       notlar: r.notlar ?? "",
     });
@@ -157,6 +160,9 @@ export function TeklifListesi({
   const son = normal - indirim;
   const oran = normal ? (indirim / normal) * 100 : 0;
   const onayGerekir = oran > esik && !yonetici;
+  const kaporaVar = !!f?.odeme.includes(KAPORA);
+  const kapora = f ? sayiOku(f.kapora) : 0;
+  const kaporaGecersiz = kapora < 0 || (kapora > 0 && kapora >= son);
   const formHata = f
     ? {
         musteri: !f.id && !f.musteri_id,
@@ -164,6 +170,7 @@ export function TeklifListesi({
         kur: pb !== "TRY" && kur <= 0,
         indirim: indirim < 0 || indirim >= normal,
         odeme: f.odeme.length === 0,
+        kapora: kaporaVar && (kapora <= 0 || kaporaGecersiz),
         gecerlilik: !f.gecerlilik || f.gecerlilik <= bugun,
       }
     : {};
@@ -171,7 +178,7 @@ export function TeklifListesi({
 
   const kaydet = (taslak: boolean) => {
     if (!f) return;
-    const h = { ...formHata, odeme: taslak ? false : formHata.odeme };
+    const h = { ...formHata, odeme: taslak ? false : formHata.odeme, kapora: taslak ? kaporaVar && kaporaGecersiz : formHata.kapora };
     if (Object.values(h).some(Boolean)) return setDenendi(true);
     setHata("");
     baslat(async () => {
@@ -416,6 +423,12 @@ export function TeklifListesi({
                 <dt>{cevir("Ödeme seçenekleri")}</dt>
                 <dd>{cevir(d.odeme_secenekleri || "—")}</dd>
               </div>
+              {d.kapora != null && (
+                <div>
+                  <dt>{cevir("Kapora")}</dt>
+                  <dd>{cevir("{0} · kalan {1}", para(d.kapora, d.para_birimi), para(Number(d.son_fiyat) - Number(d.kapora), d.para_birimi))}</dd>
+                </div>
+              )}
               <div>
                 <dt>{cevir("Geçerlilik tarihi")}</dt>
                 <dd>{cevir(d.gecerlilik ? tarih(d.gecerlilik) : "—")}</dd>
@@ -521,20 +534,16 @@ export function TeklifListesi({
                 id="t-paket"
                 className="inp"
                 value={f.paket}
-                onChange={(e) => {
-                  const p = PAKETLER.find((x) => x[0] === e.target.value);
-                  // Paket fiyatları TL'dir; dövizli teklifte girilen kurla çevrilir.
-                  const yeni = !p ? f.normal : pb === "TRY" ? String(p[1]) : kur > 0 ? String(Math.round(p[1] / kur)) : f.normal;
-                  setForm({ ...f, paket: e.target.value, normal: yeni });
-                }}
+                onChange={(e) => setForm({ ...f, paket: e.target.value })}
               >
-                {!PAKETLER.some((p) => p[0] === f.paket) && <option value={f.paket}>{cevir(f.paket)}</option>}
-                {PAKETLER.map(([p, fiyat]) => (
+                {!PAKETLER.includes(f.paket) && <option value={f.paket}>{cevir(f.paket)}</option>}
+                {PAKETLER.map((p) => (
                   <option key={p} value={p}>
-                    {cevir(p)} · {cevir(tl(fiyat))}
+                    {cevir(p)}
                   </option>
                 ))}
               </select>
+              <p className="hint">{cevir("Paket fiyatı otomatik gelmez; işlem fiyatını aşağıya elle girin.")}</p>
             </div>
             <div className="grid grid-cols-2 gap-3.5">
               <div>
@@ -577,7 +586,7 @@ export function TeklifListesi({
                 <label className="lbl" htmlFor="t-normal">
                   {cevir("İşlem fiyatı (")}{cevir(simge)}) <span className="req">*</span>
                 </label>
-                <input id="t-normal" className="inp" inputMode="numeric" value={f.normal} aria-invalid={denendi && formHata.normal} onChange={(e) => setForm({ ...f, normal: e.target.value })} />
+                <input id="t-normal" className="inp" inputMode="numeric" placeholder={cevir("Fiyatı girin")} value={f.normal} aria-invalid={denendi && formHata.normal} onChange={(e) => setForm({ ...f, normal: e.target.value })} />
               </div>
               <div>
                 <label className="lbl" htmlFor="t-indirim">
@@ -684,6 +693,31 @@ export function TeklifListesi({
                 ))}
               </div>
               {denendi && formHata.odeme && <p className="errm">{cevir("En az bir ödeme seçeneği seçin.")}</p>}
+              {kaporaVar && (
+                <div className="mt-3 grid grid-cols-2 gap-3.5 rounded-xl border border-cizgi bg-[#F8F9FB] px-4 py-3.5">
+                  <div>
+                    <label className="lbl" htmlFor="t-kapora">
+                      {cevir("Kapora tutarı ({0})", simge)} <span className="req">*</span>
+                    </label>
+                    <input
+                      id="t-kapora"
+                      className="inp bg-white"
+                      inputMode="numeric"
+                      placeholder={son > 0 ? cevir("Örn. {0}", paraBicim(Math.round((son * 0.2) / 1000) * 1000 || Math.round(son * 0.2), pb, false)) : ""}
+                      value={f.kapora}
+                      aria-invalid={denendi && formHata.kapora}
+                      onChange={(e) => setForm({ ...f, kapora: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <span className="lbl">{cevir("Kalan · işlem günü")}</span>
+                    <p className="m-0 flex h-[42px] items-center text-[15px] font-bold text-metin">{cevir(kapora > 0 && !kaporaGecersiz ? paraBicim(son - kapora, pb, false) : "—")}</p>
+                  </div>
+                  <p className={`${denendi && formHata.kapora ? "errm" : "hint"} col-span-2 m-0`}>
+                    {cevir(denendi && formHata.kapora ? (kapora > 0 ? "Kapora son fiyattan küçük olmalıdır." : "Kapora tutarını girin.") : "Kapora teklif kabul edildiğinde ödeme planına bu tutarla yazılır; kalan işlem günü alınır.")}
+                  </p>
+                </div>
+              )}
             </fieldset>
             <div>
               <label className="lbl" htmlFor="t-gec">
@@ -727,11 +761,15 @@ export function TeklifListesi({
           <fieldset className="m-0 border-0 p-0">
             <legend className="lbl">{cevir("Ödeme planı")}</legend>
             <div className="flex flex-col gap-2 text-sm">
-              {[
-                ["pesin", "Peşin", "Tek ödeme, vade bugün"],
-                ["kapora", "Kapora + kalan işlem günü", "%20 kapora bugün, kalan 14 gün içinde"],
-                ["taksit", "3 taksit", "%20 kapora, kalan 3 aylık taksit"],
-              ].map(([k, ad, ack]) => (
+              {(() => {
+                const t = satirlar.find((x) => x.id === kabul.id);
+                const kp = t?.kapora ? para(t.kapora, t.para_birimi) : null;
+                return [
+                  ["pesin", "Peşin", "Tek ödeme, vade bugün"],
+                  ["kapora", "Kapora + kalan işlem günü", kp ? cevir("{0} kapora bugün, kalan 14 gün içinde", kp) : "%20 kapora bugün, kalan 14 gün içinde"],
+                  ["taksit", "3 taksit", kp ? cevir("{0} kapora, kalan 3 aylık taksit", kp) : "%20 kapora, kalan 3 aylık taksit"],
+                ];
+              })().map(([k, ad, ack]) => (
                 <label key={k} className="flex items-start gap-2.5 rounded-[10px] border border-cizgi px-3.5 py-2.5" style={kabul.plan === k ? { borderColor: "#0F1E3D", background: "#F8F9FB" } : undefined}>
                   <input type="radio" name="plan" className="mt-0.5 h-4 w-4 accent-lacivert-900" checked={kabul.plan === k} onChange={() => setKabul({ ...kabul, plan: k })} />
                   <span>
