@@ -69,7 +69,7 @@ begin
   assert (select sac_dokulme_derecesi from musteriler where ad_soyad = 'Hatalı Derece') is null;
   assert (select count(*) from satis_surecleri where musteri_id = m.id) = 1, 'süreç açılmalı';
   assert (select count(*) from musteri_notlari where musteri_id = m.id and metin like '%Akşam arayın%') = 1;
-  assert (select count(*) from bildirimler where baslik = 'Yeni müşteri adayı havuza düştü') = 3, 'satışçıya bildirim';
+  assert (select count(*) from bildirimler where baslik = 'Yeni hasta adayı havuza düştü') = 3, 'satışçıya bildirim';
 
   -- Mükerrer: yeni kayıt açılmaz ama sonuç aynı görünür
   assert (qr_basvuru(k, 'Başka Ad', '05321112233', p_kvkk => true, p_ip => '2.2.2.2') ->> 'durum') = 'alindi';
