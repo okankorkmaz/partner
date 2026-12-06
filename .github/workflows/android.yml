@@ -48,7 +48,9 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - uses: android-actions/setup-android@v3
+      # Android SDK sunucuda hazır kurulu; eksik platform sürümleri Gradle tarafından indirilir.
+      - name: Android SDK lisanslarını kabul et
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Bağımlılıkları kur
         run: npm ci > "$RUNNER_TEMP/gunluk.txt" 2>&1 || { echo "::error title=npm ci::$(tail -c 3500 "$RUNNER_TEMP/gunluk.txt" | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"; exit 1; }
