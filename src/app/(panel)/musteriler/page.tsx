@@ -81,7 +81,7 @@ export default async function Musteriler({ searchParams }: { searchParams: Promi
     <>
       <SayfaBasligi
         baslik="Hastalar"
-        aciklama="Tüm müşteri kayıtları, ilk başvuru kaynakları ve güncel satış aşamaları."
+        aciklama="Tüm hasta kayıtları, ilk başvuru kaynakları ve güncel satış aşamaları."
         konum={[{ ad: "Ana Sayfa", yol: "/" }, { ad: "Hastalar" }]}
       >
         <a className="btn btn-s hidden sm:inline-flex" href={`/musteriler/disa-aktar?${new URLSearchParams(Object.entries({ ...p, yeni: "" }).filter(([, v]) => v) as [string, string][]).toString()}`}>
@@ -110,11 +110,11 @@ export default async function Musteriler({ searchParams }: { searchParams: Promi
 
         {liste.error ? (
           <div className="p-4">
-            <HataDurum baslik="Müşteri listesi yüklenemedi" aciklama="Bağlantınızı kontrol edip yeniden deneyin." />
+            <HataDurum baslik="Hasta listesi yüklenemedi" aciklama="Bağlantınızı kontrol edip yeniden deneyin." />
           </div>
         ) : satirlar.length === 0 ? (
           filtreVar ? (
-            <BosDurum baslik="Aramanızla eşleşen müşteri bulunamadı" aciklama="Farklı bir arama deneyin veya filtreleri temizleyin.">
+            <BosDurum baslik="Aramanızla eşleşen hasta bulunamadı" aciklama="Farklı bir arama deneyin veya filtreleri temizleyin.">
               <Link className="btn btn-s btn-sm" href={baglanti({ q: undefined, asama: undefined, kaynak: undefined, sorumlu: undefined, s: undefined })}>
                 {cevir("Filtreleri Temizle")}
               </Link>
@@ -123,8 +123,8 @@ export default async function Musteriler({ searchParams }: { searchParams: Promi
           ) : (
             <BosDurum
               ikon={<Users className="h-[26px] w-[26px]" strokeWidth={1.8} />}
-              baslik={durum === "aktif" ? "Henüz müşteri kaydı yok" : durum === "pasif" ? "Pasif müşteri yok" : "Arşivde müşteri yok"}
-              aciklama={durum === "aktif" ? "İlk müşteriyi ekleyin veya müşteri adayları havuzundan sahiplenin." : undefined}
+              baslik={durum === "aktif" ? "Henüz hasta kaydı yok" : durum === "pasif" ? "Pasif hasta yok" : "Arşivde hasta yok"}
+              aciklama={durum === "aktif" ? "İlk hastayı ekleyin veya hasta adayları havuzundan sahiplenin." : undefined}
             >
               {durum === "aktif" && <YeniMusteriDugmesi kucuk />}
             </BosDurum>
@@ -205,7 +205,7 @@ export default async function Musteriler({ searchParams }: { searchParams: Promi
 
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[13px] text-soluk">
               <span>
-                {cevir("{0} kayıt gösteriliyor · toplam {1} müşteri", satirlar.length.toLocaleString(yerel()), genelToplam.toLocaleString(yerel()))}
+                {cevir("{0} kayıt gösteriliyor · toplam {1} hasta", satirlar.length.toLocaleString(yerel()), genelToplam.toLocaleString(yerel()))}
               </span>
               <div className="flex flex-wrap items-center gap-3">
                 <SayfaBoyutu boyut={boyut} />
@@ -216,7 +216,7 @@ export default async function Musteriler({ searchParams }: { searchParams: Promi
         )}
       </section>
       <p className="m-0 text-[13px] text-soluk">
-        {cevir("Pasif müşteriler listede kalır ancak yeni satış süreci açılamaz. Arşivdeki müşteriler yalnızca Arşiv sekmesinde görünür ve geri alınabilir.")}
+        {cevir("Pasif hastalar listede kalır ancak yeni satış süreci açılamaz. Arşivdeki hastalar yalnızca Arşiv sekmesinde görünür ve geri alınabilir.")}
       </p>
 
       <YeniMusteriPaneli

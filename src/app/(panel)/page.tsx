@@ -33,7 +33,7 @@ export default async function AnaSayfa({ searchParams }: { searchParams: Promise
   }
   const ozet = data as AnaSayfaOzeti | null;
   const personel = ozet && ozet.rol !== "berber" && ozet.rol !== "musteri";
-  const kapsam = yoneticiMi(profil) ? "İşletmenin" : profil.rol === "satis_yoneticisi" ? "Müşterilerinizin" : "Hesabınızın";
+  const kapsam = yoneticiMi(profil) ? "İşletmenin" : profil.rol === "satis_yoneticisi" ? "Hastalarınızın" : "Hesabınızın";
 
   const bos =
     personel &&
@@ -65,7 +65,7 @@ export default async function AnaSayfa({ searchParams }: { searchParams: Promise
             </Link>
             <Link className="btn btn-p" href="/musteriler?yeni=1">
               <Plus />
-              {cevir("Yeni Müşteri")}
+              {cevir("Yeni Hasta")}
             </Link>
           </>
         )}

@@ -484,13 +484,13 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
           <section className="card overflow-hidden lg:col-span-2">
             <h2 className="m-0 px-5 py-4 text-base font-semibold">{cevir("Hak edişler")}</h2>
             {komListesi.length === 0 ? (
-              <BosDurum baslik="Henüz komisyon kaydı yok" aciklama="Yönlendirilen müşterinin satışı onaylandığında komisyon kaydı otomatik oluşur." />
+              <BosDurum baslik="Henüz komisyon kaydı yok" aciklama="Yönlendirilen hastanın satışı onaylandığında komisyon kaydı otomatik oluşur." />
             ) : (
               <div className="overflow-x-auto">
                 <table className="tb">
                   <thead>
                     <tr>
-                      <th>{cevir("Müşteri")}</th>
+                      <th>{cevir("Hasta")}</th>
                       <th>{cevir("Satış")}</th>
                       <th>{cevir("Anlaşma")}</th>
                       <th className="num">{cevir("Tutar")}</th>

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
 import { cakismaKontrol, doktorDurum, doktorKaydet, randevuGerceklesti, randevuIptal, randevuKaydet, type Cakisma, type RandevuGirdisi } from "@/lib/eylemler/randevu";
 import { Cekmece, Pencere } from "@/components/pencere";
-import { IPTAL_NEDENLERI, RANDEVU_YERLERI, gunKodu, randevuDurumu, randevuNo, randevuTuruSinifi, saat, surecNo, tarih, tarihSaat } from "@/lib/etiketler";
+import { IPTAL_NEDENLERI, veriMetni, RANDEVU_YERLERI, gunKodu, randevuDurumu, randevuNo, randevuTuruSinifi, saat, surecNo, tarih, tarihSaat } from "@/lib/etiketler";
 import type { RandevuSatiri, Secenekler } from "./ortak";
 import { cevir, yerel } from "@/lib/i18n";
 
@@ -137,17 +137,17 @@ export function RandevuFormu({
     >
       <div>
         <label className="lbl" htmlFor="rf-m">
-          {cevir("Müşteri ")}<span className="req">*</span>
+          {cevir("Hasta ")}<span className="req">*</span>
         </label>
         <select id="rf-m" className="inp" aria-invalid={denendi && !f.musteri_id} value={f.musteri_id} disabled={!!kayit} onChange={(e) => degistir({ musteri_id: e.target.value }, false)}>
-          <option value="">{cevir("Müşteri seçin")}</option>
+          <option value="">{cevir("Hasta seçin")}</option>
           {musteriler.map((m) => (
             <option key={m.id} value={m.id}>
               {cevir(m.ad)}
             </option>
           ))}
         </select>
-        {denendi && !f.musteri_id && <p className="errm">{cevir("Müşteri seçin.")}</p>}
+        {denendi && !f.musteri_id && <p className="errm">{cevir("Hasta seçin.")}</p>}
       </div>
       <div>
         <label className="lbl" htmlFor="rf-t">
@@ -341,7 +341,7 @@ export function RandevuDetayi({
           {r.iptal_nedeni && (
             <div>
               <dt>{cevir("İptal nedeni")}</dt>
-              <dd>{cevir(r.iptal_nedeni)}</dd>
+              <dd>{cevir(veriMetni(r.iptal_nedeni))}</dd>
             </div>
           )}
           <div>
@@ -364,7 +364,7 @@ export function RandevuDetayi({
           </div>
           <div>
             <dt>{cevir("Satış süreci")}</dt>
-            <dd>{r.surec_no ? <Link href={`/musteriler/${r.musteri_id}`}>{cevir(surecNo(r.surec_no))}</Link> : <Link href={`/musteriler/${r.musteri_id}`}>{cevir("Müşteri kartı")}</Link>}</dd>
+            <dd>{r.surec_no ? <Link href={`/musteriler/${r.musteri_id}`}>{cevir(surecNo(r.surec_no))}</Link> : <Link href={`/musteriler/${r.musteri_id}`}>{cevir("Hasta kartı")}</Link>}</dd>
           </div>
           <div className="border-b-0">
             <dt>{cevir("Oluşturan")}</dt>
@@ -457,7 +457,7 @@ export function IptalPenceresi({ r, kapat, bitti }: { r: RandevuSatiri; kapat: (
       <select id="ip-n" className="inp" aria-invalid={denendi && !neden} value={neden} onChange={(e) => setNeden(e.target.value)}>
         <option value="">{cevir("Seçin")}</option>
         {IPTAL_NEDENLERI.map((n) => (
-          <option key={n}>{cevir(n)}</option>
+          <option key={n} value={n}>{cevir(veriMetni(n))}</option>
         ))}
       </select>
       {denendi && !neden && <p className="errm">{cevir("İptal nedeni zorunludur.")}</p>}

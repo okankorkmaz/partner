@@ -15,7 +15,7 @@ import {
   type Klinik,
   type SirketAyari,
 } from "@/lib/eylemler/ayar";
-import { tarihSaat, gunKodu } from "@/lib/etiketler";
+import { tarihSaat, gunKodu, veriMetni } from "@/lib/etiketler";
 import { csvIndir } from "@/lib/csv";
 import { Cekmece, Pencere, useBilgi } from "@/components/pencere";
 import { BosDurum, SayfaBasligi } from "@/components/ui";
@@ -40,7 +40,7 @@ const BOLUM_ADI: [Bolum, string, typeof Building2][] = [
   ["sirket", "Şirket Bilgileri", Building2],
   ["genel", "Genel Ayarlar", SlidersHorizontal],
   ["etiket", "Etiket Yönetimi", Tag],
-  ["alan", "Müşteri Özel Alanları", TextCursorInput],
+  ["alan", "Hasta Özel Alanları", TextCursorInput],
   ["denetim", "İşlem Geçmişi / Denetim", History],
 ];
 
@@ -101,7 +101,7 @@ export function AyarEkrani({
     <>
       <SayfaBasligi
         baslik="Ayarlar"
-        aciklama="Şirket bilgileri, iş kuralları, etiketler ve müşteri kartı alanları. Değişiklikler denetim kayıtlarına yazılır."
+        aciklama="Şirket bilgileri, iş kuralları, etiketler ve hasta kartı alanları. Değişiklikler denetim kayıtlarına yazılır."
         konum={[{ ad: "Ana Sayfa", yol: "/" }, { ad: "Ayarlar", yol: "/ayarlar" }, { ad: baslik }]}
       />
       <div className="flex flex-wrap items-start gap-5">
@@ -415,7 +415,7 @@ function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
       </div>
 
       <div>
-        <Bolumbasligi>{cevir("MÜŞTERİ ADAYI KURALLARI")}</Bolumbasligi>
+        <Bolumbasligi>{cevir("HASTA ADAYI KURALLARI")}</Bolumbasligi>
         <div className="grid gap-4 sm:grid-cols-3">
           <Alan id="g-ilk_iletisim_saat" etiket="İlk iletişim süresi" ipucu="Süre dolarsa aday havuza geri döner.">
             <select {...sec("ilk_iletisim_saat", true)}>
@@ -487,7 +487,7 @@ function GenelBolum({ ilk }: { ilk: Partial<GenelAyar> }) {
         </div>
         <div className="mt-4 flex flex-col gap-2 text-sm">
           {[
-            "Yeni müşteri adayı havuza düştüğünde",
+            "Yeni hasta adayı havuza düştüğünde",
             "Onay bekleyen tahsilat olduğunda",
             "Komisyon itirazı açıldığında",
             "İndirim onayı beklendiğinde",
@@ -585,9 +585,9 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
             {cevir("Kullanım alanı")}
           </label>
           <select id="e-kul" className="inp" value={f.kullanim} onChange={(e) => setF({ ...f, kullanim: e.target.value })}>
-            <option>{cevir("Müşteri")}</option>
-            <option>{cevir("Müşteri adayı")}</option>
-            <option>{cevir("Görev")}</option>
+            <option value="Müşteri">{cevir("Hasta")}</option>
+            <option value="Müşteri adayı">{cevir("Hasta adayı")}</option>
+            <option value="Görev">{cevir("Görev")}</option>
           </select>
         </div>
         <button className="btn btn-p mt-[26px]" type="submit" disabled={bekliyor}>
@@ -595,7 +595,7 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
         </button>
       </form>
       {etiketler.length === 0 ? (
-        <BosDurum baslik="Henüz etiket yok" aciklama="Müşterileri gruplamak için ilk etiketi ekleyin." ikon={<Tag className="h-[26px] w-[26px]" />} />
+        <BosDurum baslik="Henüz etiket yok" aciklama="Hastaları gruplamak için ilk etiketi ekleyin." ikon={<Tag className="h-[26px] w-[26px]" />} />
       ) : (
         <div className="overflow-x-auto">
           <table className="tb">
@@ -620,7 +620,7 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
                         {cevir(e.ad)}
                       </span>
                     </td>
-                    <td>{cevir(e.kullanim)}</td>
+                    <td>{cevir(veriMetni(e.kullanim))}</td>
                     <td className="num text-right">{e.kayit}</td>
                     <td>{cevir(e.olusturan)}</td>
                     <td className="text-right">
@@ -692,9 +692,9 @@ function EtiketBolumu({ etiketler }: { etiketler: Etiket[] }) {
             </div>
             <Alan id="ed-kul" etiket="Kullanım alanı">
               <select id="ed-kul" className="inp" value={duzenle.kullanim} onChange={(e) => setDuzenle({ ...duzenle, kullanim: e.target.value })}>
-                <option>{cevir("Müşteri")}</option>
-                <option>{cevir("Müşteri adayı")}</option>
-                <option>{cevir("Görev")}</option>
+                <option value="Müşteri">{cevir("Hasta")}</option>
+                <option value="Müşteri adayı">{cevir("Hasta adayı")}</option>
+                <option value="Görev">{cevir("Görev")}</option>
               </select>
             </Alan>
             {hata && (
@@ -756,8 +756,8 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
     <section className="card overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-3 p-5">
         <div>
-          <h2 className="m-0 text-base font-semibold">{cevir("Müşteri özel alanları")}</h2>
-          <p className="m-0 mt-0.5 max-w-[560px] text-[13px] text-soluk">{cevir("Müşteri kartındaki “Müşteri bilgileri” bölümü için ek alanlar. Sırayı oklarla değiştirin.")}</p>
+          <h2 className="m-0 text-base font-semibold">{cevir("Hasta özel alanları")}</h2>
+          <p className="m-0 mt-0.5 max-w-[560px] text-[13px] text-soluk">{cevir("Hasta kartındaki “Hasta bilgileri” bölümü için ek alanlar. Sırayı oklarla değiştirin.")}</p>
         </div>
         <button
           className="btn btn-p"
@@ -773,7 +773,7 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
         </button>
       </div>
       {alanlar.length === 0 ? (
-        <BosDurum baslik="Özel alan yok" aciklama="Müşteri kartında takip etmek istediğiniz ek bilgiler için alan ekleyin." ikon={<TextCursorInput className="h-[26px] w-[26px]" />} />
+        <BosDurum baslik="Özel alan yok" aciklama="Hasta kartında takip etmek istediğiniz ek bilgiler için alan ekleyin." ikon={<TextCursorInput className="h-[26px] w-[26px]" />} />
       ) : (
         <div className="overflow-x-auto">
           <table className="tb">
@@ -843,7 +843,7 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
         acik={acik}
         kapat={() => !bekliyor && setAcik(false)}
         baslik="Alan ekle"
-        aciklama="Yeni alan müşteri kartındaki bilgiler bölümüne eklenir."
+        aciklama="Yeni alan hasta kartındaki bilgiler bölümüne eklenir."
         genislik={460}
         form={{
           noValidate: true,
@@ -923,8 +923,8 @@ function AlanBolumu({ alanlar }: { alanlar: OzelAlan[] }) {
 
 // ---------------------------------------------------------------------
 const MODUL: Record<string, string> = {
-  musteriler: "Müşteriler",
-  musteri_etiketleri: "Müşteriler",
+  musteriler: "Hastalar",
+  musteri_etiketleri: "Hastalar",
   satis_surecleri: "Satış",
   asama_gecmisi: "Satış",
   teklifler: "Teklifler",

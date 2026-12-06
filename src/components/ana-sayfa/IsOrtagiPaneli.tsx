@@ -20,7 +20,7 @@ export type IsOrtagiPaneliVeri = {
   odemeler: { odeme_no: number; tarih: string; yontem: string; tutar: number; adet: number }[];
 };
 
-const ITIRAZ_NEDENLERI = ["Tutar hatalı", "Müşteri benim yönlendirmem", "Ödeme gecikti", "Diğer"];
+const ITIRAZ_NEDENLERI = ["Tutar hatalı", "Hasta benim yönlendirmem", "Ödeme gecikti", "Diğer"];
 const ISLEMLER = ["Saç ekimi", "Sakal ekimi", "Kaş ekimi", "Bilmiyor"];
 
 /** İş ortağı (berber) ana sayfası: yönlendirmeler, komisyonlar ve ödemeler. */
@@ -44,7 +44,7 @@ export function IsOrtagiPaneli({ veri }: { veri: IsOrtagiPaneliVeri }) {
         </div>
         <button className="btn btn-g" type="button" onClick={() => setYonlendir(true)} disabled={!aktif} title={cevir(aktif ? undefined : "İş ortaklığınız askıda olduğu için yönlendirme yapılamaz.")}>
           <UserPlus />
-          {cevir("Müşteri Yönlendir")}
+          {cevir("Hasta Yönlendir")}
         </button>
       </div>
       {!aktif && (
@@ -69,14 +69,14 @@ export function IsOrtagiPaneli({ veri }: { veri: IsOrtagiPaneliVeri }) {
           kod={veri.ortak.kod}
           ortak={veri.ortak.ad}
           baslik="QR kodum"
-          aciklama="Saç ekimi düşünen müşteriniz bu kodu telefon kamerasıyla okutup formu doldurduğunda başvuru sizin yönlendirmeniz olarak sisteme düşer ve satış ekibi müşteriyi arar. Kodu yazdırıp dükkanınıza asabilirsiniz."
+          aciklama="Saç ekimi düşünen hastanız bu kodu telefon kamerasıyla okutup formu doldurduğunda başvuru sizin yönlendirmeniz olarak sisteme düşer ve satış ekibi hastayı arar. Kodu yazdırıp dükkanınıza asabilirsiniz."
         />
       )}
 
       <section id="yonlendirmeler" className="card overflow-hidden" aria-labelledby="ym">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <h2 id="ym" className="m-0 text-base font-semibold">
-            {cevir("Yönlendirdiğim müşteriler")}
+            {cevir("Yönlendirdiğim hastalar")}
           </h2>
           <span className="inline-flex items-center gap-1.5 text-xs text-soluk">
             <Lock className="h-3.5 w-3.5" />
@@ -84,13 +84,13 @@ export function IsOrtagiPaneli({ veri }: { veri: IsOrtagiPaneliVeri }) {
           </span>
         </div>
         {veri.yonlendirmeler.length === 0 ? (
-          <BosDurum baslik="Henüz yönlendirme yok" aciklama="“Müşteri Yönlendir” ile ilk müşterinizi gönderin. Satış ekibi en geç 24 saat içinde arar." />
+          <BosDurum baslik="Henüz yönlendirme yok" aciklama="“Hasta Yönlendir” ile ilk hastanızı gönderin. Satış ekibi en geç 24 saat içinde arar." />
         ) : (
           <div className="overflow-x-auto">
             <table className="tb">
               <thead>
                 <tr>
-                  <th>{cevir("Müşteri")}</th>
+                  <th>{cevir("Hasta")}</th>
                   <th>{cevir("Şube")}</th>
                   <th>{cevir("Yönlendirme tarihi")}</th>
                   <th>{cevir("Genel durum")}</th>
@@ -135,7 +135,7 @@ export function IsOrtagiPaneli({ veri }: { veri: IsOrtagiPaneliVeri }) {
               <table className="tb">
                 <thead>
                   <tr>
-                    <th>{cevir("Müşteri")}</th>
+                    <th>{cevir("Hasta")}</th>
                     <th className="num">{cevir("Tutar")}</th>
                     <th>{cevir("Durum")}</th>
                     <th>
@@ -233,11 +233,11 @@ function YonlendirPenceresi({ subeler, kapat, bitti }: { subeler: { id: string; 
       if ("hata" in r) return setHata(r.hata);
       kapat();
       router.refresh();
-      bitti(r.veri?.durum === "olusturuldu" ? `${f.ad_soyad.trim()} yönlendirildi. Satış ekibi en geç 24 saat içinde arayacak.` : "Bu telefonla kayıtlı bir müşteri var. Satış ekibi bilgilendirildi.");
+      bitti(r.veri?.durum === "olusturuldu" ? `${f.ad_soyad.trim()} yönlendirildi. Satış ekibi en geç 24 saat içinde arayacak.` : "Bu telefonla kayıtlı bir hasta var. Satış ekibi bilgilendirildi.");
     });
   };
   return (
-    <Pencere acik kapat={kapat} genislik={520} baslik="Müşteri yönlendir" aciklama="Satış ekibi müşteriyle en geç 24 saat içinde iletişime geçer.">
+    <Pencere acik kapat={kapat} genislik={520} baslik="Hasta yönlendir" aciklama="Satış ekibi hastayla en geç 24 saat içinde iletişime geçer.">
       <form id="yonlendir-formu" onSubmit={gonder} noValidate className="flex flex-col gap-3.5">
         <div>
           <label className="lbl" htmlFor="yn-ad">
@@ -287,10 +287,10 @@ function YonlendirPenceresi({ subeler, kapat, bitti }: { subeler: { id: string; 
           <label className="flex items-start gap-2.5 text-sm leading-normal">
             <input type="checkbox" checked={onay} onChange={(ev) => setOnay(ev.target.checked)} className="mt-0.5 h-[18px] w-[18px] flex-none accent-lacivert-900" />
             <span>
-              {cevir("Müşteriden iletişim bilgilerini paylaşma onayı aldım. ")}<span className="req">*</span>
+              {cevir("Hastadan iletişim bilgilerini paylaşma onayı aldım. ")}<span className="req">*</span>
             </span>
           </label>
-          {denendi && e.onay && <p className="errm">{cevir("Müşteri onayı olmadan yönlendirme yapılamaz.")}</p>}
+          {denendi && e.onay && <p className="errm">{cevir("Hasta onayı olmadan yönlendirme yapılamaz.")}</p>}
         </div>
         {hata && (
           <p role="alert" className="errm m-0">

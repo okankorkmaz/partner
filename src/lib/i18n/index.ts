@@ -2,7 +2,7 @@
  * Arayüz dili (Türkçe varsayılan; İngilizce, İtalyanca, Fransızca isteğe bağlı).
  *
  * Kaynak metinler Türkçedir ve sözlük anahtarı olarak kullanılır: `cevir("Kaydet")` İngilizcede
- * "Save", İtalyancada "Salva" döner, sözlükte olmayan metin (müşteri adı, telefon…) olduğu gibi kalır. Değişken içeren
+ * "Save", İtalyancada "Salva" döner, sözlükte olmayan metin (hasta adı, telefon…) olduğu gibi kalır. Değişken içeren
  * metinler `{0}`, `{1}` yer tutucularıyla yazılır; çalışma anında oluşmuş bir metin ("12 gün önce")
  * sözlükteki desenle ("{0} gün önce") eşleştirilerek çevrilir.
  *

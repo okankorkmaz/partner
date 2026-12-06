@@ -56,7 +56,7 @@ export function Filtreler({
         <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-silik" />
         <input
           className="inp pl-10"
-          aria-label={cevir("Müşterilerde ara")}
+          aria-label={cevir("Hastalarda ara")}
           placeholder={cevir("Ad, telefon veya kayıt no ile ara")}
           value={q}
           onChange={(e) => setQ(e.target.value)}

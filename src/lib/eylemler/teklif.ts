@@ -48,7 +48,7 @@ export type TeklifGirdisi = {
 };
 
 export async function teklifKaydet(g: TeklifGirdisi, taslak: boolean): Promise<Sonuc<{ teklif_no: number; durum: string; versiyon: number }>> {
-  if (!g.id && !g.musteri_id) return { hata: "Müşteri seçin." };
+  if (!g.id && !g.musteri_id) return { hata: "Hasta seçin." };
   const supabase = await supabaseSunucu();
   const { data, error } = await supabase.rpc("teklif_kaydet", {
     p_id: g.id ?? null,
@@ -92,7 +92,7 @@ export type TahsilatGirdisi = {
 };
 
 export async function tahsilatKaydet(g: TahsilatGirdisi): Promise<Sonuc<{ tahsilat_no: number }>> {
-  if (!g.teklif_id) return { hata: "Müşteri ve teklif seçin." };
+  if (!g.teklif_id) return { hata: "Hasta ve teklif seçin." };
   const supabase = await supabaseSunucu();
   const { data, error } = await supabase.rpc("tahsilat_kaydet", {
     p_teklif: g.teklif_id,

@@ -39,11 +39,11 @@ export const MENU: MenuOgesi[] = [
   { yol: "/ayarlar", ad: "Ayarlar", ikon: "ayarlar", roller: YONETIM, aciklama: "" },
 
   // İş Ortağı (berber)
-  { yol: "/yonlendirmelerim", ad: "Yönlendirdiğim Müşteriler", kisaAd: "Müşteriler", ikon: "musteriler", roller: ["berber"], aciklama: "Müşteri kaydı oluşturma, yönlendirme bağlantınız ve yönlendirdiğiniz müşterilerin genel durumu." },
+  { yol: "/yonlendirmelerim", ad: "Yönlendirdiğim Hastalar", kisaAd: "Hastalar", ikon: "musteriler", roller: ["berber"], aciklama: "Hasta kaydı oluşturma, yönlendirme bağlantınız ve yönlendirdiğiniz hastaların genel durumu." },
   { yol: "/komisyonlarim", ad: "Komisyonlarım", ikon: "komisyon", roller: ["berber"], aciklama: "Hak edilen, bekleyen ve ödenen komisyonlarınız ve itirazlarınız." },
   { yol: "/odeme-gecmisi", ad: "Ödeme Geçmişi", kisaAd: "Ödemeler", ikon: "odeme", roller: ["berber"], aciklama: "Size yapılan komisyon ödemelerinin geçmişi." },
 
-  // Müşteri portalı
+  // Hasta portalı
   { yol: "/randevularim", ad: "Randevularım", ikon: "randevular", roller: ["musteri"], aciklama: "Randevularınız, değişiklik ve iptal talepleri." },
   { yol: "/surecim", ad: "Süreç Durumum", kisaAd: "Sürecim", ikon: "surec", roller: ["musteri"], aciklama: "Tedavi sürecinizin genel durumu." },
   { yol: "/odemelerim", ad: "Ödeme Planım", kisaAd: "Ödemeler", ikon: "odeme", roller: ["musteri"], aciklama: "Ödeme planınız ve ödeme durumlarınız." },

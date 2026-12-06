@@ -355,7 +355,7 @@ export function KomisyonYonetimi({
                   <tr>
                     <th>{cevir("Hak ediş")}</th>
                     <th>{cevir("İş ortağı")}</th>
-                    <th>{cevir("Müşteri")}</th>
+                    <th>{cevir("Hasta")}</th>
                     <th>{cevir("Satış")}</th>
                     <th>{cevir("Anlaşma")}</th>
                     <th className="num">{cevir("Tutar")}</th>
@@ -519,7 +519,7 @@ export function KomisyonYonetimi({
             </div>
             <dl className="kv">
               <div>
-                <dt>{cevir("Müşteri")}</dt>
+                <dt>{cevir("Hasta")}</dt>
                 <dd>
                   <Link href={`/musteriler/${d.musteri_id}`}>{cevir(d.ad_soyad)}</Link>
                 </dd>

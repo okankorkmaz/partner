@@ -50,8 +50,8 @@ export function yetkiProfili(k: { rol: Rol; is_ortagi?: string | null }) {
   return ROL_ADI[k.rol];
 }
 const ROL_IPUCU: Record<string, string> = {
-  yonetici: "Müşteri, satış, teklif, tahsilat onayı, komisyon ve ayarları yönetir.",
-  satis_yoneticisi: "Aday sahiplenir, müşteri ve satış süreçlerini yönetir.",
+  yonetici: "Hasta, satış, teklif, tahsilat onayı, komisyon ve ayarları yönetir.",
+  satis_yoneticisi: "Aday sahiplenir, hasta ve satış süreçlerini yönetir.",
   berber: "Yalnızca kendi yönlendirmelerini ve komisyonlarını görür.",
 };
 
@@ -650,7 +650,7 @@ export function KullaniciYonetimi({
         baslik={durumOnay ? `${durumOnay.ad_soyad || durumOnay.e_posta} ${durumOnay.aktif ? "askıya alınsın mı?" : "yeniden etkinleştirilsin mi?"}` : ""}
         aciklama={
           durumOnay?.aktif
-            ? "Kullanıcı giriş yapamaz. Sahiplendiği müşteri adayları ve görevler başka bir kullanıcıya devredilene kadar kendisinde kalır."
+            ? "Kullanıcı giriş yapamaz. Sahiplendiği hasta adayları ve görevler başka bir kullanıcıya devredilene kadar kendisinde kalır."
             : "Kullanıcı tekrar giriş yapabilir."
         }
         altKisim={

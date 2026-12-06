@@ -93,7 +93,7 @@ export function GorusmeFormu({ musteriId, surecId }: { musteriId: string; surecI
           className="inp"
           value={ozet}
           onChange={(e) => setOzet(e.target.value)}
-          placeholder={cevir("Konuşulanlar ve müşterinin beklentisi")}
+          placeholder={cevir("Konuşulanlar ve hastanın beklentisi")}
           aria-invalid={!!hata && !ozet.trim()}
         />
       </div>
@@ -198,7 +198,7 @@ export function GorevFormu({
         acik={acik}
         kapat={kapat}
         baslik="Yeni Görev"
-        aciklama="Görev bu müşteriye bağlanır ve sorumlunun görev listesine düşer."
+        aciklama="Görev bu hastaya bağlanır ve sorumlunun görev listesine düşer."
         form={{
           onSubmit: (e) => {
             e.preventDefault();
@@ -293,7 +293,7 @@ export function YeniSurecDugmesi({ musteriId, satiscilar }: { musteriId: string;
         acik={acik}
         kapat={() => setAcik(false)}
         baslik="Yeni satış süreci"
-        aciklama="Mevcut müşteri için yeni bir hizmet talebi açılır. Süreç Yeni Talep aşamasında başlar."
+        aciklama="Mevcut hasta için yeni bir hizmet talebi açılır. Süreç Yeni Talep aşamasında başlar."
         altKisim={
           <>
             <button className="btn btn-s" type="button" onClick={() => setAcik(false)}>
@@ -334,7 +334,7 @@ export function YeniSurecDugmesi({ musteriId, satiscilar }: { musteriId: string;
                 {cevir("Sorumlu")}
               </label>
               <select id="ys-s" className="inp" value={sorumlu} onChange={(e) => setSorumlu(e.target.value)}>
-                <option value="">{cevir("Müşterinin sorumlusu")}</option>
+                <option value="">{cevir("Hastanın sorumlusu")}</option>
                 {satiscilar.map((s) => (
                   <option key={s.id} value={s.id}>
                     {cevir(s.ad_soyad)}

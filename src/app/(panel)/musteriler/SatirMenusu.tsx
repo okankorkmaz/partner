@@ -14,33 +14,33 @@ const METIN: Record<Islem, { baslik: (ad: string) => string; aciklama: string; d
     baslik: (ad) => `${ad} pasife alınsın mı?`,
     aciklama: "Kayıt listede kalır ancak yeni satış süreci, randevu ve teklif oluşturulamaz. İstediğiniz zaman aktife alabilirsiniz.",
     dugme: "Pasife Al",
-    bilgi: "Müşteri pasife alındı",
+    bilgi: "Hasta pasife alındı",
     hedef: "pasif",
   },
   aktif: {
     baslik: (ad) => `${ad} aktife alınsın mı?`,
-    aciklama: "Müşteri için yeniden işlem yapılabilir.",
+    aciklama: "Hasta için yeniden işlem yapılabilir.",
     dugme: "Aktife Al",
-    bilgi: "Müşteri aktife alındı",
+    bilgi: "Hasta aktife alındı",
     hedef: "aktif",
   },
   arsiv: {
     baslik: (ad) => `${ad} arşive taşınsın mı?`,
-    aciklama: "Müşteri tüm listelerden kaldırılır ve yalnızca Arşiv sekmesinde görünür. Satış süreçleri, ödemeler ve işlem geçmişi silinmez.",
+    aciklama: "Hasta tüm listelerden kaldırılır ve yalnızca Arşiv sekmesinde görünür. Satış süreçleri, ödemeler ve işlem geçmişi silinmez.",
     dugme: "Arşive Taşı",
-    bilgi: "Müşteri arşive taşındı",
+    bilgi: "Hasta arşive taşındı",
     hedef: "arsiv",
   },
   geri: {
     baslik: (ad) => `${ad} arşivden çıkarılsın mı?`,
-    aciklama: "Müşteri aktif listeye geri döner.",
+    aciklama: "Hasta aktif listeye geri döner.",
     dugme: "Arşivden Çıkar",
-    bilgi: "Müşteri arşivden çıkarıldı",
+    bilgi: "Hasta arşivden çıkarıldı",
     hedef: "aktif",
   },
 };
 
-/** Müşteri satırındaki işlem menüsü ve durum değiştirme onayı. */
+/** Hasta satırındaki işlem menüsü ve durum değiştirme onayı. */
 export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad: string; durum: string; yonetici: boolean; detay?: boolean }) {
   const { acik: menuAcik, setAcik: setMenuAcik, ref: menuRef, menuRef: acilirRef } = useAcilir<HTMLDivElement>();
   const [islem, setIslem] = useState<Islem | null>(null);
@@ -74,7 +74,7 @@ export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad
           {!detay && (
             <>
               <Link className="mi" role="menuitem" href={`/musteriler/${id}`}>
-                {cevir("Müşteri kartını aç")}
+                {cevir("Hasta kartını aç")}
               </Link>
               <Link className="mi" role="menuitem" href={`/musteriler/${id}?sekme=gorevler&yeni=1`}>
                 {cevir("Görev ekle")}
@@ -145,7 +145,7 @@ export function SatirMenusu({ id, ad, durum, yonetici, detay }: { id: string; ad
               value={gerekce}
               aria-invalid={!!hata && !gerekce.trim()}
               onChange={(e) => setGerekce(e.target.value)}
-              placeholder={cevir("Örn. müşteri işlemi ertelemek istedi")}
+              placeholder={cevir("Örn. hasta işlemi ertelemek istedi")}
             />
           </div>
         )}

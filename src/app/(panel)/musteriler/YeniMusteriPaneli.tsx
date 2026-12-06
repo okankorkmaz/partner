@@ -41,7 +41,7 @@ export function YeniMusteriDugmesi({ kucuk }: { kucuk?: boolean }) {
       scroll={false}
     >
       <Plus />
-      {cevir("Yeni Müşteri")}
+      {cevir("Yeni Hasta")}
     </Link>
   );
 }
@@ -183,7 +183,7 @@ function YeniMusteriFormu({
       }
       kapat();
       bildir(
-        [`Müşteri kaydedildi · ${musteriNo(s.veri?.musteri_no)}`, ...uyarilar].join(" "),
+        [`Hasta kaydedildi · ${musteriNo(s.veri?.musteri_no)}`, ...uyarilar].join(" "),
       );
     });
   };
@@ -192,13 +192,13 @@ function YeniMusteriFormu({
     <Cekmece
       acik
       kapat={kapat}
-      baslik="Yeni Müşteri"
+      baslik="Yeni Hasta"
       aciklama="Kayıt sonrası ilk kaynak ve iş ortağı değiştirilemez."
       genislik={560}
       form={
         {
           onSubmit: kaydet,
-          "aria-label": "Yeni Müşteri",
+          "aria-label": "Yeni Hasta",
         } as React.FormHTMLAttributes<HTMLFormElement>
       }
       altKisim={
@@ -211,7 +211,7 @@ function YeniMusteriFormu({
             type="submit"
             disabled={!!mukerrer || bekliyor}
           >
-            {cevir(bekliyor ? "Kaydediliyor…" : "Müşteriyi Kaydet")}
+            {cevir(bekliyor ? "Kaydediliyor…" : "Hastayı Kaydet")}
           </button>
         </>
       }
@@ -253,10 +253,10 @@ function YeniMusteriFormu({
             role="alert"
             className="mt-2 rounded-[10px] border border-[#F5D2AE] bg-[#FDEEDF] px-3 py-2.5 text-[13px] leading-normal text-[#6E3507]"
           >
-            <strong>{cevir("Bu telefonla kayıtlı müşteri var:")}</strong> {cevir(mukerrer.ad)} (
+            <strong>{cevir("Bu telefonla kayıtlı hasta var:")}</strong> {cevir(mukerrer.ad)} (
             {cevir(musteriNo(mukerrer.musteri_no))}).{" "}
             {cevir(mukerrer.erisim
-              ? "Yeni kayıt açmak yerine mevcut müşteriye yeni satış süreci ekleyin."
+              ? "Yeni kayıt açmak yerine mevcut hastaya yeni satış süreci ekleyin."
               : "Kayıt başka bir satış yöneticisinde. Sorumlusu ve yöneticiler bilgilendirilir.")}
             {mukerrer.erisim && (
               <div className="mt-1.5">
@@ -335,7 +335,7 @@ function YeniMusteriFormu({
       )}
       <div className="border-t border-cizgi pt-[18px]">
         <h3 className="m-0 text-sm font-semibold">{cevir("Saç analizi")}</h3>
-        <p className="hint mt-0.5">{cevir("İsteğe bağlı. Sonradan müşteri sayfasından da girilebilir.")}</p>
+        <p className="hint mt-0.5">{cevir("İsteğe bağlı. Sonradan hasta sayfasından da girilebilir.")}</p>
       </div>
       <AdayAnaliziAlanlari deger={analiz} degistir={setAnaliz} onek="n" />
       <FotografAlanlari secim={fotolar} degistir={setFotolar} onek="n" />

@@ -31,7 +31,7 @@ export interface PersonelOzeti {
   is_ortaklari: { id: string; ad: string; yonlendirme: number; satis: number; bekleyen_komisyon: number }[] | null;
 }
 
-/** Yönetici ana sayfası: hangi iş ortağı hangi müşteriyi yönlendirdi */
+/** Yönetici ana sayfası: hangi iş ortağı hangi hastayı yönlendirdi */
 export interface OrtakYonlendirmeleri {
   toplam: number;
   qr: number;

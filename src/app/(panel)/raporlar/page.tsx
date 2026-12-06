@@ -61,7 +61,7 @@ function modelKur(tur: RaporTuru, v: J, donemAdi: string): RaporModeli {
       return {
         ...temel,
         kpis: [
-          { baslik: "Yeni müşteri", deger: sayi(n(v.yeni_musteri)), alt: `${degisim(n(v.yeni_musteri), n(v.yeni_musteri_once))} önceki döneme göre` },
+          { baslik: "Yeni hasta", deger: sayi(n(v.yeni_musteri)), alt: `${degisim(n(v.yeni_musteri), n(v.yeni_musteri_once))} önceki döneme göre` },
           { baslik: "Onaylanan satış", deger: sayi(n(v.onayli_satis)), alt: `${degisim(n(v.onayli_satis), n(v.onayli_satis_once))} önceki döneme göre` },
           { baslik: "Onaylı tahsilat", deger: tl(n(v.tahsilat)), alt: donemAdi },
           { baslik: "Ödenen komisyon", deger: tl(n(v.komisyon)), alt: `${sayi(n(v.komisyon_ortak))} iş ortağı` },
@@ -77,7 +77,7 @@ function modelKur(tur: RaporTuru, v: J, donemAdi: string): RaporModeli {
         tabloBaslik: "Dönem karşılaştırması",
         basliklar: ["Gösterge", "Bu dönem", "Önceki dönem", "Değişim"],
         satirlar: [
-          ["Yeni müşteri", n(v.yeni_musteri), n(v.yeni_musteri_once), degisim(n(v.yeni_musteri), n(v.yeni_musteri_once))],
+          ["Yeni hasta", n(v.yeni_musteri), n(v.yeni_musteri_once), degisim(n(v.yeni_musteri), n(v.yeni_musteri_once))],
           ["Onaylanan satış", n(v.onayli_satis), n(v.onayli_satis_once), degisim(n(v.onayli_satis), n(v.onayli_satis_once))],
           ...kars.map((k) => [String(k.ad), n(k.simdi), n(k.once), degisim(n(k.simdi), n(k.once))]),
         ],
@@ -122,13 +122,13 @@ function modelKur(tur: RaporTuru, v: J, donemAdi: string): RaporModeli {
       return {
         ...temel,
         kpis: [
-          { baslik: "Toplam müşteri", deger: sayi(n(v.toplam)), alt: `aktif ${sayi(n(v.aktif))}` },
-          { baslik: "Yeni müşteri", deger: sayi(n(v.yeni)), alt: donemAdi },
+          { baslik: "Toplam hasta", deger: sayi(n(v.toplam)), alt: `aktif ${sayi(n(v.aktif))}` },
+          { baslik: "Yeni hasta", deger: sayi(n(v.yeni)), alt: donemAdi },
           { baslik: "Pasif", deger: sayi(n(v.pasif)), alt: "yeni süreç açılamaz" },
           { baslik: "Arşivde", deger: sayi(n(v.arsiv)), alt: "listelerde görünmez" },
         ],
-        grafikBaslik: "İlk başvuru kaynağına göre müşteriler",
-        grafikNot: `Dönemde eklenen ${sayi(toplamK)} müşteri`,
+        grafikBaslik: "İlk başvuru kaynağına göre hastalar",
+        grafikNot: `Dönemde eklenen ${sayi(toplamK)} hasta`,
         tur: "hbar",
         seri: kaynak.map((k, i) => ({
           ad: KAYNAK_ADI[String(k.ad)] ?? String(k.ad),
@@ -136,9 +136,9 @@ function modelKur(tur: RaporTuru, v: J, donemAdi: string): RaporModeli {
           metin: `${sayi(n(k.deger))} · ${yuzde(n(k.deger), toplamK)}`,
           renk: i === 0 ? "altin" : i === 1 ? "mavi" : undefined,
         })),
-        one: kaynak[0] ? `Yeni müşterilerin ${yuzde(n(kaynak[0].deger), toplamK)} kadarı “${KAYNAK_ADI[String(kaynak[0].ad)] ?? kaynak[0].ad}” kaynağından geldi.` : "Dönemde yeni müşteri yok.",
-        tabloBaslik: "Şehirlere göre müşteriler",
-        basliklar: ["Şehir", "Müşteri", "Dönemde yeni", "Pay"],
+        one: kaynak[0] ? `Yeni hastaların ${yuzde(n(kaynak[0].deger), toplamK)} kadarı “${KAYNAK_ADI[String(kaynak[0].ad)] ?? kaynak[0].ad}” kaynağından geldi.` : "Dönemde yeni hasta yok.",
+        tabloBaslik: "Şehirlere göre hastalar",
+        basliklar: ["Şehir", "Hasta", "Dönemde yeni", "Pay"],
         satirlar: sehir.map((s) => [String(s.ad ?? "Belirtilmemiş"), n(s.musteri), n(s.yeni), yuzde(n(s.musteri), toplamS)]),
       };
     }
@@ -185,7 +185,7 @@ function modelKur(tur: RaporTuru, v: J, donemAdi: string): RaporModeli {
           const [, a, g] = String(h.hafta).split("-").map(Number);
           return { ad: `${g} ${ayEtiketi(`2000-${String(a).padStart(2, "0")}`).split(" ")[0]}`, deger: n(h.deger), metin: sayi(n(h.deger)), renk: i === haftalik.length - 1 ? "altin" : undefined };
         }),
-        one: enCok && n(enCok.gelmedi) > 0 ? `Gelmeme oranı “${enCok.ad}” randevularında en yüksek (${yuzde(n(enCok.gelmedi), n(enCok.toplam))}).` : `Dönemde ${sayi(n(v.gerceklesen))} randevu gerçekleşti; gelmeyen müşteri kaydı yok.`,
+        one: enCok && n(enCok.gelmedi) > 0 ? `Gelmeme oranı “${enCok.ad}” randevularında en yüksek (${yuzde(n(enCok.gelmedi), n(enCok.toplam))}).` : `Dönemde ${sayi(n(v.gerceklesen))} randevu gerçekleşti; gelmeyen hasta kaydı yok.`,
         tabloBaslik: "Türe göre randevular",
         basliklar: ["Tür", "Toplam", "Gerçekleşen", "Gelmedi", "İptal"],
         satirlar: turler.map((t) => [String(t.ad), n(t.toplam), n(t.gerceklesen), n(t.gelmedi), n(t.iptal)]),
