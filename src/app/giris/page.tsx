@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Check } from "lucide-react";
 import { LogoIsaret, SacTelleri } from "@/components/Logo";
 import { GirisFormu } from "./GirisFormu";
@@ -69,6 +70,8 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
             <GirisFormu ilkHata={ilkHata} />
             <div className="mt-7 border-t border-[#EEF0F4] pt-5 text-[13px] leading-relaxed text-soluk">
               {cevir("Hesabınız yok mu? Hesaplar yalnızca yönetici daveti ile açılır. Size gelen davet bağlantısını kullanın.")}
+              <br />
+              <Link href="/gizlilik">{cevir("Gizlilik Politikası")}</Link>
             </div>
           </div>
         </main>
@@ -95,6 +98,10 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
           {cevir("Hesaplar yalnızca yönetici daveti ile açılır.")}
           <br />
           {cevir("Size gelen davet bağlantısını kullanın.")}
+          <br />
+          <Link href="/gizlilik" className="mt-2 inline-block">
+            {cevir("Gizlilik Politikası")}
+          </Link>
         </p>
       </div>
     </>

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Mobil uygulama kabuğu (Capacitor) kendi paketidir.
+    "mobil/**",
   ]),
 ]);
 
