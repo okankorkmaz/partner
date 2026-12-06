@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock, Pencil, Plus, Wallet } from "lucide-react";
@@ -10,6 +10,7 @@ import { asamaSinifi, odemeNo, tarih, tl } from "@/lib/etiketler";
 import { BosDurum } from "@/components/ui";
 import { DurumPenceresi, ILLER, KomisyonAlanlari, komisyonHatalari, type KomisyonGirdisi } from "../Formlar";
 import { cevir } from "@/lib/i18n";
+import { turkiyeMi, ulkeSecenekleri } from "@/lib/ulkeler";
 
 type OrtakForm = {
   id: string;
@@ -19,6 +20,7 @@ type OrtakForm = {
   yetkili: string;
   telefon: string;
   e_posta: string;
+  ulke: string;
   sehir: string;
   ilce: string;
   adres: string;
@@ -74,6 +76,7 @@ export function DetayIslemleri({
 
 function DuzenleCekmecesi({ ortak, yoneticiler, kapat, bitti }: { ortak: OrtakForm; yoneticiler: { id: string; ad_soyad: string }[]; kapat: () => void; bitti: (m: string) => void }) {
   const [f, setF] = useState(ortak);
+  const ulkeler = useMemo(() => ulkeSecenekleri(), []);
   const [hata, setHata] = useState("");
   const [bekliyor, baslat] = useTransition();
   const alan = (k: keyof OrtakForm, ad: string, zorunlu = false, tip = "text") => (
@@ -119,19 +122,42 @@ function DuzenleCekmecesi({ ortak, yoneticiler, kapat, bitti }: { ortak: OrtakFo
         {alan("telefon", "Telefon", true, "tel")}
         {alan("e_posta", "E-posta", false, "email")}
       </div>
+      <div>
+        <label className="lbl" htmlFor="od-ulke">
+          {cevir("Ülke")}
+        </label>
+        <select
+          id="od-ulke"
+          className="inp"
+          value={f.ulke}
+          onChange={(e) => setF({ ...f, ulke: e.target.value, ...(turkiyeMi(e.target.value) !== turkiyeMi(f.ulke) ? { sehir: "", ilce: "" } : {}) })}
+        >
+          {ulkeler.map((u) => (
+            <option key={u.kod} value={u.kod}>
+              {u.ad}
+            </option>
+          ))}
+        </select>
+      </div>
       <div className="grid grid-cols-2 gap-3.5">
-        <div>
-          <label className="lbl" htmlFor="od-sehir">
-            {cevir("İl")}
-          </label>
-          <select id="od-sehir" className="inp" value={f.sehir} onChange={(e) => setF({ ...f, sehir: e.target.value })}>
-            <option value="">{cevir("Seçin")}</option>
-            {[...new Set([...(f.sehir ? [f.sehir] : []), ...ILLER])].map((i) => (
-              <option key={i}>{cevir(i)}</option>
-            ))}
-          </select>
-        </div>
-        {alan("ilce", "İlçe")}
+        {turkiyeMi(f.ulke) ? (
+          <div>
+            <label className="lbl" htmlFor="od-sehir">
+              {cevir("İl")}
+            </label>
+            <select id="od-sehir" className="inp" value={f.sehir} onChange={(e) => setF({ ...f, sehir: e.target.value })}>
+              <option value="">{cevir("Seçin")}</option>
+              {[...new Set([...(f.sehir ? [f.sehir] : []), ...ILLER])].map((i) => (
+                <option key={i} value={i}>
+                  {cevir(i)}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          alan("sehir", "Şehir")
+        )}
+        {alan("ilce", turkiyeMi(f.ulke) ? "İlçe" : "Semt / bölge")}
       </div>
       {alan("adres", "Adres")}
       <div className="grid grid-cols-2 gap-3.5">

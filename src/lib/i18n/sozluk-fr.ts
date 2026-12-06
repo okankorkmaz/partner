@@ -2318,4 +2318,8 @@ export const FRANSIZCA: Record<string, string> = {
   "E-posta adresi veya kullanıcı adı ": "Adresse e-mail ou nom d'utilisateur ",
   "Çok fazla deneme yapıldı. Lütfen bir süre sonra tekrar deneyin.": "Trop de tentatives. Veuillez réessayer plus tard.",
   "Bu şifre daha önce bir veri sızıntısında görülmüş veya güvenlik kurallarını karşılamıyor. Başka bir şifre seçin.": "Ce mot de passe est apparu dans une fuite de données ou ne respecte pas les règles de sécurité. Choisissez-en un autre.",
+  "Şehir zorunludur.": "La ville est obligatoire.",
+  "Semt / bölge": "Quartier / secteur",
+  "Diğer ülkeler": "Autres pays",
+  "Geçerli bir ülke seçin.": "Sélectionnez un pays valide.",
 };

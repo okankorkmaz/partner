@@ -36,11 +36,15 @@ export async function ortakTelefonKontrol(telefon: string, haric?: string): Prom
   return (data?.[0] as { id: string; ad: string; ortak_no: number }) ?? null;
 }
 
+/** ISO 3166-1 alfa-2 ülke kodu; geçersiz ya da boşsa Türkiye. */
+const ulkeKodu = (u?: string) => (/^[A-Za-z]{2}$/.test(u?.trim() ?? "") ? u!.trim().toUpperCase() : "TR");
+
 export type YeniOrtak = {
   isletme: string;
   yetkili: string;
   telefon: string;
   e_posta?: string;
+  ulke: string;
   sehir: string;
   ilce: string;
   model: string;
@@ -68,6 +72,7 @@ export async function isOrtagiOlustur(g: YeniOrtak): Promise<Sonuc<{ id: string;
     p_baslangic: g.baslangic,
     p_kosul: g.kosul,
     p_aciklama: g.aciklama?.trim() || null,
+    p_ulke: ulkeKodu(g.ulke),
   });
   if (error) return { hata: hataMetni(error) };
   const d = data as { durum: string; id: string; ortak_no: number; ad?: string };
@@ -94,7 +99,7 @@ export async function ortakDurumDegistir(id: string, durum: string, gerekce?: st
 
 export async function ortakGuncelle(
   id: string,
-  g: { isletme: string; yetkili: string; telefon: string; e_posta?: string; sehir?: string; ilce?: string; adres?: string; isletme_turu?: string; vergi_no?: string; sorumlu_id?: string },
+  g: { isletme: string; yetkili: string; telefon: string; e_posta?: string; ulke?: string; sehir?: string; ilce?: string; adres?: string; isletme_turu?: string; vergi_no?: string; sorumlu_id?: string },
 ): Promise<Sonuc> {
   if (!g.isletme.trim() || !g.yetkili.trim()) return { hata: "İşletme adı ve yetkili kişi zorunludur." };
   const supabase = await supabaseSunucu();
@@ -105,6 +110,7 @@ export async function ortakGuncelle(
       ad_soyad: g.yetkili.trim(),
       telefon: g.telefon.trim(),
       e_posta: g.e_posta?.trim().toLowerCase() || null,
+      ulke: ulkeKodu(g.ulke),
       sehir: g.sehir?.trim() || null,
       ilce: g.ilce?.trim() || null,
       adres: g.adres?.trim() || null,

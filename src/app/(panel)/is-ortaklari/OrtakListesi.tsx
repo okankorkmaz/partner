@@ -10,6 +10,7 @@ import { SayfaBasligi, BosDurum } from "@/components/ui";
 import { AcilirMenu, useAcilir, useBilgi } from "@/components/pencere";
 import { DavetBaglantisi, DurumPenceresi, YeniOrtakCekmecesi } from "./Formlar";
 import { cevir } from "@/lib/i18n";
+import { turkiyeMi, ulkeAdi } from "@/lib/ulkeler";
 
 export type OrtakSatiri = {
   id: string;
@@ -20,6 +21,7 @@ export type OrtakSatiri = {
   telefon: string | null;
   sehir: string | null;
   ilce: string | null;
+  ulke: string | null;
   durum: string;
   durum_grubu: "aktif" | "askida" | "pasif";
   sube_sayisi: number;
@@ -74,7 +76,15 @@ export function OrtakListesi({
     for (const r of satirlar) s[r.durum_grubu]++;
     return s;
   }, [satirlar]);
-  const iller = useMemo(() => [...new Set(satirlar.map((r) => r.sehir).filter(Boolean))].sort() as string[], [satirlar]);
+  // Bölge filtresi: Türkiye'deki iş ortakları için iller, yurt dışındakiler için ülkeler.
+  const bolge = (r: OrtakSatiri) => (turkiyeMi(r.ulke) ? `il:${r.sehir ?? ""}` : `ulke:${r.ulke}`);
+  const bolgeler = useMemo(() => {
+    const iller = [...new Set(satirlar.filter((r) => turkiyeMi(r.ulke) && r.sehir).map((r) => r.sehir!))].sort((a, b) => a.localeCompare(b, "tr-TR"));
+    const ulkeler = [...new Set(satirlar.filter((r) => !turkiyeMi(r.ulke)).map((r) => r.ulke!))]
+      .map((kod) => ({ kod, ad: ulkeAdi(kod) }))
+      .sort((a, b) => a.ad.localeCompare(b.ad));
+    return { iller, ulkeler };
+  }, [satirlar]);
 
   const qd = q.replace(/\D/g, "");
   const norm = (x: string) => x.toLocaleLowerCase("tr-TR").replace(/\s/g, "");
@@ -82,17 +92,18 @@ export function OrtakListesi({
     (r) =>
       (sekme === "tumu" || r.durum_grubu === sekme) &&
       (!kt || r.komisyon_modeli === kt) &&
-      (!il || r.sehir === il) &&
+      (!il || bolge(r) === il) &&
       (!q || norm(`${r.ad}${r.ad_soyad}${ortakNo(r.ortak_no)}`).includes(norm(q)) || (qd.length >= 3 && (r.telefon ?? "").replace(/\D/g, "").includes(qd))),
   );
 
   const disaAktar = () => {
-    const basliklar = ["İş ortağı no", "İşletme", "Yetkili", "Telefon", "İl", "İlçe", "Şube", "Komisyon türü", "Komisyon", "Yönlendirme", "Satış", "Bekleyen komisyon", "Durum"];
+    const basliklar = ["İş ortağı no", "İşletme", "Yetkili", "Telefon", "Ülke", "İl / Şehir", "İlçe / Bölge", "Şube", "Komisyon türü", "Komisyon", "Yönlendirme", "Satış", "Bekleyen komisyon", "Durum"];
     const satir = (r: OrtakSatiri) => [
       ortakNo(r.ortak_no),
       r.ad,
       r.ad_soyad,
       telefonBicim(r.telefon),
+      ulkeAdi(r.ulke),
       r.sehir ?? "",
       r.ilce ?? "",
       r.sube_sayisi,
@@ -172,9 +183,32 @@ export function OrtakListesi({
           </label>
           <select id="io-il" className="inp w-auto min-w-[160px]" value={il} onChange={(e) => setIl(e.target.value)}>
             <option value="">{cevir("Tüm bölgeler")}</option>
-            {iller.map((i) => (
-              <option key={i}>{cevir(i)}</option>
-            ))}
+            {bolgeler.ulkeler.length === 0 ? (
+              bolgeler.iller.map((i) => (
+                <option key={i} value={`il:${i}`}>
+                  {cevir(i)}
+                </option>
+              ))
+            ) : (
+              <>
+                {bolgeler.iller.length > 0 && (
+                  <optgroup label={ulkeAdi("TR")} suppressHydrationWarning>
+                    {bolgeler.iller.map((i) => (
+                      <option key={i} value={`il:${i}`}>
+                        {cevir(i)}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                <optgroup label={cevir("Diğer ülkeler")}>
+                  {bolgeler.ulkeler.map((u) => (
+                    <option key={u.kod} value={`ulke:${u.kod}`} suppressHydrationWarning>
+                      {u.ad}
+                    </option>
+                  ))}
+                </optgroup>
+              </>
+            )}
           </select>
         </div>
 
