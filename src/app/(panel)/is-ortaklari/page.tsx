@@ -21,7 +21,7 @@ export default async function IsOrtaklari({ searchParams }: { searchParams: Prom
     supabase
       .from("is_ortagi_listesi")
       .select(
-        "id, ortak_no, ad_soyad, isletme_adi, ad, telefon, sehir, ilce, durum, durum_grubu, sube_sayisi, yonlendirme, satis, bekleyen_komisyon, acik_itiraz, komisyon_modeli, komisyon_tutari, komisyon_yuzdesi, komisyon_aciklamasi",
+        "id, ortak_no, ad_soyad, isletme_adi, ad, telefon, ulke, sehir, ilce, durum, durum_grubu, sube_sayisi, yonlendirme, satis, bekleyen_komisyon, acik_itiraz, komisyon_modeli, komisyon_tutari, komisyon_yuzdesi, komisyon_aciklamasi",
       )
       .order("ad"),
     supabase.from("musteriler").select("id", { count: "exact", head: true }).not("is_ortagi_id", "is", null).gte("created_at", ayBasiIso),

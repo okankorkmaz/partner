@@ -2317,4 +2317,8 @@ export const ITALYANCA: Record<string, string> = {
   "Kullanıcı adı ": "Nome utente ",
   "E-posta adresi veya kullanıcı adı ": "Indirizzo email o nome utente ",
   "Çok fazla deneme yapıldı. Lütfen bir süre sonra tekrar deneyin.": "Troppi tentativi. Riprova più tardi.",
+  "Şehir zorunludur.": "La città è obbligatoria.",
+  "Semt / bölge": "Quartiere / zona",
+  "Diğer ülkeler": "Altri paesi",
+  "Geçerli bir ülke seçin.": "Seleziona un paese valido.",
 };

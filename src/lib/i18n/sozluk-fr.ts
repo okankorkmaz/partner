@@ -2317,4 +2317,8 @@ export const FRANSIZCA: Record<string, string> = {
   "Kullanıcı adı ": "Nom d'utilisateur ",
   "E-posta adresi veya kullanıcı adı ": "Adresse e-mail ou nom d'utilisateur ",
   "Çok fazla deneme yapıldı. Lütfen bir süre sonra tekrar deneyin.": "Trop de tentatives. Veuillez réessayer plus tard.",
+  "Şehir zorunludur.": "La ville est obligatoire.",
+  "Semt / bölge": "Quartier / secteur",
+  "Diğer ülkeler": "Autres pays",
+  "Geçerli bir ülke seçin.": "Sélectionnez un pays valide.",
 };

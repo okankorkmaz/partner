@@ -2319,4 +2319,8 @@ export const INGILIZCE: Record<string, string> = {
   "Kullanıcı adı ": "Username ",
   "E-posta adresi veya kullanıcı adı ": "Email address or username ",
   "Çok fazla deneme yapıldı. Lütfen bir süre sonra tekrar deneyin.": "Too many attempts. Please try again later.",
+  "Şehir zorunludur.": "City is required.",
+  "Semt / bölge": "District / area",
+  "Diğer ülkeler": "Other countries",
+  "Geçerli bir ülke seçin.": "Select a valid country.",
 };

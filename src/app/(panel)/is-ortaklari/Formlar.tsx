@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Copy } from "lucide-react";
 import { ortakDurumDegistir, isOrtagiOlustur, ortakTelefonKontrol } from "@/lib/eylemler/ortak";
 import { Cekmece, Pencere } from "@/components/pencere";
 import { ORTAK_DURUM, ORTAK_DURUM_KODU, ortakNo } from "@/lib/etiketler";
 import { cevir } from "@/lib/i18n";
+import { turkiyeMi, ulkeSecenekleri, VARSAYILAN_ULKE } from "@/lib/ulkeler";
 
 const DURUM_SECENEKLERI: [string, string][] = [
   ["aktif", "Yeni hasta yönlendirebilir, komisyon hak edişi devam eder."],
@@ -232,7 +233,7 @@ export function YeniOrtakCekmecesi({
   bitti: (mesaj: string, baglanti?: string) => void;
 }) {
   const router = useRouter();
-  const bos = { isletme: "", yetkili: "", telefon: "", e_posta: "", sehir: "İstanbul", ilce: "" };
+  const bos = { isletme: "", yetkili: "", telefon: "", e_posta: "", ulke: VARSAYILAN_ULKE, sehir: "İstanbul", ilce: "" };
   const [f, setF] = useState(bos);
   const [k, setK] = useState<KomisyonGirdisi>({ model: "sabit", deger: "", aciklama: "", baslangic: bugun, kosul: "islem_tamamlandi" });
   const [davet, setDavet] = useState(true);
@@ -240,13 +241,15 @@ export function YeniOrtakCekmecesi({
   const [mukerrer, setMukerrer] = useState<{ ad: string; ortak_no: number } | null>(null);
   const [hata, setHata] = useState("");
   const [bekliyor, baslat] = useTransition();
+  const ulkeler = useMemo(() => ulkeSecenekleri(), []);
 
   const kh = komisyonHatalari(k, bugun);
   const e = {
     isletme: !f.isletme.trim(),
     yetkili: !f.yetkili.trim(),
     telefon: !telefonGecerli(f.telefon),
-    ilce: !f.ilce.trim(),
+    sehir: !f.sehir.trim(),
+    ilce: turkiyeMi(f.ulke) && !f.ilce.trim(),
     e_posta: davet && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.e_posta.trim()),
   };
   const hataVar = Object.values(e).some(Boolean) || Object.values(kh).some(Boolean);
@@ -352,25 +355,62 @@ export function YeniOrtakCekmecesi({
             {cevir("Aynı kişi için ikinci kayıt açılamaz; mevcut iş ortağına şube ekleyin.")}
           </div>
         )}
-        <div className="grid grid-cols-2 gap-3.5">
-          <div>
-            <label className="lbl" htmlFor="yo-il">
-              {cevir("İl ")}<span className="req">*</span>
-            </label>
-            <select id="yo-il" className="inp" value={f.sehir} onChange={(ev) => setF({ ...f, sehir: ev.target.value })}>
-              {ILLER.map((i) => (
-                <option key={i}>{cevir(i)}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="lbl" htmlFor="yo-ic">
-              {cevir("İlçe ")}<span className="req">*</span>
-            </label>
-            <input id="yo-ic" className="inp" aria-invalid={denendi && e.ilce} value={f.ilce} onChange={(ev) => setF({ ...f, ilce: ev.target.value })} />
-            {denendi && e.ilce && <p className="errm">{cevir("İlçe zorunludur.")}</p>}
-          </div>
+        <div>
+          <label className="lbl" htmlFor="yo-ul">
+            {cevir("Ülke ")}<span className="req">*</span>
+          </label>
+          <select
+            id="yo-ul"
+            className="inp"
+            value={f.ulke}
+            onChange={(ev) => setF({ ...f, ulke: ev.target.value, sehir: turkiyeMi(ev.target.value) ? "İstanbul" : "", ilce: "" })}
+          >
+            {ulkeler.map((u) => (
+              <option key={u.kod} value={u.kod}>
+                {u.ad}
+              </option>
+            ))}
+          </select>
         </div>
+        {turkiyeMi(f.ulke) ? (
+          <div className="grid grid-cols-2 gap-3.5">
+            <div>
+              <label className="lbl" htmlFor="yo-il">
+                {cevir("İl ")}<span className="req">*</span>
+              </label>
+              <select id="yo-il" className="inp" value={f.sehir} onChange={(ev) => setF({ ...f, sehir: ev.target.value })}>
+                {ILLER.map((i) => (
+                  <option key={i} value={i}>
+                    {cevir(i)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="lbl" htmlFor="yo-ic">
+                {cevir("İlçe ")}<span className="req">*</span>
+              </label>
+              <input id="yo-ic" className="inp" aria-invalid={denendi && e.ilce} value={f.ilce} onChange={(ev) => setF({ ...f, ilce: ev.target.value })} />
+              {denendi && e.ilce && <p className="errm">{cevir("İlçe zorunludur.")}</p>}
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3.5">
+            <div>
+              <label className="lbl" htmlFor="yo-se">
+                {cevir("Şehir ")}<span className="req">*</span>
+              </label>
+              <input id="yo-se" className="inp" aria-invalid={denendi && e.sehir} value={f.sehir} onChange={(ev) => setF({ ...f, sehir: ev.target.value })} />
+              {denendi && e.sehir && <p className="errm">{cevir("Şehir zorunludur.")}</p>}
+            </div>
+            <div>
+              <label className="lbl" htmlFor="yo-bo">
+                {cevir("Semt / bölge")}
+              </label>
+              <input id="yo-bo" className="inp" placeholder={cevir("İsteğe bağlı")} value={f.ilce} onChange={(ev) => setF({ ...f, ilce: ev.target.value })} />
+            </div>
+          </div>
+        )}
       </fieldset>
       <fieldset className="m-0 flex flex-col gap-4 border-0 p-0">
         <legend className="bolum">{cevir("KOMİSYON ANLAŞMASI")}</legend>
