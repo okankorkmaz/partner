@@ -24,6 +24,7 @@ import { QrKodu } from "@/components/qr/QrKodu";
 import { OrtakRozeti } from "../OrtakListesi";
 import { DetayIslemleri, ItirazDugmesi, OdemeOnayDugmeleri, SubeEkleDugmesi, YeniAnlasmaDugmesi, YonlendirmeTablosu, type Yonlendirme } from "./Detay";
 import { cevir, yerel } from "@/lib/i18n";
+import { turkiyeMi, ulkeAdi } from "@/lib/ulkeler";
 
 export const generateMetadata = () => ({ title: cevir("İş Ortağı Kartı") });
 
@@ -42,6 +43,7 @@ type Ortak = {
   ad: string;
   telefon: string | null;
   e_posta: string | null;
+  ulke: string | null;
   sehir: string | null;
   ilce: string | null;
   adres: string | null;
@@ -87,6 +89,7 @@ const ALAN_ADI: Record<string, string> = {
   ad_soyad: "Yetkili",
   telefon: "Telefon",
   e_posta: "E-posta",
+  ulke: "Ülke",
   sehir: "İl",
   ilce: "İlçe",
   adres: "Adres",
@@ -112,6 +115,7 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
 
   const { data: o } = await supabase.from("is_ortagi_listesi").select("*").eq("id", id).maybeSingle<Ortak>();
   if (!o) notFound();
+  const konum = [[o.sehir, o.ilce].filter(Boolean).join(" / "), turkiyeMi(o.ulke) ? "" : ulkeAdi(o.ulke)].filter(Boolean).join(", ");
 
   const [subeler, musteriler, musteriSube, komisyonlar, anlasmalar, odemeler, davet, yoneticiler, denetim, kodSorgu] = await Promise.all([
     supabase.from("is_ortagi_subeleri").select("id, ad, adres, sorumlu, aktif").eq("is_ortagi_id", id).order("created_at"),
@@ -237,7 +241,7 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
                 <span className={`tag ${durumEt[1]}`}>{cevir(durumEt[0])}</span>
               </div>
               <p className="m-0 mt-1 text-sm text-soluk">
-                {cevir("{0} · Yetkili: {1} · İş ortağı {2}'ten beri{3}", ortakNo(o.ortak_no), o.ad_soyad, tarih(o.created_at), o.sehir ? ` · ${[o.sehir, o.ilce].filter(Boolean).join(" / ")}` : "")}
+                {cevir("{0} · Yetkili: {1} · İş ortağı {2}'ten beri{3}", ortakNo(o.ortak_no), o.ad_soyad, tarih(o.created_at), konum ? ` · ${konum}` : "")}
               </p>
               {o.durum_grubu !== "aktif" && o.durum_gerekcesi && <p className="m-0 mt-1 text-[13px] text-[#9A4A0B]">{cevir("Neden: {0}", o.durum_gerekcesi)}</p>}
             </div>
@@ -252,6 +256,7 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
               yetkili: o.ad_soyad,
               telefon: o.telefon ?? "",
               e_posta: o.e_posta ?? "",
+              ulke: o.ulke ?? "TR",
               sehir: o.sehir ?? "",
               ilce: o.ilce ?? "",
               adres: o.adres ?? "",
@@ -329,6 +334,10 @@ export default async function IsOrtagiKarti({ params, searchParams }: { params: 
               <div>
                 <dt>{cevir("E-posta")}</dt>
                 <dd>{cevir(o.e_posta || "—")}</dd>
+              </div>
+              <div>
+                <dt>{cevir("Ülke")}</dt>
+                <dd>{ulkeAdi(o.ulke)}</dd>
               </div>
               <div>
                 <dt>{cevir("Adres")}</dt>
@@ -666,7 +675,7 @@ function islemSatirlari(
     if (e.durum !== y.durum) satirlar.push(s("Durum değişti", DURUM_ADI[String(e.durum)] ?? yaz(e.durum), `${DURUM_ADI[String(y.durum)] ?? yaz(y.durum)}${y.durum_gerekcesi ? ` (${y.durum_gerekcesi})` : ""}`, "d"));
     for (const [alan, ad] of Object.entries(ALAN_ADI)) {
       if (JSON.stringify(e[alan] ?? null) === JSON.stringify(y[alan] ?? null)) continue;
-      const degerYaz = (v: unknown) => (alan === "sorumlu_id" ? (yoneticiAdi.get(String(v)) ?? yaz(v)) : alan === "kullanici_id" ? (v ? "Bağlandı" : "—") : yaz(v));
+      const degerYaz = (v: unknown) => (alan === "sorumlu_id" ? (yoneticiAdi.get(String(v)) ?? yaz(v)) : alan === "kullanici_id" ? (v ? "Bağlandı" : "—") : alan === "ulke" ? (v ? ulkeAdi(String(v)) : "—") : yaz(v));
       satirlar.push(s(`${ad} güncellendi`, degerYaz(e[alan]), degerYaz(y[alan]), alan));
     }
     return satirlar;
