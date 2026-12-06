@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { unstable_cache } from "next/cache";
 import { LogoIsaret } from "@/components/Logo";
-import { MARKA_ETIKETI, markaAdi } from "@/lib/marka";
-import { supabaseServis } from "@/lib/supabase/servis";
+import { markaAdi } from "@/lib/marka";
+import { sirketBilgisi } from "@/lib/sirket";
 import type { SirketAyari } from "@/lib/eylemler/ayar";
 
 /**
@@ -15,17 +14,6 @@ export const metadata = { title: "Gizlilik Politikası" };
 
 const GUNCELLEME = "6 Aralık 2026";
 
-const sirketOku = unstable_cache(
-  async (): Promise<Partial<SirketAyari>> => {
-    const servis = supabaseServis();
-    if (!servis) return {};
-    const { data } = await servis.from("ayarlar").select("deger").eq("anahtar", "sirket").maybeSingle();
-    return (data?.deger as Partial<SirketAyari> | null) ?? {};
-  },
-  ["gizlilik-sirket"],
-  { tags: [MARKA_ETIKETI], revalidate: 3600 },
-);
-
 function Bolum({ baslik, children }: { baslik: string; children: React.ReactNode }) {
   return (
     <section className="mt-8">
@@ -36,7 +24,7 @@ function Bolum({ baslik, children }: { baslik: string; children: React.ReactNode
 }
 
 export default async function GizlilikSayfasi() {
-  const [marka, sirket] = await Promise.all([markaAdi(), sirketOku().catch(() => ({}) as Partial<SirketAyari>)]);
+  const [marka, sirket] = await Promise.all([markaAdi(), sirketBilgisi().catch(() => ({}) as Partial<SirketAyari>)]);
   const unvan = sirket.unvan?.trim() || marka;
   const eposta = sirket.e_posta?.trim();
 
@@ -179,6 +167,10 @@ export default async function GizlilikSayfasi() {
             )}{" "}
             iletebilirsiniz. Talepleriniz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır. Yasal saklama
             yükümlülüğü bulunan kayıtlar (ör. tahsilat kayıtları) süre dolana kadar saklanır.
+          </p>
+          <p className="m-0">
+            Hesap silme adımları, silinen ve saklanan veriler ile saklama süreleri için:{" "}
+            <Link href="/hesap-silme">Hesap ve Veri Silme</Link>.
           </p>
         </Bolum>
 
