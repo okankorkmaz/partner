@@ -13,7 +13,7 @@ import {
   type AdayAnalizi,
 } from "@/lib/eylemler/musteri";
 import { AdayAnaliziAlanlari, FotografAlanlari, fotografSil, fotograflariYukle, type FotoSecimi } from "@/components/AdayAnalizi";
-import { GORUSME_SONUCU, GORUSME_TURLERI } from "@/lib/etiketler";
+import { GORUSME_SONUCU, GORUSME_TURLERI, PARA_BIRIMLERI } from "@/lib/etiketler";
 import { Cekmece, Pencere, useBilgi } from "@/components/pencere";
 import { SatirMenusu } from "../SatirMenusu";
 import { cevir } from "@/lib/i18n";
@@ -38,6 +38,10 @@ export function GorusmeFormu({ musteriId, surecId }: { musteriId: string; surecI
   const [ozet, setOzet] = useState("");
   const [sonuc, setSonuc] = useState("basarili");
   const [zaman, setZaman] = useState(simdiYerel);
+  const [para, setPara] = useState("TRY");
+  const [teklifTutari, setTeklifTutari] = useState("");
+  const [harcama, setHarcama] = useState("");
+  const [harcamaAck, setHarcamaAck] = useState("");
   const [hata, setHata] = useState("");
   const [bekliyor, baslat] = useTransition();
   const bilgi = useBilgi();
@@ -55,10 +59,24 @@ export function GorusmeFormu({ musteriId, surecId }: { musteriId: string; surecI
           return;
         }
         baslat(async () => {
-          const s = await gorusmeEkle({ musteri_id: musteriId, surec_id: surecId, tur, sonuc, tarih: zaman, notlar: ozet });
+          const s = await gorusmeEkle({
+            musteri_id: musteriId,
+            surec_id: surecId,
+            tur,
+            sonuc,
+            tarih: zaman,
+            notlar: ozet,
+            teklif_tutari: teklifTutari,
+            harcama_tutari: harcama,
+            harcama_aciklama: harcamaAck,
+            para_birimi: para,
+          });
           if ("hata" in s) setHata(s.hata);
           else {
             setOzet("");
+            setTeklifTutari("");
+            setHarcama("");
+            setHarcamaAck("");
             setZaman(simdiYerel());
             bilgi.goster("Görüşme kaydedildi");
           }
@@ -109,6 +127,43 @@ export function GorusmeFormu({ musteriId, surecId }: { musteriId: string; surecI
           ))}
         </select>
         <p className="hint">{cevir("\"Ulaşılamadı\" dışındaki sonuçlar ilk iletişimi tamamlar ve aday 24 saat kuralından çıkar.")}</p>
+      </div>
+      <div role="group" aria-labelledby="g-tutar" className="flex flex-col gap-3 rounded-xl border border-cizgi bg-[#F8F9FB] px-4 py-3.5">
+        <p id="g-tutar" className="m-0 text-sm font-semibold text-metin">
+          {cevir("Teklif ve harcama ")}<span className="text-xs font-normal text-soluk">{cevir("(isteğe bağlı)")}</span>
+        </p>
+        <div className="grid gap-3 sm:grid-cols-[110px_1fr_1fr]">
+          <div>
+            <label className="lbl" htmlFor="g-pb">
+              {cevir("Para birimi")}
+            </label>
+            <select id="g-pb" className="inp bg-white" value={para} onChange={(e) => setPara(e.target.value)}>
+              {PARA_BIRIMLERI.map(([k]) => (
+                <option key={k} value={k}>
+                  {k}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="lbl" htmlFor="g-tt">
+              {cevir("Konuşulan teklif tutarı")}
+            </label>
+            <input id="g-tt" className="inp bg-white" inputMode="decimal" placeholder={cevir("Örn. 150.000")} value={teklifTutari} onChange={(e) => setTeklifTutari(e.target.value)} />
+          </div>
+          <div>
+            <label className="lbl" htmlFor="g-ht">
+              {cevir("Harcama tutarı")}
+            </label>
+            <input id="g-ht" className="inp bg-white" inputMode="decimal" placeholder={cevir("Örn. 2.500")} value={harcama} onChange={(e) => setHarcama(e.target.value)} />
+          </div>
+        </div>
+        <div>
+          <label className="lbl" htmlFor="g-ha">
+            {cevir("Harcama açıklaması")}
+          </label>
+          <input id="g-ha" className="inp bg-white" placeholder={cevir("Örn. ilaç, kargo, konaklama")} value={harcamaAck} onChange={(e) => setHarcamaAck(e.target.value)} />
+        </div>
       </div>
       {hata && (
         <p className="errm m-0" role="alert">

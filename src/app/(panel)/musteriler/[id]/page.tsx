@@ -77,7 +77,7 @@ export default async function MusteriKarti({
       supabase.storage.from(FOTO_KOVASI).list(id, { limit: 10 }),
       supabase.from("satis_panosu").select("id, surec_no, hizmet, asama_id, asama_adi, sira, grup, acik, sorumlu_adi, teklif_tutari, teklif_para_birimi, kayip_nedeni, created_at").eq("musteri_id", id).order("created_at", { ascending: false }),
       supabase.from("satis_asamalari").select("id, ad, sira, grup").eq("aktif", true).order("sira"),
-      supabase.from("gorusmeler").select("id, tur, tarih, sure_dakika, sonuc, notlar, profiller(ad_soyad)").eq("musteri_id", id).order("tarih", { ascending: false }),
+      supabase.from("gorusmeler").select("id, tur, tarih, sure_dakika, sonuc, notlar, teklif_tutari, harcama_tutari, harcama_aciklama, para_birimi, profiller(ad_soyad)").eq("musteri_id", id).order("tarih", { ascending: false }),
       supabase.from("musteri_notlari").select("id, metin, ozel, created_at, profiller(ad_soyad)").eq("musteri_id", id).order("created_at", { ascending: false }),
       supabase
         .from("gorevler")
@@ -116,7 +116,7 @@ export default async function MusteriKarti({
   }[];
   const aktifSurec = surecListesi.find((x) => x.acik) ?? surecListesi[0];
   const asamaListesi = ((asamalar.data ?? []) as { id: number; ad: string; sira: number; grup: string }[]).filter((a) => a.grup !== "kayip");
-  const gorusmeListesi = (gorusmeler.data ?? []) as unknown as { id: string; tur: string; tarih: string; sure_dakika: number | null; sonuc: string; notlar: string | null; profiller: Ad }[];
+  const gorusmeListesi = (gorusmeler.data ?? []) as unknown as { id: string; tur: string; tarih: string; sure_dakika: number | null; sonuc: string; notlar: string | null; teklif_tutari: number | null; harcama_tutari: number | null; harcama_aciklama: string | null; para_birimi: string; profiller: Ad }[];
   const notListesi = (notlar.data ?? []) as unknown as { id: number; metin: string; ozel: boolean; created_at: string; profiller: Ad }[];
   const gorevListesi = (gorevler.data ?? []) as unknown as { id: string; baslik: string; son_tarih: string | null; oncelik: string; durum: string; sorumlu: Ad }[];
   const randevuListesi = (randevular.data ?? []) as unknown as { id: string; baslangic: string; durum: string; notlar: string | null; randevu_turleri: { ad: string } | null; sorumlu: Ad }[];
@@ -501,6 +501,21 @@ export default async function MusteriKarti({
                       </span>
                     </div>
                     {c.notlar && <p className="m-0 mt-2 text-sm leading-relaxed text-govde">{cevir(c.notlar)}</p>}
+                    {(c.teklif_tutari != null || c.harcama_tutari != null) && (
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+                        {c.teklif_tutari != null && (
+                          <span className="text-soluk">
+                            {cevir("Konuşulan teklif: ")}<strong className="text-metin">{cevir(paraBicim(Number(c.teklif_tutari), c.para_birimi, false))}</strong>
+                          </span>
+                        )}
+                        {c.harcama_tutari != null && (
+                          <span className="text-soluk">
+                            {cevir("Harcama: ")}<strong className="text-metin">{cevir(paraBicim(Number(c.harcama_tutari), c.para_birimi, false))}</strong>
+                            {c.harcama_aciklama && <> · {cevir(c.harcama_aciklama)}</>}
+                          </span>
+                        )}
+                      </div>
+                    )}
                     <p className="m-0 mt-1.5 text-[13px] text-soluk">
                       {cevir("Sonuç: ")}<strong className="text-metin">{cevir(GORUSME_SONUCU[c.sonuc] ?? c.sonuc)}</strong>
                     </p>
