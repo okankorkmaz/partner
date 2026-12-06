@@ -13,7 +13,7 @@ const HATALAR: Record<string, string> = {
 };
 
 const MADDELER = [
-  "Yetkiye göre gizlenen müşteri bilgileri",
+  "Yetkiye göre gizlenen hasta bilgileri",
   "Her kritik değişiklik işlem geçmişinde",
   "Onaylı tahsilat ve şeffaf komisyon takibi",
 ];
@@ -33,17 +33,17 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
             <LogoIsaret boyut={44} />
             <div>
               <p className="h-baslik m-0 text-[22px] font-extrabold">{cevir(marka)}</p>
-              <p className="m-0 text-[13px] text-yan-ikon">{cevir("Saç Ekimi Müşteri ve İş Ortağı Yönetimi")}</p>
+              <p className="m-0 text-[13px] text-yan-ikon">{cevir("Saç Ekimi Hasta ve İş Ortağı Yönetimi")}</p>
             </div>
           </div>
           <div className="relative max-w-[440px]">
             <h1 className="h-baslik m-0 mb-4 text-4xl font-extrabold leading-[1.2]">
               {cevir("Başvurudan operasyona,")}
               <br />
-              {cevir("her müşteri tek dosyada.")}
+              {cevir("her hasta tek dosyada.")}
             </h1>
             <p className="m-0 mb-7 text-[15px] leading-[1.65] text-yan-metin">
-              {cevir("Müşteri adaylarını sahiplenin, satış aşamalarını izleyin, randevuları ve iş ortağı komisyonlarını tek panelden yönetin.")}
+              {cevir("Hasta adaylarını sahiplenin, satış aşamalarını izleyin, randevuları ve iş ortağı komisyonlarını tek panelden yönetin.")}
             </p>
             <ul className="m-0 flex list-none flex-col gap-3 p-0 text-sm text-[#E6EAF2]">
               {MADDELER.map((m) => (
@@ -86,7 +86,7 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
             <span className="h-baslik text-xl font-extrabold">{cevir(marka)}</span>
           </div>
           <h1 className="h-baslik relative m-0 mb-2 mt-7 text-[26px] font-extrabold leading-tight">{cevir("Tekrar hoş geldiniz")}</h1>
-          <p className="relative m-0 text-sm text-yan-metin">{cevir("Saç ekimi müşteri ve iş ortağı yönetimi")}</p>
+          <p className="relative m-0 text-sm text-yan-metin">{cevir("Saç ekimi hasta ve iş ortağı yönetimi")}</p>
         </div>
         <div className="relative mx-4 -mt-10 rounded-[18px] bg-white px-5 py-6 shadow-[0_12px_32px_rgba(15,30,61,.10)]">
           <GirisFormu ilkHata={ilkHata} mobil />

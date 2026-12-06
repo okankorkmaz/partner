@@ -162,7 +162,7 @@ export function Tahsilatlar({
 
   const disaAktar = () =>
     csvIndir(`tahsilatlar-${bugun}.csv`, [
-      ["Kayıt", "Tarih", "Müşteri", "Teklif", "Tür", "Yöntem", "Tutar", "Belge", "Kaydeden", "Onay", "Onaylayan"],
+      ["Kayıt", "Tarih", "Hasta", "Teklif", "Tür", "Yöntem", "Tutar", "Belge", "Kaydeden", "Onay", "Onaylayan"],
       ...gorunen.map((r) => [tahsilatNo(r.tahsilat_no), tarih(r.tarih), r.ad_soyad, teklifNo(r.teklif_no), r.tur, r.yontem, r.tutar, r.referans, r.kaydeden, TAHSILAT_DURUMU[r.durum]?.[0], r.onaylayan]),
     ]);
 
@@ -244,7 +244,7 @@ export function Tahsilatlar({
             {gorunen.length === 0 ? (
               <BosDurum
                 baslik={satirlar.length ? "Eşleşen kayıt yok" : "Henüz tahsilat kaydı yok"}
-                aciklama={satirlar.length ? "Filtreleri değiştirin." : teklifler.length ? "Müşteriden alınan ödemeyi “Yeni Tahsilat Kaydı” ile girin." : "Tahsilat kaydı için önce bir teklifin kabul edilmesi gerekir."}
+                aciklama={satirlar.length ? "Filtreleri değiştirin." : teklifler.length ? "Hastadan alınan ödemeyi “Yeni Tahsilat Kaydı” ile girin." : "Tahsilat kaydı için önce bir teklifin kabul edilmesi gerekir."}
                 ikon={<Wallet className="h-[26px] w-[26px]" />}
               />
             ) : (
@@ -254,7 +254,7 @@ export function Tahsilatlar({
                     <tr>
                       <th>{cevir("Kayıt")}</th>
                       <th>{cevir("Tarih")}</th>
-                      <th>{cevir("Müşteri")}</th>
+                      <th>{cevir("Hasta")}</th>
                       <th>{cevir("Tür")}</th>
                       <th>{cevir("Yöntem")}</th>
                       <th className="num">{cevir("Tutar")}</th>
@@ -428,7 +428,7 @@ export function Tahsilatlar({
             {d.para_birimi !== "TRY" && <p className="m-0 text-xs text-soluk">≈ {cevir(tl(Number(d.tl_karsiligi)))}</p>}
             <dl className="kv">
               <div>
-                <dt>{cevir("Müşteri")}</dt>
+                <dt>{cevir("Hasta")}</dt>
                 <dd>
                   <Link href={`/musteriler/${d.musteri_id}`}>{cevir(d.ad_soyad)}</Link>
                 </dd>
@@ -507,7 +507,7 @@ export function Tahsilatlar({
         kapat={() => setForm(null)}
         genislik={520}
         baslik="Yeni Tahsilat Kaydı"
-        aciklama="Kayıt finans onayından sonra müşteri bakiyesine yansır."
+        aciklama="Kayıt finans onayından sonra hasta bakiyesine yansır."
         form={{ onSubmit: kaydet }}
         altKisim={
           <>
@@ -524,7 +524,7 @@ export function Tahsilatlar({
           <>
             <div>
               <label className="lbl" htmlFor="n-teklif">
-                {cevir("Müşteri ve teklif ")}<span className="req">*</span>
+                {cevir("Hasta ve teklif ")}<span className="req">*</span>
               </label>
               <select id="n-teklif" className="inp" value={f.teklif_id} onChange={(e) => setForm({ ...f, teklif_id: e.target.value })}>
                 {teklifler.map((t) => (

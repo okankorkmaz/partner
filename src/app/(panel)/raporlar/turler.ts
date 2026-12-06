@@ -20,7 +20,7 @@ export interface RaporModeli {
 export const RAPOR_TURLERI: { kod: RaporTuru; baslik: string; kisa: string; aciklama: string }[] = [
   { kod: "genel", baslik: "Genel Raporlar", kisa: "Genel Raporlar", aciklama: "İşletmenin tüm modüllerden dönemsel özeti." },
   { kod: "satis", baslik: "Satış Performans Raporu", kisa: "Satış Performans", aciklama: "Dönüşüm, satış süresi ve satış yöneticisi performansı." },
-  { kod: "musteri", baslik: "Müşteri Raporu", kisa: "Müşteri", aciklama: "Müşteri sayıları, ilk başvuru kaynakları ve şehirler." },
+  { kod: "musteri", baslik: "Hasta Raporu", kisa: "Hasta", aciklama: "Hasta sayıları, ilk başvuru kaynakları ve şehirler." },
   { kod: "ortak", baslik: "İş Ortağı Performans Raporu", kisa: "İş Ortağı Performans", aciklama: "Yönlendirme, dönüşüm ve komisyon maliyeti." },
   { kod: "randevu", baslik: "Randevu Raporu", kisa: "Randevu", aciklama: "Randevu türleri, gerçekleşme ve iptal oranları." },
   { kod: "gorev", baslik: "Görev Raporu", kisa: "Görev", aciklama: "Açık, geciken ve tamamlanan görevler." },

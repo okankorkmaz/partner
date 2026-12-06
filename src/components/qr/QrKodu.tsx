@@ -23,7 +23,7 @@ export function QrKodu({
   ortak,
   yenilenecekOrtak,
   baslik = "Başvuru QR kodu",
-  aciklama = "Müşteri bu kodu telefon kamerasıyla okutup formu doldurduğunda başvuru size bağlı olarak sisteme düşer.",
+  aciklama = "Hasta bu kodu telefon kamerasıyla okutup formu doldurduğunda başvuru size bağlı olarak sisteme düşer.",
 }: {
   kod: string;
   ortak: string;

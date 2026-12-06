@@ -70,7 +70,7 @@ export async function cakismaKontrol(g: RandevuGirdisi): Promise<Cakisma[]> {
 }
 
 export async function randevuKaydet(g: RandevuGirdisi): Promise<Sonuc<{ randevu_no: number }>> {
-  if (!g.musteri_id) return { hata: "Müşteri seçin." };
+  if (!g.musteri_id) return { hata: "Hasta seçin." };
   if (!g.gorevli) return { hata: "Doktor veya görevli seçin." };
   if (!g.yer) return { hata: "Yer seçin." };
   const supabase = await supabaseSunucu();

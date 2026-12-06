@@ -8,7 +8,7 @@ export const ROL_ADI: Record<Rol, string> = {
   yonetici: "Yönetici",
   satis_yoneticisi: "Satış Yöneticisi",
   berber: "İş Ortağı",
-  musteri: "Müşteri",
+  musteri: "Hasta",
 };
 
 export const RANDEVU_DURUMU: Record<string, string> = {
@@ -96,7 +96,7 @@ export const KAYNAK_ADI: Record<string, string> = {
   etkinlik: "Etkinlik / Fuar",
   manuel: "Diğer",
 };
-/** Yeni müşteri panelindeki seçenekler */
+/** Yeni hasta panelindeki seçenekler */
 export const KAYNAK_SECENEKLERI: [string, string][] = [
   ["berber", "İş Ortağı Yönlendirmesi"],
   ["form", "İnternet Sitesi"],
@@ -379,6 +379,15 @@ export const YONLENDIRME_DURUM: Record<string, [string, string]> = {
 };
 
 export const RANDEVU_YERLERI = ["Görüşme Odası", "Muayene Odası 1", "Muayene Odası 2", "Ameliyathane", "Görüntülü"] as const;
+/** Veritabanında saklanan bazı sabit metinler eski "Müşteri" adıyla kalır; arayüzde "Hasta" olarak gösterilir. */
+const VERI_GORUNUMU: Record<string, string> = {
+  "Müşteri": "Hasta",
+  "Müşteri adayı": "Hasta adayı",
+  "Müşteri talebi": "Hasta talebi",
+  "Müşteri gelmedi": "Hasta gelmedi",
+};
+export const veriMetni = (s: string) => VERI_GORUNUMU[s] ?? s;
+
 export const IPTAL_NEDENLERI = ["Müşteri talebi", "Doktor uygun değil", "Müşteri gelmedi", "Sağlık durumu", "Diğer"] as const;
 /** Liste ve takvimdeki randevu durumu: Planlandı, Gerçekleşti, Gelmedi, İptal */
 export function randevuDurumu(durum: string, iptalNedeni?: string | null): [string, string] {

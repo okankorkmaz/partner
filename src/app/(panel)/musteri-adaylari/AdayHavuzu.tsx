@@ -341,7 +341,7 @@ export function AdayHavuzu({
                         <td>{r.asama_adi ? <span className={`tag ${asamaSinifi(r.asama_sira)}`}>{cevir(r.asama_adi)}</span> : "—"}</td>
                         <td>
                           <Link className="btn btn-s btn-sm" href={`/musteriler/${r.id}`}>
-                            {cevir("Müşteri Kartı")}
+                            {cevir("Hasta Kartı")}
                           </Link>
                         </td>
                       </tr>
@@ -360,10 +360,10 @@ export function AdayHavuzu({
       {/* ADAY DETAYI */}
       {detay && (
         <div className="fixed inset-0 z-40 flex justify-end bg-[rgb(15_30_61/0.45)]" onMouseDown={(e) => e.target === e.currentTarget && setDetay(null)}>
-          <aside role="dialog" aria-modal="true" aria-label={cevir("Müşteri adayı detayı")} className="flex h-full w-full max-w-[440px] flex-col bg-white shadow-[-20px_0_50px_rgb(15_30_61/0.2)]">
+          <aside role="dialog" aria-modal="true" aria-label={cevir("Hasta adayı detayı")} className="flex h-full w-full max-w-[440px] flex-col bg-white shadow-[-20px_0_50px_rgb(15_30_61/0.2)]">
             <div className="flex items-start justify-between gap-3 border-b border-cizgi p-6">
               <div>
-                <p className="m-0 text-xs font-semibold text-soluk">{cevir("Müşteri Adayı Detayı · {0}", adayNo(detay.musteri_no))}</p>
+                <p className="m-0 text-xs font-semibold text-soluk">{cevir("Hasta Adayı Detayı · {0}", adayNo(detay.musteri_no))}</p>
                 <h2 className="h-baslik m-0 mt-1 text-xl font-extrabold">{cevir(detay.ad_maskeli)}</h2>
               </div>
               <button className="btn btn-t btn-sm btn-ikon" type="button" aria-label={cevir("Kapat")} onClick={() => setDetay(null)}>

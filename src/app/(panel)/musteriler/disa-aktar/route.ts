@@ -4,7 +4,7 @@ import { cevir } from "@/lib/i18n";
 import { KAYNAK_ADI, musteriNo, tarih } from "@/lib/etiketler";
 import { musteriSorgusu, type ListeParametreleri } from "../sorgu";
 
-/** Filtrelenmiş müşteri listesini CSV olarak indirir (Excel uyumlu, ; ayraçlı). */
+/** Filtrelenmiş hasta listesini CSV olarak indirir (Excel uyumlu, ; ayraçlı). */
 export async function GET(istek: NextRequest) {
   const p = Object.fromEntries(istek.nextUrl.searchParams) as ListeParametreleri;
   const supabase = await supabaseSunucu();

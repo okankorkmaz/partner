@@ -201,13 +201,13 @@ export function TeklifListesi({
 
   const disaAktar = () =>
     csvIndir(`teklifler-${bugun}.csv`, [
-      ["Teklif", "Sürüm", "Müşteri", "Paket", "Para birimi", "Normal fiyat", "İndirim", "Son fiyat", "Kur", "TL karşılığı", "Geçerlilik", "Durum", "Hazırlayan"],
+      ["Teklif", "Sürüm", "Hasta", "Paket", "Para birimi", "Normal fiyat", "İndirim", "Son fiyat", "Kur", "TL karşılığı", "Geçerlilik", "Durum", "Hazırlayan"],
       ...gorunen.map((r) => [teklifNo(r.teklif_no), r.versiyon, r.ad_soyad, r.paket, r.para_birimi, r.normal_fiyat, r.indirim, r.son_fiyat, r.doviz_kuru, r.tl_karsiligi, r.gecerlilik ? tarih(r.gecerlilik) : "", TEKLIF_DURUMU[r.durum]?.[0], r.hazirlayan]),
     ]);
 
   return (
     <>
-      <SayfaBasligi baslik="Teklifler ve Ödemeler" aciklama="Müşterilere sunulan paket teklifleri, sürümleri ve geçerlilik tarihleri." konum={[{ ad: "Ana Sayfa", yol: "/" }, { ad: "Teklifler ve Ödemeler" }]}>
+      <SayfaBasligi baslik="Teklifler ve Ödemeler" aciklama="Hastalara sunulan paket teklifleri, sürümleri ve geçerlilik tarihleri." konum={[{ ad: "Ana Sayfa", yol: "/" }, { ad: "Teklifler ve Ödemeler" }]}>
         <button className="btn btn-s" type="button" onClick={disaAktar}>
           <Download />
           {cevir("Dışa Aktar")}
@@ -230,7 +230,7 @@ export function TeklifListesi({
         <div className="flex flex-wrap items-center gap-2.5 border-b border-cizgi px-4 py-3.5">
           <div className="relative max-w-[340px] flex-[1_1_240px]">
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-soluk" />
-            <input className="inp pl-9" aria-label={cevir("Tekliflerde ara")} placeholder={cevir("Müşteri veya teklif no")} value={q} onChange={(e) => (setQ(e.target.value), setSayfa(1))} />
+            <input className="inp pl-9" aria-label={cevir("Tekliflerde ara")} placeholder={cevir("Hasta veya teklif no")} value={q} onChange={(e) => (setQ(e.target.value), setSayfa(1))} />
           </div>
           <select className="inp w-auto min-w-[170px]" aria-label={cevir("Durum")} value={durum} onChange={(e) => (setDurum(e.target.value), setSayfa(1))}>
             <option value="">{cevir("Tüm durumlar")}</option>
@@ -258,7 +258,7 @@ export function TeklifListesi({
         {gorunen.length === 0 ? (
           <BosDurum
             baslik={satirlar.length ? "Eşleşen teklif yok" : "Henüz teklif yok"}
-            aciklama={satirlar.length ? "Filtreleri değiştirin veya yeni teklif oluşturun." : "Açık satış süreci olan bir müşteri için ilk teklifi oluşturun."}
+            aciklama={satirlar.length ? "Filtreleri değiştirin veya yeni teklif oluşturun." : "Açık satış süreci olan bir hasta için ilk teklifi oluşturun."}
             ikon={<FileText className="h-[26px] w-[26px]" />}
           />
         ) : (
@@ -268,7 +268,7 @@ export function TeklifListesi({
                 <thead>
                   <tr>
                     <th>{cevir("Teklif")}</th>
-                    <th>{cevir("Müşteri")}</th>
+                    <th>{cevir("Hasta")}</th>
                     <th>{cevir("Paket / hizmet")}</th>
                     <th className="num">{cevir("Normal fiyat")}</th>
                     <th className="num">{cevir("İndirim")}</th>
@@ -398,7 +398,7 @@ export function TeklifListesi({
             </div>
             {d.durum === "onay_bekliyor" && (
               <div className="uyari uyari-y">
-                <strong>{cevir("%{0} üzeri indirim yönetici onayı bekliyor.", esik)}</strong>{cevir(" Onaylanana kadar müşteriye sunulamaz.")}
+                <strong>{cevir("%{0} üzeri indirim yönetici onayı bekliyor.", esik)}</strong>{cevir(" Onaylanana kadar hastaya sunulamaz.")}
               </div>
             )}
             <dl className="kv">
@@ -479,7 +479,7 @@ export function TeklifListesi({
         kapat={() => setForm(null)}
         genislik={520}
         baslik={f?.id ? `Teklif Düzenleme · ${teklifNo(duzenlenen?.teklif_no)}` : "Yeni Teklif"}
-        aciklama={f?.id ? (duzenlenen?.durum === "taslak" ? "Taslak üzerinde değişiklik yapılıyor." : "Sunulmuş teklifte değişiklik yeni sürüm olarak kaydedilir.") : "Teklif müşterinin açık satış sürecine bağlanır."}
+        aciklama={f?.id ? (duzenlenen?.durum === "taslak" ? "Taslak üzerinde değişiklik yapılıyor." : "Sunulmuş teklifte değişiklik yeni sürüm olarak kaydedilir.") : "Teklif hastanın açık satış sürecine bağlanır."}
         form={{ onSubmit: (e) => (e.preventDefault(), kaydet(false)) }}
         altKisim={
           <>
@@ -496,13 +496,13 @@ export function TeklifListesi({
           <>
             <div>
               <label className="lbl" htmlFor="t-musteri">
-                {cevir("Müşteri ")}<span className="req">*</span>
+                {cevir("Hasta ")}<span className="req">*</span>
               </label>
               {f.id ? (
                 <input id="t-musteri" className="inp" disabled value={duzenlenen?.ad_soyad ?? ""} />
               ) : (
                 <select id="t-musteri" className="inp" value={f.musteri_id} aria-invalid={denendi && formHata.musteri} onChange={(e) => setForm({ ...f, musteri_id: e.target.value })}>
-                  <option value="">{cevir("Müşteri seçin")}</option>
+                  <option value="">{cevir("Hasta seçin")}</option>
                   {musteriler.map((m) => (
                     <option key={m.id} value={m.id}>
                       {cevir(m.ad)}
@@ -510,8 +510,8 @@ export function TeklifListesi({
                   ))}
                 </select>
               )}
-              {denendi && formHata.musteri && <p className="errm">{cevir("Müşteri seçin.")}</p>}
-              {!f.id && musteriler.length === 0 && <p className="hint">{cevir("Açık satış süreci olan müşteri yok. Önce müşteri kartından satış süreci başlatın.")}</p>}
+              {denendi && formHata.musteri && <p className="errm">{cevir("Hasta seçin.")}</p>}
+              {!f.id && musteriler.length === 0 && <p className="hint">{cevir("Açık satış süreci olan hasta yok. Önce hasta kartından satış süreci başlatın.")}</p>}
             </div>
             <div>
               <label className="lbl" htmlFor="t-paket">
@@ -663,7 +663,7 @@ export function TeklifListesi({
             </div>
             {onayGerekir && (
               <div role="alert" className="uyari uyari-y">
-                <strong>{cevir("%{0} üzeri indirim yönetici onayı gerektirir.", esik)}</strong>{cevir(" Teklif “Onay Bekliyor” olarak kaydedilir ve müşteriye sunulamaz.")}
+                <strong>{cevir("%{0} üzeri indirim yönetici onayı gerektirir.", esik)}</strong>{cevir(" Teklif “Onay Bekliyor” olarak kaydedilir ve hastaya sunulamaz.")}
               </div>
             )}
             <fieldset className="m-0 border-0 p-0">
@@ -696,7 +696,7 @@ export function TeklifListesi({
               <label className="lbl" htmlFor="t-not">
                 {cevir("Not")}
               </label>
-              <textarea id="t-not" className="inp" placeholder={cevir("Müşteriye özel açıklama")} value={f.notlar} onChange={(e) => setForm({ ...f, notlar: e.target.value })} />
+              <textarea id="t-not" className="inp" placeholder={cevir("Hastaya özel açıklama")} value={f.notlar} onChange={(e) => setForm({ ...f, notlar: e.target.value })} />
             </div>
             {hata && (
               <p role="alert" className="errm m-0">

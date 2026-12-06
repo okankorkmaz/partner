@@ -73,7 +73,7 @@ export async function davetiKabulEt(_o: DavetDurumu, form: FormData): Promise<Da
   const telefon = tel.replace(/\D/g, "").replace(/^(\d{4})(\d{3})(\d{2})(\d{2})$/, "$1 $2 $3 $4");
 
   // Auth kaydı oluşurken app_metadata henüz yazılmamış olabiliyor; tetikleyici profili
-  // "müşteri / pasif" açar. Rol ve aktifliği davetten açıkça yazıyoruz.
+  // "hasta / pasif" açar. Rol ve aktifliği davetten açıkça yazıyoruz.
   const { error: profilHatasi } = await servis
     .from("profiller")
     .update({ ad_soyad: adSoyad, telefon, hitap: davet.hitap, rol: davet.rol, aktif: true })

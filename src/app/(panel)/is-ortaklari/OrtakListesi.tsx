@@ -115,7 +115,7 @@ export function OrtakListesi({
     <>
       <SayfaBasligi
         baslik="Partnerler / İş Ortakları"
-        aciklama="Müşteri yönlendiren berber ve işletmeler, yönlendirme performansları ve komisyon durumları."
+        aciklama="Hasta yönlendiren berber ve işletmeler, yönlendirme performansları ve komisyon durumları."
         konum={[{ ad: "Ana Sayfa", yol: "/" }, { ad: "Partnerler / İş Ortakları" }]}
       >
         <button className="btn btn-s hidden sm:inline-flex" type="button" onClick={disaAktar}>
@@ -180,7 +180,7 @@ export function OrtakListesi({
 
         {gorunen.length === 0 ? (
           satirlar.length === 0 ? (
-            <BosDurum baslik="Henüz iş ortağı yok" aciklama="Müşteri yönlendiren ilk berberi veya işletmeyi ekleyin.">
+            <BosDurum baslik="Henüz iş ortağı yok" aciklama="Hasta yönlendiren ilk berberi veya işletmeyi ekleyin.">
               <button className="btn btn-p btn-sm" type="button" onClick={() => setYeni(true)}>
                 <Plus />
                 {cevir("Yeni İş Ortağı")}

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Plus, Search } from "lucide-react";
-import { randevuDurumu, randevuNo, randevuTuruSinifi, tarihSaat } from "@/lib/etiketler";
+import { randevuDurumu, randevuNo, randevuTuruSinifi, tarihSaat, veriMetni } from "@/lib/etiketler";
 import { BosDurum, SayfaBasligi } from "@/components/ui";
 import { useBilgi } from "@/components/pencere";
 import { cakisanlar as cakismaHesapla, type RandevuSatiri, type Secenekler } from "../ortak";
@@ -56,7 +56,7 @@ export function RandevuListesi({ satirlar, secenekler, bas, son, simdi, bugun }:
   };
 
   const disaAktar = () => {
-    const bas2 = ["Randevu no", "Tarih ve saat", "Müşteri", "Tür", "Doktor / görevli", "Yer", "Oluşturan", "Durum", sekme === "iptal" ? "İptal nedeni" : "Not"];
+    const bas2 = ["Randevu no", "Tarih ve saat", "Hasta", "Tür", "Doktor / görevli", "Yer", "Oluşturan", "Durum", sekme === "iptal" ? "İptal nedeni" : "Not"];
     const csv = [bas2, ...gorunen.map((r) => [randevuNo(r.randevu_no), tarihSaat(r.baslangic), r.ad_soyad, r.tur, r.gorevli_adi ?? "", r.yer ?? "", r.olusturan_adi ?? "", randevuDurumu(r.durum, r.iptal_nedeni)[0], (sekme === "iptal" ? r.iptal_nedeni : r.notlar) ?? ""])]
       .map((s) => s.map((h) => `"${String(h).replace(/"/g, '""')}"`).join(";"))
       .join("\r\n");
@@ -111,7 +111,7 @@ export function RandevuListesi({ satirlar, secenekler, bas, son, simdi, bugun }:
             <input
               className="inp pl-9"
               aria-label={cevir("Randevularda ara")}
-              placeholder={cevir("Müşteri veya randevu no")}
+              placeholder={cevir("Hasta veya randevu no")}
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
@@ -168,7 +168,7 @@ export function RandevuListesi({ satirlar, secenekler, bas, son, simdi, bugun }:
                 <thead>
                   <tr>
                     <th>{cevir("Tarih ve saat")}</th>
-                    <th>{cevir("Müşteri")}</th>
+                    <th>{cevir("Hasta")}</th>
                     <th>{cevir("Tür")}</th>
                     <th>{cevir("Doktor / görevli")}</th>
                     <th>{cevir("Yer")}</th>
@@ -204,7 +204,7 @@ export function RandevuListesi({ satirlar, secenekler, bas, son, simdi, bugun }:
                           <span className={`tag ${ds}`}>{cevir(d)}</span>
                         </td>
                         <td className={`max-w-[260px] truncate text-[13px] ${cf && sekme !== "iptal" ? "font-semibold text-hata" : "text-soluk"}`}>
-                          {cevir(sekme === "iptal" ? r.iptal_nedeni : cf ? "Çakışma: aynı doktor veya oda" : r.notlar || "—")}
+                          {cevir(sekme === "iptal" ? veriMetni(r.iptal_nedeni ?? "") : cf ? "Çakışma: aynı doktor veya oda" : r.notlar || "—")}
                         </td>
                       </tr>
                     );

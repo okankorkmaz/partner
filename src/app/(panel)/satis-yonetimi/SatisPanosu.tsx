@@ -45,7 +45,7 @@ export type GecmisSatiri = {
 };
 type Asama = { id: number; ad: string; sira: number; grup: string };
 
-const IPTAL_NEDENLERI = ["Müşteri vazgeçti", "Sağlık nedeniyle uygun değil", "Doktor onay vermedi", "Mükerrer kayıt", "Diğer"];
+const IPTAL_NEDENLERI = ["Hasta vazgeçti", "Sağlık nedeniyle uygun değil", "Doktor onay vermedi", "Mükerrer kayıt", "Diğer"];
 const KAYIP_NEDENLERI = ["Fiyat yüksek bulundu", "Başka klinik tercih edildi", "Ulaşılamadı", "Zamanlama uygun değil", "Diğer"];
 
 function yas(iso: string, simdi: number) {
@@ -191,7 +191,7 @@ export function SatisPanosu({
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="relative min-w-0 flex-[1_1_240px] sm:max-w-[300px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-silik" />
-          <input className="inp pl-10" aria-label={cevir("Panoda ara")} placeholder={cevir("Müşteri veya süreç no")} value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="inp pl-10" aria-label={cevir("Panoda ara")} placeholder={cevir("Hasta veya süreç no")} value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         {yonetici && (
           <>
@@ -351,7 +351,7 @@ export function SatisPanosu({
             <table className="tb">
               <thead>
                 <tr>
-                  <th>{cevir("Müşteri")}</th>
+                  <th>{cevir("Hasta")}</th>
                   <th>{cevir("Süreç")}</th>
                   <th>{cevir("Hizmet")}</th>
                   <th>{cevir("Aşama")}</th>
@@ -423,7 +423,7 @@ export function SatisPanosu({
         acik={!!kayip}
         kapat={() => setKayip(null)}
         baslik={kayip ? `${kayip.kart.ad_soyad} · ${iptalMi ? "İptal nedeni" : "Kayıp nedeni"}` : ""}
-        aciklama="Süreç kapatılır ve müşteri kaydı korunur. Daha sonra aynı müşteri için yeni satış süreci açılabilir."
+        aciklama="Süreç kapatılır ve hasta kaydı korunur. Daha sonra aynı hasta için yeni satış süreci açılabilir."
         altKisim={
           <>
             <button className="btn btn-s" type="button" onClick={() => setKayip(null)}>
@@ -452,7 +452,7 @@ export function SatisPanosu({
             <select id="lr" className="inp" value={neden} onChange={(e) => setNeden(e.target.value)} aria-invalid={denendi && !neden}>
               <option value="">{cevir("Seçin")}</option>
               {(iptalMi ? IPTAL_NEDENLERI : KAYIP_NEDENLERI).map((r) => (
-                <option key={r}>{cevir(r)}</option>
+                <option key={r} value={r}>{cevir(r)}</option>
               ))}
             </select>
             {denendi && !neden && <p className="errm">{cevir("Kayıp ve iptal nedenleri zorunludur.")}</p>}
@@ -538,7 +538,7 @@ function YeniSurecPenceresi({
       acik
       kapat={kapat}
       baslik="Yeni satış süreci"
-      aciklama="Mevcut bir müşteri için yeni hizmet talebi açın. Yeni müşteri için önce müşteri kaydı oluşturun."
+      aciklama="Mevcut bir hasta için yeni hizmet talebi açın. Yeni hasta için önce hasta kaydı oluşturun."
       genislik={520}
       altKisim={
         <>
@@ -571,7 +571,7 @@ function YeniSurecPenceresi({
       <div className="flex flex-col gap-4">
         <div>
           <label className="lbl" htmlFor="ys-m">
-            {cevir("Müşteri ")}<span className="req">*</span>
+            {cevir("Hasta ")}<span className="req">*</span>
           </label>
           {secili ? (
             <div className="flex items-center justify-between gap-2 rounded-[10px] border border-girdi px-3 py-2 text-sm">
@@ -597,7 +597,7 @@ function YeniSurecPenceresi({
               )}
               {q.trim().length >= 2 && sonuclar.length === 0 && (
                 <p className="hint">
-                  {cevir("Eşleşen aktif müşteri yok. ")}<Link href="/musteriler?yeni=1">{cevir("Yeni müşteri oluşturun")}</Link>.
+                  {cevir("Eşleşen aktif hasta yok. ")}<Link href="/musteriler?yeni=1">{cevir("Yeni hasta oluşturun")}</Link>.
                 </p>
               )}
             </>
@@ -615,7 +615,7 @@ function YeniSurecPenceresi({
               {cevir("Sorumlu")}
             </label>
             <select id="ys-s2" className="inp" value={sorumlu} onChange={(e) => setSorumlu(e.target.value)}>
-              <option value="">{cevir("Müşterinin sorumlusu")}</option>
+              <option value="">{cevir("Hastanın sorumlusu")}</option>
               {satiscilar.map((s) => (
                 <option key={s.id} value={s.id}>
                   {cevir(s.ad_soyad)}

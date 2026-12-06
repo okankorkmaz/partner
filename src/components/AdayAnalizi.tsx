@@ -45,7 +45,7 @@ export async function fotograflariYukle(musteriId: string, secim: FotoSecimi): P
     const { error } = await supabase.storage
       .from(FOTO_KOVASI)
       .upload(`${musteriId}/${aci}`, dosya, { upsert: true, contentType: dosya.type, cacheControl: "60" });
-    if (error) return "Fotoğraflar yüklenemedi. Daha sonra müşteri sayfasından yeniden deneyin.";
+    if (error) return "Fotoğraflar yüklenemedi. Daha sonra hasta sayfasından yeniden deneyin.";
   }
   return null;
 }

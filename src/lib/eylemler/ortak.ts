@@ -195,7 +195,7 @@ export async function itirazEt(komisyon: string, neden: string, aciklama: string
 }
 
 export async function musteriYonlendir(g: { ad_soyad: string; telefon: string; sube?: string; talep?: string; not?: string }): Promise<Sonuc<{ durum: string }>> {
-  if (!g.ad_soyad.trim()) return { hata: "Müşteri adı zorunludur." };
+  if (!g.ad_soyad.trim()) return { hata: "Hasta adı zorunludur." };
   const supabase = await supabaseSunucu();
   const { data, error } = await supabase.rpc("musteri_yonlendir", {
     p_ad_soyad: g.ad_soyad.trim(),

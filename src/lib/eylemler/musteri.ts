@@ -51,7 +51,7 @@ export async function musteriKaydet(girdi: {
   if (error) return { hata: hataMetni(error) };
   const d = data as { durum: string; id: string; musteri_no: number; ad?: string };
   if (d.durum !== "olusturuldu") {
-    return { hata: "Bu telefonla kayıtlı bir müşteri var. Mevcut kayda yeni satış süreci ekleyin." };
+    return { hata: "Bu telefonla kayıtlı bir hasta var. Mevcut kayda yeni satış süreci ekleyin." };
   }
   yenile();
   return { tamam: true, veri: { id: d.id, musteri_no: d.musteri_no } };
@@ -169,7 +169,7 @@ export async function surecAc(musteri_id: string, hizmet: string, sorumlu_id?: s
   return { tamam: true };
 }
 
-/** Yeni süreç penceresinde müşteri arama (yalnızca erişilebilen aktif müşteriler). */
+/** Yeni süreç penceresinde hasta arama (yalnızca erişilebilen aktif hastalar). */
 export async function musteriAra(q: string): Promise<{ id: string; musteri_no: number; ad_soyad: string; telefon: string }[]> {
   const temiz = q.replace(/[,()*\\"]/g, " ").trim();
   if (temiz.length < 2) return [];

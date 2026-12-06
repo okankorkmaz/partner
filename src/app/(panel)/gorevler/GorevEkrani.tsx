@@ -251,7 +251,7 @@ export function GorevEkrani({
             <input
               className="inp pl-9"
               aria-label={cevir("Görevlerde ara")}
-              placeholder={cevir("Görev, müşteri veya no")}
+              placeholder={cevir("Görev, hasta veya no")}
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);

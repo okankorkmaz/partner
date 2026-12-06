@@ -51,8 +51,8 @@ export function PersonelPaneli({ ozet, simdi, donemAdi, yonlendirmeler }: { ozet
   const p = ozet.performans;
 
   const kpiler: Kpi[] = [
-    { ad: "Toplam müşteri", deger: sayi(k.toplam_musteri), vurgu: `+${sayi(k.donem_yeni_musteri)}`, not: cevir("{0} eklendi", donemAdi), renk: "#166A45", yol: "/musteriler", ikon: "musteriler" },
-    { ad: "Yeni müşteri adayları", deger: sayi(k.donem_yeni_aday), vurgu: sayi(k.havuz), not: "sahiplenilmeyi bekliyor", renk: "#9A4A0B", yol: "/musteri-adaylari", ikon: "adaylar" },
+    { ad: "Toplam hasta", deger: sayi(k.toplam_musteri), vurgu: `+${sayi(k.donem_yeni_musteri)}`, not: cevir("{0} eklendi", donemAdi), renk: "#166A45", yol: "/musteriler", ikon: "musteriler" },
+    { ad: "Yeni hasta adayları", deger: sayi(k.donem_yeni_aday), vurgu: sayi(k.havuz), not: "sahiplenilmeyi bekliyor", renk: "#9A4A0B", yol: "/musteri-adaylari", ikon: "adaylar" },
     { ad: "Aktif satış süreçleri", deger: sayi(k.aktif_surec), vurgu: `+${sayi(k.donem_yeni_surec)}`, not: cevir("{0} açıldı", donemAdi), renk: "#166A45", yol: "/satis-yonetimi", ikon: "satis" },
     { ad: cevir("{0} gerçekleşen randevular", donemAdi.charAt(0).toLocaleUpperCase("tr-TR") + donemAdi.slice(1)), deger: sayi(k.donem_randevu), vurgu: sayi(k.donem_islem), not: "saç ekimi işlemi", renk: "#0F1E3D", yol: "/randevular", ikon: "randevular" },
     yonetici
@@ -310,7 +310,7 @@ export function PersonelPaneli({ ozet, simdi, donemAdi, yonlendirmeler }: { ozet
 const hucre = "border-b border-cizgi-acik px-2.5 py-3";
 const baslikHucre = "border-b border-cizgi px-2.5 py-2.5 font-semibold";
 
-/** Hangi iş ortağı hangi müşteriyi yönlendirdi (QR veya panelden). */
+/** Hangi iş ortağı hangi hastayı yönlendirdi (QR veya panelden). */
 function YonlendirmeListesi({ veri, donemAdi }: { veri: OrtakYonlendirmeleri; donemAdi: string }) {
   return (
     <section className="card min-w-0 pb-2 pt-6" aria-labelledby="oy">
@@ -328,7 +328,7 @@ function YonlendirmeListesi({ veri, donemAdi }: { veri: OrtakYonlendirmeleri; do
             <thead>
               <tr className="text-left text-xs text-soluk">
                 <th className={`${baslikHucre} pl-6`}>{cevir("İş ortağı")}</th>
-                <th className={baslikHucre}>{cevir("Müşteri")}</th>
+                <th className={baslikHucre}>{cevir("Hasta")}</th>
                 <th className={baslikHucre}>{cevir("Kanal")}</th>
                 <th className={baslikHucre}>{cevir("Aşama")}</th>
                 <th className={baslikHucre}>{cevir("Sorumlu")}</th>
@@ -378,7 +378,7 @@ export function SistemHazir() {
     <div className="card">
       <BosDurum
         baslik="Sistem kullanıma hazır"
-        aciklama="İlk iş ortaklarınızı ve kullanıcılarınızı ekleyin. Müşteri kayıtları oluştukça özetler burada görünecek."
+        aciklama="İlk iş ortaklarınızı ve kullanıcılarınızı ekleyin. Hasta kayıtları oluştukça özetler burada görünecek."
         ikon={<MenuIkonu ad="raporlar" boyut={28} />}
       >
         <Link className="btn btn-s" href="/kullanicilar">

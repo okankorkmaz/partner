@@ -13,8 +13,8 @@ const HARF: Record<string, number> = { G: 0, O: 1, D: 2, S: 3, N: 4, A: 5, Y: 6 
 
 /** [modül, uygulanabilir yetkiler, not] — harfler: G O D S N A Y */
 const GRUPLAR: [string, [string, string, string?][]][] = [
-  ["MÜŞTERİ YÖNETİMİ", [["Müşteriler", "GODSA"], ["Müşteri iletişim bilgileri", "GD", "Telefon ve e-posta"], ["Özel görüşme notları", "GOD", "İş ortakları hiçbir profilde göremez"], ["Müşteri arşivi", "GY"]]],
-  ["SATIŞ", [["Müşteri adayları havuzu", "GOY", "Oluşturma = sahiplenme"], ["Satış süreçleri", "GODA"]]],
+  ["HASTA YÖNETİMİ", [["Hastalar", "GODSA"], ["Hasta iletişim bilgileri", "GD", "Telefon ve e-posta"], ["Özel görüşme notları", "GOD", "İş ortakları hiçbir profilde göremez"], ["Hasta arşivi", "GY"]]],
+  ["SATIŞ", [["Hasta adayları havuzu", "GOY", "Oluşturma = sahiplenme"], ["Satış süreçleri", "GODA"]]],
   ["OPERASYON", [["Randevular", "GODSA"], ["Görevler", "GODS"]]],
   ["FİNANS", [["Teklifler", "GODNA", "Onaylama = eşik üzeri indirim"], ["Tahsilatlar", "GONA", "Kişi kendi kaydını onaylayamaz"], ["Komisyonlar", "GODNAY"]]],
   ["YÖNETİM", [["İş ortakları", "GODAY"], ["Raporlar", "GA"], ["Kullanıcılar ve Yetkiler", "GODY"], ["Ayarlar", "GY"], ["Denetim kayıtları", "GA", "Yalnızca Ana Yönetici"]]],
@@ -29,11 +29,11 @@ const PROFILLER: { kod: ProfilKodu; ad: string; aciklama: string; yetki: Record<
     ad: "Yönetici",
     aciklama: "Operasyon, satış ve finansı yönetir; tahsilat ve indirim onaylarını verir. Denetim kayıtları kapalıdır.",
     yetki: {
-      Müşteriler: "GODSA",
-      "Müşteri iletişim bilgileri": "GD",
+      Hastalar: "GODSA",
+      "Hasta iletişim bilgileri": "GD",
       "Özel görüşme notları": "GOD",
-      "Müşteri arşivi": "GY",
-      "Müşteri adayları havuzu": "GOY",
+      "Hasta arşivi": "GY",
+      "Hasta adayları havuzu": "GOY",
       "Satış süreçleri": "GODA",
       Randevular: "GODSA",
       Görevler: "GODS",
@@ -49,12 +49,12 @@ const PROFILLER: { kod: ProfilKodu; ad: string; aciklama: string; yetki: Record<
   {
     kod: "satis_yoneticisi",
     ad: "Satış Yöneticisi",
-    aciklama: "Aday sahiplenir, müşteri ve satış süreçlerini yürütür; teklif hazırlar ve tahsilat kaydı girer.",
+    aciklama: "Aday sahiplenir, hasta ve satış süreçlerini yürütür; teklif hazırlar ve tahsilat kaydı girer.",
     yetki: {
-      Müşteriler: "GODA",
-      "Müşteri iletişim bilgileri": "GD",
+      Hastalar: "GODA",
+      "Hasta iletişim bilgileri": "GD",
       "Özel görüşme notları": "GOD",
-      "Müşteri adayları havuzu": "GO",
+      "Hasta adayları havuzu": "GO",
       "Satış süreçleri": "GODA",
       Randevular: "GODA",
       Görevler: "GODS",
@@ -67,16 +67,16 @@ const PROFILLER: { kod: ProfilKodu; ad: string; aciklama: string; yetki: Record<
     kod: "berber",
     ad: "İş Ortağı",
     aciklama: "Yalnızca kendi yönlendirmeleri ve komisyonları; iletişim bilgisi ve notlar kapalı.",
-    yetki: { Müşteriler: "GO", Komisyonlar: "G" },
+    yetki: { Hastalar: "GO", Komisyonlar: "G" },
   },
 ];
 
 const ROLLER: { kod: ProfilKodu | "musteri"; ad: string; rozet: string; sinif: string; aciklama: string; maddeler: string[] }[] = [
   { kod: "ana_yonetici", ad: "Ana Yönetici", rozet: "Sistem rolü", sinif: "t-navy", aciklama: "Tüm sistemi yönetir; yönetici davet eder ve denetim kayıtlarını görür.", maddeler: ["Tüm modüller ve ayarlar", "Kullanıcı ve yetki yönetimi", "En az bir Ana Yönetici zorunlu"] },
   { kod: "yonetici", ad: "Yönetici", rozet: "Profil ile", sinif: "t-blue", aciklama: "Operasyon, satış ve finans işlemlerini yönetir.", maddeler: ["Tahsilat ve indirim onayı", "Satış yöneticisi ve iş ortağı davet eder"] },
-  { kod: "satis_yoneticisi", ad: "Satış Yöneticisi", rozet: "Profil ile", sinif: "t-gold", aciklama: "Müşteri adaylarını sahiplenir, müşterileri ve satış süreçlerini yönetir.", maddeler: ["Sahiplendiği adayların iletişim bilgilerini görür", "Özel görüşme notu yazar"] },
-  { kod: "berber", ad: "Berber / İş Ortağı", rozet: "Kısıtlı", sinif: "t-orange", aciklama: "Kendi yönlendirdiği müşterilerin genel durumunu ve komisyonlarını görür.", maddeler: ["Özel notlara ve görüşmelere erişemez", "Müşteri yönlendirme ve itiraz"] },
-  { kod: "musteri", ad: "Müşteri", rozet: "Sonraki sürüm", sinif: "t-gray", aciklama: "Müşteri portalı için ayrılmış rol. Bu sürümde davetle açılmaz.", maddeler: ["Randevu ve ödeme planını görme", "Belge yükleme"] },
+  { kod: "satis_yoneticisi", ad: "Satış Yöneticisi", rozet: "Profil ile", sinif: "t-gold", aciklama: "Hasta adaylarını sahiplenir, hastaları ve satış süreçlerini yönetir.", maddeler: ["Sahiplendiği adayların iletişim bilgilerini görür", "Özel görüşme notu yazar"] },
+  { kod: "berber", ad: "Berber / İş Ortağı", rozet: "Kısıtlı", sinif: "t-orange", aciklama: "Kendi yönlendirdiği hastaların genel durumunu ve komisyonlarını görür.", maddeler: ["Özel notlara ve görüşmelere erişemez", "Hasta yönlendirme ve itiraz"] },
+  { kod: "musteri", ad: "Hasta", rozet: "Sonraki sürüm", sinif: "t-gray", aciklama: "Hasta portalı için ayrılmış rol. Bu sürümde davetle açılmaz.", maddeler: ["Randevu ve ödeme planını görme", "Belge yükleme"] },
 ];
 
 export default async function YetkiSayfasi({ searchParams }: { searchParams: Promise<{ sekme?: string; profil?: string }> }) {

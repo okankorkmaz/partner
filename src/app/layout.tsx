@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const [marka] = await Promise.all([markaAdi(), sistemDiliniYukle()]);
   return {
     title: { default: `${marka} – ${cevir("Saç Ekimi CRM")}`, template: `%s | ${marka}` },
-    description: cevir("Saç Ekimi Müşteri ve İş Ortağı Yönetimi"),
+    description: cevir("Saç Ekimi Hasta ve İş Ortağı Yönetimi"),
   };
 }
 

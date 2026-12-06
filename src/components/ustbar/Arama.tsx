@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { cevir } from "@/lib/i18n";
 
-/** Genel arama: Ctrl K ile odaklanır, müşteri listesinde arar. */
+/** Genel arama: Ctrl K ile odaklanır, hasta listesinde arar. */
 export function Arama() {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -26,7 +26,7 @@ export function Arama() {
         ref={ref}
         id="gs"
         name="q"
-        placeholder={cevir("Müşteri, telefon veya kayıt no ara")}
+        placeholder={cevir("Hasta, telefon veya kayıt no ara")}
         className="h-10 w-full rounded-[10px] border border-cizgi bg-zemin pl-[42px] pr-16 text-sm text-metin outline-none focus:border-lacivert-900 focus:bg-white"
       />
       <span className="absolute right-2.5 top-[9px] rounded-md border border-girdi bg-white px-1.5 py-[3px] text-[11px] font-semibold text-soluk">

@@ -9,7 +9,7 @@ import { ORTAK_DURUM, ORTAK_DURUM_KODU, ortakNo } from "@/lib/etiketler";
 import { cevir } from "@/lib/i18n";
 
 const DURUM_SECENEKLERI: [string, string][] = [
-  ["aktif", "Yeni müşteri yönlendirebilir, komisyon hak edişi devam eder."],
+  ["aktif", "Yeni hasta yönlendirebilir, komisyon hak edişi devam eder."],
   ["askida", "Geçici olarak yeni yönlendirme kabul edilmez. Hak edişler bekletilir."],
   ["pasif", "İş ortaklığı sona erer. Geçmiş yönlendirmeler ve komisyonlar korunur."],
 ];

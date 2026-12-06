@@ -210,9 +210,9 @@ export function Destek({
                 className="inp min-h-[90px] py-2.5"
                 value={f.adimlar}
                 onChange={(e) => setF({ ...f, adimlar: e.target.value })}
-                placeholder={cevir("1. Müşteriler sayfasını açtım\n2. …")}
+                placeholder={cevir("1. Hastalar sayfasını açtım\n2. …")}
               />
-              <p className="hint">{cevir("Müşteri telefonu veya özel not gibi bilgileri yazmayın.")}</p>
+              <p className="hint">{cevir("Hasta telefonu veya özel not gibi bilgileri yazmayın.")}</p>
             </div>
           )}
           <details className="rounded-[10px] bg-zemin px-3.5 py-2.5 text-[13px]">

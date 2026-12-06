@@ -31,7 +31,7 @@ export function BerberPaneli({ ozet }: { ozet: BerberOzeti }) {
         <section className="card p-5 sm:p-6">
           <KartBaslik baslik="Son yönlendirmelerim" baglanti="/yonlendirmelerim" />
           {ozet.son_yonlendirmeler.length === 0 ? (
-            <p className="m-0 py-6 text-center text-sm text-soluk">{cevir("Henüz yönlendirdiğiniz müşteri yok.")}</p>
+            <p className="m-0 py-6 text-center text-sm text-soluk">{cevir("Henüz yönlendirdiğiniz hasta yok.")}</p>
           ) : (
             ozet.son_yonlendirmeler.map((y) => (
               <div key={y.id} className="flex items-center gap-3 border-t border-cizgi-acik py-3 first-of-type:border-0">
@@ -60,7 +60,7 @@ export function BerberPaneli({ ozet }: { ozet: BerberOzeti }) {
                 {cevir(ozet.yonlendirme_kodu)}
               </p>
               <p className="m-0 mt-2 text-xs text-soluk">
-                {cevir("Yönlendirme bağlantınız ")}<Link href="/yonlendirmelerim">{cevir("Yönlendirdiğim Müşteriler")}</Link>{cevir(" ekranında yer alacak.")}
+                {cevir("Yönlendirme bağlantınız ")}<Link href="/yonlendirmelerim">{cevir("Yönlendirdiğim Hastalar")}</Link>{cevir(" ekranında yer alacak.")}
               </p>
             </section>
           )}

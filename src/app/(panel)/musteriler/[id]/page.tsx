@@ -32,7 +32,7 @@ import { GorevKutusu } from "@/components/ana-sayfa/GorevKutusu";
 import { AdayAnaliziDuzenle, DetayMenusu, GorevFormu, GorusmeFormu, NotFormu, YeniSurecDugmesi } from "./Formlar";
 import { cevir } from "@/lib/i18n";
 
-export const generateMetadata = () => ({ title: cevir("Müşteri Kartı") });
+export const generateMetadata = () => ({ title: cevir("Hasta Kartı") });
 
 const SEKMELER = [
   ["genel", "Genel Bakış"],
@@ -292,7 +292,7 @@ export default async function MusteriKarti({
         <div role="note" className="flex items-start gap-2.5 rounded-xl border border-[#F5D2AE] bg-[#FDEEDF] px-4 py-3 text-[13px] text-[#6E3507]">
           <Info className="mt-0.5 h-4 w-4 flex-none" />
           <span>
-            {cevir("Bu müşteri ")}{cevir(m.durum === "pasif" ? "pasif" : "arşivde")}{cevir(". Yeni satış süreci, görüşme ve görev eklenemez.")}
+            {cevir("Bu hasta ")}{cevir(m.durum === "pasif" ? "pasif" : "arşivde")}{cevir(". Yeni satış süreci, görüşme ve görev eklenemez.")}
             {bilgi?.durum_gerekcesi && (
               <>
                 {" "}
@@ -304,7 +304,7 @@ export default async function MusteriKarti({
       )}
 
       {/* SEKMELER */}
-      <div role="tablist" aria-label={cevir("Müşteri bölümleri")} className="flex overflow-x-auto border-b border-cizgi">
+      <div role="tablist" aria-label={cevir("Hasta bölümleri")} className="flex overflow-x-auto border-b border-cizgi">
         {SEKMELER.map(([k, ad]) => (
           <Link key={k} href={k === "genel" ? `/musteriler/${id}` : `/musteriler/${id}?sekme=${k}`} className="tab" role="tab" aria-selected={sekme === k} scroll={false}>
             {cevir(ad)}
@@ -316,7 +316,7 @@ export default async function MusteriKarti({
       {sekme === "genel" && (
         <div className="grid items-start gap-5 lg:grid-cols-[1.1fr_1fr]">
           <section className="card p-5">
-            <h2 className="m-0 mb-2 text-base font-semibold">{cevir("Müşteri bilgileri")}</h2>
+            <h2 className="m-0 mb-2 text-base font-semibold">{cevir("Hasta bilgileri")}</h2>
             <dl className="kv m-0">
               <div>
                 <dt>{cevir("İlk başvuru kaynağı")}</dt>
@@ -537,7 +537,7 @@ export default async function MusteriKarti({
           {duzenlenebilir && <GorevFormu musteriId={id} acikBaslar={yeni === "1"} satiscilar={yonetici ? ((satiscilar.data ?? []) as { id: string; ad_soyad: string }[]) : []} />}
           <section className="card overflow-hidden">
             {gorevListesi.length === 0 ? (
-              <BosDurum baslik="Bu müşteri için görev yok" aciklama="Takip edilecek işleri görev olarak ekleyin." />
+              <BosDurum baslik="Bu hasta için görev yok" aciklama="Takip edilecek işleri görev olarak ekleyin." />
             ) : (
               <div className="overflow-x-auto">
                 <table className="tb">

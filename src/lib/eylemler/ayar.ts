@@ -124,7 +124,7 @@ export async function genelKaydet(g: GenelAyar): Promise<Sonuc> {
   return sonuc;
 }
 
-const KULLANIM = ["Müşteri", "Müşteri adayı", "Görev"];
+const KULLANIM = ["Hasta", "Hasta adayı", "Görev"];
 
 export async function etiketKaydet(g: { id?: number; ad: string; renk: string; kullanim: string }): Promise<Sonuc> {
   const ad = g.ad.trim().replace(/\s+/g, " ");

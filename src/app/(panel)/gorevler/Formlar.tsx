@@ -161,8 +161,8 @@ export function GorevFormu({
   });
   const [hata, setHata] = useState("");
   const [bekliyor, baslat] = useTransition();
-  // Bağlı müşteri kullanıcının listesinde yoksa (ör. başka satışçının müşterisi) adıyla gösterilir.
-  const musteriSecenekleri = kayit?.musteri_id && !musteriler.some((m) => m.id === kayit.musteri_id) ? [{ id: kayit.musteri_id, ad: kayit.musteri_adi ?? "Bağlı müşteri" }, ...musteriler] : musteriler;
+  // Bağlı hasta kullanıcının listesinde yoksa (ör. başka satışçının hastası) adıyla gösterilir.
+  const musteriSecenekleri = kayit?.musteri_id && !musteriler.some((m) => m.id === kayit.musteri_id) ? [{ id: kayit.musteri_id, ad: kayit.musteri_adi ?? "Bağlı hasta" }, ...musteriler] : musteriler;
   const sorumluSecenekleri = kayit?.sorumlu_id && !personel.some((p) => p.id === kayit.sorumlu_id) ? [{ id: kayit.sorumlu_id, ad: kayit.sorumlu_adi ?? "—" }, ...personel] : personel;
 
   return (
@@ -173,7 +173,7 @@ export function GorevFormu({
       aciklama={
         altGorev ? (
           <>
-            {cevir("Ana görev: ")}<strong>{cevir(ust?.baslik ?? "—")}</strong>{cevir(". Alt görev ana görevin sorumlusu ve müşterisiyle çalışır.")}
+            {cevir("Ana görev: ")}<strong>{cevir(ust?.baslik ?? "—")}</strong>{cevir(". Alt görev ana görevin sorumlusu ve hastasıyla çalışır.")}
           </>
         ) : (
           "Görev sorumlunun listesine düşer ve sorumluya bildirim gönderilir."
@@ -290,7 +290,7 @@ export function GorevFormu({
       {!altGorev && (
         <div>
           <label className="lbl" htmlFor="gf-m">
-            {cevir("İlişkili müşteri")}
+            {cevir("İlişkili hasta")}
           </label>
           <select id="gf-m" className="inp" value={f.musteri} onChange={(e) => setF({ ...f, musteri: e.target.value })}>
             <option value="">{cevir("Bağımsız görev")}</option>
@@ -300,7 +300,7 @@ export function GorevFormu({
               </option>
             ))}
           </select>
-          <p className="hint">{cevir("Müşteriye bağlı görevler müşteri kartındaki zaman çizelgesine de yazılır.")}</p>
+          <p className="hint">{cevir("Hastaya bağlı görevler hasta kartındaki zaman çizelgesine de yazılır.")}</p>
         </div>
       )}
       {hata && (
@@ -483,14 +483,14 @@ export function GorevDetayi({
           ),
         )}
         {satir(
-          "Müşteri",
+          "Hasta",
           g.musteri_id ? (
             g.musteri_adi ? (
               <Link href={`/musteriler/${g.musteri_id}`}>
                 {cevir(g.musteri_adi)} · {cevir(musteriNo(g.musteri_no))}
               </Link>
             ) : (
-              "Bağlı müşteri"
+              "Bağlı hasta"
             )
           ) : (
             "Bağımsız görev"

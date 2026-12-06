@@ -512,7 +512,7 @@ export function YonlendirmeTablosu({ satirlar, bugun }: { satirlar: Yonlendirme[
           <option value="tum">{cevir("Tüm zamanlar")}</option>
         </select>
         <span className="flex-1" />
-        <span className="max-w-[440px] text-xs text-soluk">{cevir("İlk kaynak ilişkisi değiştirilemez; müşteri başka kanaldan dönse de yönlendirme bu iş ortağında kalır.")}</span>
+        <span className="max-w-[440px] text-xs text-soluk">{cevir("İlk kaynak ilişkisi değiştirilemez; hasta başka kanaldan dönse de yönlendirme bu iş ortağında kalır.")}</span>
       </div>
       {gorunen.length === 0 ? (
         <BosDurum baslik="Bu filtreyle yönlendirme yok" aciklama="Dönemi veya sonuç filtresini değiştirin." />
@@ -521,7 +521,7 @@ export function YonlendirmeTablosu({ satirlar, bugun }: { satirlar: Yonlendirme[
           <table className="tb">
             <thead>
               <tr>
-                <th>{cevir("Müşteri")}</th>
+                <th>{cevir("Hasta")}</th>
                 <th>{cevir("Şube")}</th>
                 <th>{cevir("Yönlendirme tarihi")}</th>
                 <th>{cevir("Satış aşaması")}</th>
