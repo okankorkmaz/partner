@@ -21,7 +21,7 @@ export default async function Kullanicilar() {
       .is("kullanildi_tarihi", null)
       .eq("iptal", false)
       .order("created_at", { ascending: false }),
-    supabase.from("sifre_talepleri").select("id, e_posta, durum, token, token_son, created_at").in("durum", ["bekliyor", "baglanti_hazir"]).order("created_at", { ascending: false }),
+    supabase.from("sifre_talepleri").select("id, kullanici_id, e_posta, durum, token, token_son, created_at").in("durum", ["bekliyor", "baglanti_hazir"]).order("created_at", { ascending: false }),
     supabase.from("is_ortaklari").select("id, ad_soyad, isletme_adi").is("kullanici_id", null).neq("durum", "sonlandirildi").order("ad_soyad"),
   ]);
   if (kullanicilar.error) return <HataDurum baslik="Kullanıcılar yüklenemedi" aciklama="Bağlantınızı kontrol edip yeniden deneyin." />;

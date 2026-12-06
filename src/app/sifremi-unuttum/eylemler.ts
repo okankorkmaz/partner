@@ -1,10 +1,8 @@
 "use server";
 
-import { createClient } from "@supabase/supabase-js";
-import { supabaseSunucu } from "@/lib/supabase/sunucu";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/ortam";
 import { SERVIS_EKSIK, supabaseServis } from "@/lib/supabase/servis";
-import { EPOSTA_DESENI, sifreGecerli } from "@/lib/sifre";
+import { sifreHatasi } from "@/lib/sifre";
+import { HIZ_SINIRI_MESAJI, hizSiniri, tumOturumlariKapat } from "@/lib/guvenlik";
 
 export interface TalepDurumu {
   hata?: boolean;
@@ -12,13 +10,19 @@ export interface TalepDurumu {
   eposta?: string;
 }
 
-/** Talep yöneticilere iletilir. Hesabın var olup olmadığı dışarıya açıklanmaz. */
+/**
+ * Talep yöneticilere iletilir; bu ekran kimseye bağlantı veya şifre vermez.
+ * Hesabın var olup olmadığı dışarıya açıklanmaz: her durumda aynı yanıt döner.
+ */
 export async function sifreTalebiGonder(_o: TalepDurumu, form: FormData): Promise<TalepDurumu> {
-  const eposta = String(form.get("eposta") ?? "").trim();
-  if (!EPOSTA_DESENI.test(eposta)) return { hata: true, eposta };
-  const supabase = await supabaseSunucu();
-  await supabase.rpc("sifre_talebi_olustur", { p_e_posta: eposta });
-  return { gonderildi: true, eposta };
+  const kimlik = String(form.get("eposta") ?? "").trim().toLocaleLowerCase("tr-TR").slice(0, 254);
+  if (kimlik.length < 2) return { hata: true, eposta: kimlik };
+  // IP başına saatte en çok 5 talep. Sınır aşılsa da yanıt aynıdır.
+  if (await hizSiniri("sifre_talebi", 5, 60 * 60)) {
+    const servis = supabaseServis();
+    if (servis) await servis.rpc("sifre_talebi_olustur", { p_e_posta: kimlik });
+  }
+  return { gonderildi: true, eposta: kimlik };
 }
 
 export interface YeniSifreDurumu {
@@ -30,34 +34,41 @@ export async function yeniSifreKaydet(_o: YeniSifreDurumu, form: FormData): Prom
   const token = String(form.get("token") ?? "");
   const sifre = String(form.get("sifre") ?? "");
   const tekrar = String(form.get("tekrar") ?? "");
-  if (!sifreGecerli(sifre)) return { hata: "Şifre tüm kuralları karşılamalıdır." };
+  if (token.length < 32 || token.length > 128) return { hata: "Bağlantının süresi doldu. Yeni bir talep oluşturun." };
+  if (!(await hizSiniri("sifre_yenile", 10, 60 * 60))) return { hata: HIZ_SINIRI_MESAJI };
   if (sifre !== tekrar) return { hata: "Şifreler eşleşmiyor." };
 
   const servis = supabaseServis();
   if (!servis) return { hata: SERVIS_EKSIK };
 
-  const { data: talep } = await servis
+  const { data: bilgi } = await servis
     .from("sifre_talepleri")
-    .select("id, kullanici_id, e_posta, durum, token_son")
+    .select("kullanici_id, profiller!sifre_talepleri_kullanici_id_fkey(kullanici_adi)")
     .eq("token", token)
     .maybeSingle();
-  if (!talep || talep.durum !== "baglanti_hazir" || new Date(talep.token_son) < new Date()) {
-    return { hata: "Bağlantının süresi doldu. Yeni bir talep oluşturun." };
-  }
+  const kullaniciAdi = (bilgi?.profiller as unknown as { kullanici_adi: string | null } | null)?.kullanici_adi;
+  const kuralHatasi = sifreHatasi(sifre, kullaniciAdi);
+  if (kuralHatasi) return { hata: kuralHatasi };
 
-  const { error } = await servis.auth.admin.updateUserById(talep.kullanici_id, { password: sifre });
-  if (error) return { hata: "Şifre güncellenemedi. Lütfen yeniden deneyin." };
-
-  await servis
+  // Bağlantı tek seferlik: token tek bir sorguda hem doğrulanır hem silinir.
+  // Aynı bağlantı aynı anda iki kez gönderilse bile yalnızca biri başarılı olur.
+  const { data: talep } = await servis
     .from("sifre_talepleri")
     .update({ durum: "tamamlandi", tamamlanma: new Date().toISOString(), token: null })
-    .eq("id", talep.id);
-  await servis.from("giris_denemeleri").delete().eq("e_posta", talep.e_posta.toLowerCase());
+    .eq("token", token)
+    .eq("durum", "baglanti_hazir")
+    .gt("token_son", new Date().toISOString())
+    .select("id, kullanici_id, e_posta")
+    .maybeSingle();
+  if (!talep) return { hata: "Bağlantının süresi doldu. Yeni bir talep oluşturun." };
 
-  // Tüm cihazlardaki oturumları kapat: yeni şifreyle geçici oturum açıp hepsini sonlandır.
-  const gecici = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error: girisHatasi } = await gecici.auth.signInWithPassword({ email: talep.e_posta, password: sifre });
-  if (!girisHatasi) await gecici.auth.signOut({ scope: "global" });
-
+  const { data: kullanici, error } = await servis.auth.admin.updateUserById(talep.kullanici_id, { password: sifre });
+  if (error || !kullanici.user) {
+    return { hata: "Şifre güncellenemedi. Yöneticinizden yeni bir bağlantı isteyin." };
+  }
+  const eposta = (kullanici.user.email ?? talep.e_posta).toLowerCase();
+  await servis.from("giris_denemeleri").delete().eq("e_posta", eposta);
+  // Diğer cihazlardaki oturumları kapat.
+  await tumOturumlariKapat(talep.kullanici_id, eposta, sifre);
   return { tamam: true };
 }

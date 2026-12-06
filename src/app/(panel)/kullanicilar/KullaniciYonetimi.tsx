@@ -2,20 +2,22 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { Check, Copy, KeyRound, Mail, Search, UserPlus } from "lucide-react";
+import { Check, Copy, Eye, EyeOff, KeyRound, Mail, RefreshCw, Search, UserPlus } from "lucide-react";
 import {
   davetBaglantisi,
   davetIptal,
   davetOlustur,
   davetYenile,
   kullaniciDurumu,
+  kullaniciOlustur,
   kullaniciSifreBaglantisi,
+  kullaniciSifresiBelirle,
   sifreBaglantisiOlustur,
 } from "@/lib/eylemler/kullanici";
 import { kisaZaman, ROL_ADI, tarih, tarihSaat, telefonBicim, type Rol } from "@/lib/etiketler";
 import { Cekmece, Pencere, useBilgi } from "@/components/pencere";
 import { Avatar, BosDurum, SayfaBasligi } from "@/components/ui";
-import { EPOSTA_DESENI } from "@/lib/sifre";
+import { EPOSTA_DESENI, SIFRE_KURAL_METNI, rastgeleSifre, sifreHatasi } from "@/lib/sifre";
 import { cevir } from "@/lib/i18n";
 
 export type Kullanici = {
@@ -41,7 +43,7 @@ export type Davet = {
   created_at: string;
   davet_eden: string | null;
 };
-export type SifreTalebi = { id: string; e_posta: string; durum: string; token: string | null; token_son: string | null; created_at: string };
+export type SifreTalebi = { id: string; kullanici_id: string; e_posta: string; durum: string; token: string | null; token_son: string | null; created_at: string };
 
 const rolAdi = (r: Rol) => (r === "berber" ? "İş Ortağı" : ROL_ADI[r]);
 export function yetkiProfili(k: { rol: Rol; is_ortagi?: string | null }) {
@@ -78,7 +80,69 @@ function KopyalaKutusu({ metin, etiket = "Bağlantı" }: { metin: string; etiket
   );
 }
 
-const BOS_FORM = { ad: "", e_posta: "", rol: "satis_yoneticisi", hitap: "", ortak: "", telefon: "" };
+/** Yöneticinin şifre belirlediği alan: göster/gizle ve rastgele şifre üretme */
+function SifreAlani({ id, deger, degis, hata }: { id: string; deger: string; degis: (s: string) => void; hata?: string | null }) {
+  const [goster, setGoster] = useState(false);
+  return (
+    <div>
+      <label className="lbl" htmlFor={id}>
+        {cevir("Şifre ")}<span className="req">*</span>
+      </label>
+      <div className="flex gap-2">
+        <div className="relative flex-1">
+          <input
+            id={id}
+            className="inp pr-10"
+            type={goster ? "text" : "password"}
+            autoComplete="new-password"
+            value={deger}
+            maxLength={72}
+            aria-invalid={!!hata || undefined}
+            onChange={(e) => degis(e.target.value)}
+          />
+          <button
+            type="button"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-soluk"
+            aria-label={cevir(goster ? "Şifreyi gizle" : "Şifreyi göster")}
+            onClick={() => setGoster(!goster)}
+          >
+            {goster ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
+        <button
+          type="button"
+          className="btn btn-s"
+          onClick={() => {
+            degis(rastgeleSifre());
+            setGoster(true);
+          }}
+        >
+          <RefreshCw />
+          {cevir("Şifre üret")}
+        </button>
+      </div>
+      {hata ? <p className="errm">{cevir(hata)}</p> : <p className="hint">{cevir(SIFRE_KURAL_METNI)}</p>}
+    </div>
+  );
+}
+
+const BOS_FORM = { ad: "", e_posta: "", rol: "satis_yoneticisi", hitap: "", ortak: "", telefon: "", kadi: "", sifre: "", yontem: "sifre" as "sifre" | "davet" };
+
+/** "Hakan Yıldırım" -> "hakan.yildirim" */
+function kullaniciAdiOner(ad: string) {
+  const harita: Record<string, string> = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" };
+  return ad
+    .trim()
+    .toLocaleLowerCase("tr-TR")
+    .replace(/[çğıöşü]/g, (h) => harita[h])
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .split(/\s+/)
+    .slice(0, 2)
+    .join(".")
+    .replace(/[^a-z0-9._-]/g, "")
+    .slice(0, 30);
+}
 
 export function KullaniciYonetimi({
   kullanicilar,
@@ -104,6 +168,10 @@ export function KullaniciYonetimi({
   const [secili, setSecili] = useState<Kullanici | null>(null);
   const [davetAcik, setDavetAcik] = useState(false);
   const [olusan, setOlusan] = useState<{ ad: string; rol: string; son: string; url: string } | null>(null);
+  const [acilanHesap, setAcilanHesap] = useState<{ ad: string; rol: string; kadi: string; sifre: string } | null>(null);
+  const [sifreHedef, setSifreHedef] = useState<Kullanici | null>(null);
+  const [yeniSifre, setYeniSifre] = useState("");
+  const [sifreHata, setSifreHata] = useState("");
   const [f, setF] = useState(BOS_FORM);
   const [denendi, setDenendi] = useState(false);
   const [hata, setHata] = useState("");
@@ -123,16 +191,32 @@ export function KullaniciYonetimi({
   }, [kullanicilar, ara, rolF, durumF]);
 
   const ePosta = f.e_posta.trim().toLowerCase();
+  const sifreModu = f.yontem === "sifre";
+  const kAdi = f.kadi.trim().toLocaleLowerCase("tr-TR");
+  const kadiVar = kullanicilar.some((k) => k.kullanici_adi?.toLowerCase() === kAdi);
+  const kadiHata = denendi && sifreModu && (!/^[a-z0-9._-]{3,30}$/.test(kAdi) || kadiVar);
+  const yeniSifreHata = denendi && sifreModu ? sifreHatasi(f.sifre, kAdi) : null;
   const epostaVar = kullanicilar.some((k) => k.e_posta?.toLowerCase() === ePosta) || davetler.some((d) => d.e_posta.toLowerCase() === ePosta && new Date(d.son_gecerlilik).getTime() > simdi);
   const adHata = denendi && !f.ad.trim();
-  const epHata = denendi && (!EPOSTA_DESENI.test(ePosta) || epostaVar);
+  const epHata = denendi && (sifreModu ? !!ePosta && (!EPOSTA_DESENI.test(ePosta) || epostaVar) : !EPOSTA_DESENI.test(ePosta) || epostaVar);
   const ortakHata = denendi && f.rol === "berber" && !f.ortak;
 
   const davetKaydet = () =>
     baslat(async () => {
       setHata("");
       setDenendi(true);
-      if (!f.ad.trim() || !EPOSTA_DESENI.test(ePosta) || epostaVar || (f.rol === "berber" && !f.ortak)) return;
+      if (!f.ad.trim() || (f.rol === "berber" && !f.ortak)) return;
+      if (sifreModu) {
+        if ((ePosta && (!EPOSTA_DESENI.test(ePosta) || epostaVar)) || !/^[a-z0-9._-]{3,30}$/.test(kAdi) || kadiVar || sifreHatasi(f.sifre, kAdi)) return;
+        const s = await kullaniciOlustur({ ad_soyad: f.ad, kullanici_adi: kAdi, e_posta: ePosta, telefon: f.telefon, rol: f.rol, hitap: f.hitap, is_ortagi_id: f.ortak, sifre: f.sifre });
+        if ("hata" in s) {
+          setHata(s.hata);
+          return;
+        }
+        setAcilanHesap({ ad: f.ad.trim(), rol: rolAdi(f.rol as Rol), kadi: s.veri!.kullanici_adi, sifre: f.sifre });
+        return;
+      }
+      if (!EPOSTA_DESENI.test(ePosta) || epostaVar) return;
       const s = await davetOlustur({ e_posta: f.e_posta, rol: f.rol, hitap: f.hitap, is_ortagi_id: f.ortak, ad_soyad: f.ad, telefon: f.telefon });
       if ("hata" in s) {
         setHata(s.hata);
@@ -145,6 +229,7 @@ export function KullaniciYonetimi({
     setDavetAcik(false);
     if (olusan) setSekme("davet");
     setOlusan(null);
+    setAcilanHesap(null);
     setF(BOS_FORM);
     setDenendi(false);
     setHata("");
@@ -152,18 +237,20 @@ export function KullaniciYonetimi({
 
   const bekleyenSifre = talepler.filter((t) => t.durum === "bekliyor").length;
   const gecerliDavet = davetler.filter((d) => new Date(d.son_gecerlilik).getTime() > simdi).length;
+  const sifreBelirlenebilir = (k: Kullanici) =>
+    k.id !== benimId && (anaYonetici || (k.rol !== "ana_yonetici" && k.rol !== "yonetici"));
   const yonetilebilir = (k: Kullanici) => k.id !== benimId && k.rol !== "ana_yonetici" && (anaYonetici || k.rol !== "yonetici");
 
   return (
     <>
       <SayfaBasligi
         baslik="Kullanıcılar ve Yetkiler"
-        aciklama="Sisteme erişen kişiler, rolleri ve davetleri. Hesaplar yalnızca davetle açılır."
+        aciklama="Sisteme erişen kişiler, rolleri ve davetleri. Hesaplar yalnızca bu panelden açılır; dışarıdan kayıt kapalıdır."
         konum={[{ ad: "Ana Sayfa", yol: "/" }, { ad: "Kullanıcılar ve Yetkiler" }]}
       >
         <button className="btn btn-p" type="button" onClick={() => setDavetAcik(true)}>
           <UserPlus />
-          {cevir("Kullanıcı Davet Et")}
+          {cevir("Yeni Kullanıcı")}
         </button>
       </SayfaBasligi>
       <nav aria-label={cevir("Kullanıcılar ve Yetkiler bölümleri")} className="flex flex-wrap border-b border-cizgi">
@@ -351,6 +438,9 @@ export function KullaniciYonetimi({
 
       {sekme === "sifre" && (
         <section className="card overflow-hidden">
+          <div className="uyari uyari-b m-4 mb-0">
+            {cevir("Talebi herkes oluşturabilir. Bağlantı oluşturmadan önce kişiyi kayıtlı telefonundan arayarak talebin gerçekten ondan geldiğini doğrulayın ve bağlantıyı yalnızca ona iletin. Bağlantı 24 saat geçerlidir ve tek kullanımlıktır.")}
+          </div>
           {talepler.length === 0 ? (
             <BosDurum
               baslik="Bekleyen şifre talebi yok"
@@ -362,7 +452,8 @@ export function KullaniciYonetimi({
               <table className="tb">
                 <thead>
                   <tr>
-                    <th>{cevir("E-posta")}</th>
+                    <th>{cevir("Kullanıcı")}</th>
+                    <th>{cevir("Kayıtlı telefon")}</th>
                     <th>{cevir("Talep zamanı")}</th>
                     <th>{cevir("Durum")}</th>
                     <th>
@@ -371,9 +462,15 @@ export function KullaniciYonetimi({
                   </tr>
                 </thead>
                 <tbody>
-                  {talepler.map((t) => (
+                  {talepler.map((t) => {
+                    const k = kullanicilar.find((x) => x.id === t.kullanici_id);
+                    return (
                     <tr key={t.id}>
-                      <td className="font-semibold">{cevir(t.e_posta)}</td>
+                      <td>
+                        <strong>{cevir(k?.ad_soyad || t.e_posta)}</strong>
+                        <div className="text-xs text-soluk">{cevir(k?.kullanici_adi ? `@${k.kullanici_adi}` : t.e_posta)}</div>
+                      </td>
+                      <td className="whitespace-nowrap">{cevir(k?.telefon ? telefonBicim(k.telefon) : "—")}</td>
                       <td>{cevir(tarihSaat(t.created_at))}</td>
                       <td>
                         {t.durum === "bekliyor" ? (
@@ -394,7 +491,7 @@ export function KullaniciYonetimi({
                               else
                                 setBaglanti({
                                   baslik: "Şifre yenileme bağlantısı",
-                                  aciklama: `${t.e_posta} kullanıcısına bu bağlantıyı güvenli bir kanaldan iletin. Bağlantı 24 saat geçerlidir; yenisi oluşturulursa eskisi geçersiz olur.`,
+                                  aciklama: `${k?.ad_soyad || t.e_posta} kullanıcısına bu bağlantıyı yalnızca kimliğini doğruladıktan sonra, güvenli bir kanaldan iletin. Bağlantı 24 saat geçerlidir; yenisi oluşturulursa eskisi geçersiz olur.`,
                                   url: s.veri!.baglanti,
                                 });
                             })
@@ -405,7 +502,8 @@ export function KullaniciYonetimi({
                         </button>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -465,7 +563,7 @@ export function KullaniciYonetimi({
               </div>
               <div>
                 <dt>{cevir("Hesap oluşturma")}</dt>
-                <dd>{cevir("{0} · davet", tarih(secili.created_at))}</dd>
+                <dd>{cevir(tarih(secili.created_at))}</dd>
               </div>
             </dl>
             <div className="flex flex-col gap-2">
@@ -488,6 +586,18 @@ export function KullaniciYonetimi({
               >
                 <KeyRound />{cevir(" Şifre yenileme bağlantısı oluştur")}
               </button>
+              <button
+                className="btn btn-s"
+                type="button"
+                disabled={bekliyor || !sifreBelirlenebilir(secili)}
+                onClick={() => {
+                  setYeniSifre("");
+                  setSifreHata("");
+                  setSifreHedef(secili);
+                }}
+              >
+                <KeyRound />{cevir(" Yeni şifre belirle")}
+              </button>
               <button className="btn btn-s" type="button" disabled={!yonetilebilir(secili)} onClick={() => setDurumOnay(secili)}>
                 {cevir(secili.aktif ? "Hesabı askıya al" : "Hesabı yeniden etkinleştir")}
               </button>
@@ -502,18 +612,24 @@ export function KullaniciYonetimi({
       <Cekmece
         acik={davetAcik}
         kapat={davetKapat}
-        baslik={olusan ? "Davet oluşturuldu" : "Kullanıcı davet et"}
-        aciklama={olusan ? undefined : "Davet edilen kişi bağlantıyı açıp bilgilerini kontrol eder ve şifresini belirleyerek hesabını etkinleştirir."}
+        baslik={acilanHesap ? "Hesap oluşturuldu" : olusan ? "Davet oluşturuldu" : "Yeni kullanıcı"}
+        aciklama={
+          olusan || acilanHesap
+            ? undefined
+            : sifreModu
+              ? "Hesap hemen açılır. Kullanıcı adı ve şifreyi kişiye güvenli bir kanaldan iletin."
+              : "Davet edilen kişi bağlantıyı açıp bilgilerini kontrol eder ve şifresini belirleyerek hesabını etkinleştirir."
+        }
         genislik={480}
         form={{
           onSubmit: (e) => {
             e.preventDefault();
-            if (!olusan) davetKaydet();
+            if (!olusan && !acilanHesap) davetKaydet();
           },
           noValidate: true,
         }}
         altKisim={
-          olusan ? (
+          olusan || acilanHesap ? (
             <button className="btn btn-p" type="button" onClick={davetKapat}>
               {cevir("Kapat")}
             </button>
@@ -523,13 +639,25 @@ export function KullaniciYonetimi({
                 {cevir("Vazgeç")}
               </button>
               <button className="btn btn-p" type="submit" disabled={bekliyor}>
-                {cevir(bekliyor ? "Oluşturuluyor…" : "Davet Bağlantısı Oluştur")}
+                {cevir(bekliyor ? "Oluşturuluyor…" : sifreModu ? "Hesabı Oluştur" : "Davet Bağlantısı Oluştur")}
               </button>
             </>
           )
         }
       >
-        {olusan ? (
+        {acilanHesap ? (
+          <div className="flex flex-col gap-3" role="status">
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-[#E7F4EC] text-[#1F8A5B]">
+              <Check className="h-6 w-6" />
+            </span>
+            <p className="m-0 text-sm text-ikincil">
+              {cevir(acilanHesap.ad)}{cevir(" için ")}<strong>{cevir(acilanHesap.rol)}</strong>{cevir(" rolüyle hesap açıldı. Kullanıcı hemen giriş yapabilir.")}
+            </p>
+            <KopyalaKutusu metin={acilanHesap.kadi} etiket="Kullanıcı adı" />
+            <KopyalaKutusu metin={acilanHesap.sifre} etiket="Şifre" />
+            <p className="hint m-0">{cevir("Şifre bu pencere kapanınca bir daha gösterilmez. Kişiye güvenli bir kanaldan iletin.")}</p>
+          </div>
+        ) : olusan ? (
           <div className="flex flex-col gap-3" role="status">
             <span className="grid h-12 w-12 place-items-center rounded-full bg-[#E7F4EC] text-[#1F8A5B]">
               <Check className="h-6 w-6" />
@@ -542,16 +670,46 @@ export function KullaniciYonetimi({
           </div>
         ) : (
           <div className="flex flex-col gap-4">
+            <div role="radiogroup" aria-label={cevir("Hesap açma yöntemi")} className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ["sifre", "Şifre belirleyerek oluştur"],
+                  ["davet", "Davet bağlantısı gönder"],
+                ] as const
+              ).map(([y, ad]) => (
+                <button
+                  key={y}
+                  type="button"
+                  role="radio"
+                  aria-checked={f.yontem === y}
+                  className={`btn ${f.yontem === y ? "btn-p" : "btn-s"}`}
+                  onClick={() => {
+                    setF({ ...f, yontem: y });
+                    setDenendi(false);
+                    setHata("");
+                  }}
+                >
+                  {cevir(ad)}
+                </button>
+              ))}
+            </div>
             <div>
               <label className="lbl" htmlFor="d-ad">
                 {cevir("Ad soyad ")}<span className="req">*</span>
               </label>
-              <input id="d-ad" className="inp" value={f.ad} aria-invalid={adHata || undefined} onChange={(e) => setF({ ...f, ad: e.target.value })} />
+              <input
+                id="d-ad"
+                className="inp"
+                value={f.ad}
+                aria-invalid={adHata || undefined}
+                onChange={(e) => setF({ ...f, ad: e.target.value })}
+                onBlur={() => !f.kadi && f.ad.trim() && setF((o) => ({ ...o, kadi: kullaniciAdiOner(o.ad) }))}
+              />
               {adHata && <p className="errm">{cevir("Ad soyad zorunludur.")}</p>}
             </div>
             <div>
               <label className="lbl" htmlFor="d-ep">
-                {cevir("E-posta ")}<span className="req">*</span>
+                {cevir("E-posta ")}{sifreModu ? <span className="text-xs font-normal text-silik">{cevir("(isteğe bağlı)")}</span> : <span className="req">*</span>}
               </label>
               <input
                 id="d-ep"
@@ -564,6 +722,30 @@ export function KullaniciYonetimi({
               />
               {epHata && <p className="errm">{cevir(epostaVar ? "Bu e-posta ile kullanıcı veya bekleyen davet var." : "Geçerli bir e-posta girin.")}</p>}
             </div>
+            {sifreModu && (
+              <div>
+                <label className="lbl" htmlFor="d-kadi">
+                  {cevir("Kullanıcı adı ")}<span className="req">*</span>
+                </label>
+                <input
+                  id="d-kadi"
+                  className="inp"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={30}
+                  value={f.kadi}
+                  aria-invalid={kadiHata || undefined}
+                  onChange={(e) => setF({ ...f, kadi: e.target.value.toLocaleLowerCase("tr-TR") })}
+                  placeholder={cevir("ör. hakan")}
+                />
+                {kadiHata ? (
+                  <p className="errm">{cevir(kadiVar ? "Bu kullanıcı adı kullanılıyor." : "3-30 karakter; küçük harf (a-z), rakam, nokta, tire veya alt çizgi.")}</p>
+                ) : (
+                  <p className="hint">{cevir("Kullanıcı giriş ekranında bu adla veya e-postasıyla giriş yapar.")}</p>
+                )}
+              </div>
+            )}
             <div className="grid gap-4 sm:grid-cols-[1fr_130px]">
               <div>
                 <label className="lbl" htmlFor="d-rol">
@@ -620,6 +802,7 @@ export function KullaniciYonetimi({
               </label>
               <input id="d-tel" className="inp" inputMode="tel" placeholder={cevir("İsteğe bağlı")} value={f.telefon} onChange={(e) => setF({ ...f, telefon: e.target.value })} />
             </div>
+            {sifreModu && <SifreAlani id="d-sifre" deger={f.sifre} degis={(v) => setF((o) => ({ ...o, sifre: v }))} hata={yeniSifreHata} />}
             {hata && (
               <p className="errm m-0" role="alert">
                 {cevir(hata)}
@@ -641,7 +824,7 @@ export function KullaniciYonetimi({
           </button>
         }
       >
-        {baglanti && <KopyalaKutusu metin={baglanti.url} />}
+        {baglanti && <KopyalaKutusu metin={baglanti.url} etiket={baglanti.baslik === "Şifre güncellendi" ? "Şifre" : "Bağlantı"} />}
       </Pencere>
 
       <Pencere
@@ -681,6 +864,59 @@ export function KullaniciYonetimi({
           </>
         }
       />
+      <Pencere
+        acik={!!sifreHedef}
+        kapat={() => !bekliyor && setSifreHedef(null)}
+        baslik={sifreHedef ? `${sifreHedef.ad_soyad} için yeni şifre` : ""}
+        aciklama="Kullanıcının mevcut şifresi geçersiz olur ve açık oturumları kapatılır. Yeni şifreyi kişiye güvenli bir kanaldan iletin."
+        genislik={520}
+        altKisim={
+          <>
+            <button className="btn btn-s" type="button" onClick={() => setSifreHedef(null)} disabled={bekliyor}>
+              {cevir("Vazgeç")}
+            </button>
+            <button
+              className="btn btn-p"
+              type="button"
+              disabled={bekliyor}
+              onClick={() =>
+                baslat(async () => {
+                  if (!sifreHedef) return;
+                  const yerel = sifreHatasi(yeniSifre, sifreHedef.kullanici_adi);
+                  if (yerel) {
+                    setSifreHata(yerel);
+                    return;
+                  }
+                  const s = await kullaniciSifresiBelirle(sifreHedef.id, yeniSifre);
+                  if ("hata" in s) {
+                    setSifreHata(s.hata);
+                    return;
+                  }
+                  const ad = sifreHedef.ad_soyad;
+                  setSifreHedef(null);
+                  setBaglanti({
+                    baslik: "Şifre güncellendi",
+                    aciklama: `${ad} artık bu şifreyle giriş yapabilir. Şifre bu pencere kapanınca bir daha gösterilmez.`,
+                    url: yeniSifre,
+                  });
+                })
+              }
+            >
+              {cevir(bekliyor ? "Kaydediliyor…" : "Şifreyi Kaydet")}
+            </button>
+          </>
+        }
+      >
+        <SifreAlani
+          id="y-sifre"
+          deger={yeniSifre}
+          degis={(v) => {
+            setYeniSifre(v);
+            setSifreHata("");
+          }}
+          hata={sifreHata || null}
+        />
+      </Pencere>
       {bilgi.bilesen}
 
     </>

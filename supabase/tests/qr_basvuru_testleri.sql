@@ -13,6 +13,7 @@ begin
   perform set_config('request.jwt.claim.sub', uid, false);
   execute 'set role authenticated';
 end $$;
+grant execute on function pg_temp.ol(text) to public;
 
 select pg_temp.ol('00000000-0000-0000-0000-000000000001');
 select is_ortagi_olustur('Makas Berber', 'Ali Usta', '0542 000 00 01', p_model => 'sabit', p_tutar => 1000);
