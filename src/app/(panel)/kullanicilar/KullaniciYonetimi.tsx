@@ -10,6 +10,7 @@ import {
   davetYenile,
   kullaniciDurumu,
   kullaniciOlustur,
+  kullaniciRolDegistir,
   kullaniciSifreBaglantisi,
   kullaniciSifresiBelirle,
   sifreBaglantisiOlustur,
@@ -177,6 +178,10 @@ export function KullaniciYonetimi({
   const [hata, setHata] = useState("");
   const [baglanti, setBaglanti] = useState<{ baslik: string; aciklama: string; url: string } | null>(null);
   const [durumOnay, setDurumOnay] = useState<Kullanici | null>(null);
+  const [rolHedef, setRolHedef] = useState<Kullanici | null>(null);
+  const [yeniRol, setYeniRol] = useState("");
+  const [yeniOrtak, setYeniOrtak] = useState("");
+  const [rolHata, setRolHata] = useState("");
   const [bekliyor, baslat] = useTransition();
   const bilgi = useBilgi();
 
@@ -513,7 +518,7 @@ export function KullaniciYonetimi({
 
       {/* KULLANICI DETAYI */}
       <Cekmece
-        acik={!!secili && !durumOnay}
+        acik={!!secili && !durumOnay && !rolHedef}
         kapat={() => setSecili(null)}
         baslik={
           secili && (
@@ -598,11 +603,27 @@ export function KullaniciYonetimi({
               >
                 <KeyRound />{cevir(" Yeni şifre belirle")}
               </button>
+              <button
+                className="btn btn-s"
+                type="button"
+                disabled={!yonetilebilir(secili)}
+                onClick={() => {
+                  setYeniRol(secili.rol);
+                  setYeniOrtak("");
+                  setRolHata("");
+                  setRolHedef(secili);
+                }}
+              >
+                {cevir("Rolü değiştir")}
+              </button>
               <button className="btn btn-s" type="button" disabled={!yonetilebilir(secili)} onClick={() => setDurumOnay(secili)}>
                 {cevir(secili.aktif ? "Hesabı askıya al" : "Hesabı yeniden etkinleştir")}
               </button>
               {secili.rol === "ana_yonetici" && <p className="hint m-0">{cevir("Ana Yönetici hesabı askıya alınamaz; başka bir Ana Yönetici atanmadan rolü değiştirilemez.")}</p>}
-              {secili.id === benimId && secili.rol !== "ana_yonetici" && <p className="hint m-0">{cevir("Kendi hesabınızı askıya alamazsınız.")}</p>}
+              {secili.id === benimId && secili.rol !== "ana_yonetici" && <p className="hint m-0">{cevir("Kendi hesabınızın rolünü değiştiremez, hesabınızı askıya alamazsınız.")}</p>}
+              {secili.id !== benimId && secili.rol === "yonetici" && !anaYonetici && (
+                <p className="hint m-0">{cevir("Yönetici hesaplarının rolünü ve durumunu yalnızca Ana Yönetici değiştirebilir.")}</p>
+              )}
             </div>
           </div>
         )}
@@ -827,6 +848,92 @@ export function KullaniciYonetimi({
         {baglanti && <KopyalaKutusu metin={baglanti.url} etiket={baglanti.baslik === "Şifre güncellendi" ? "Şifre" : "Bağlantı"} />}
       </Pencere>
 
+      <Pencere
+        acik={!!rolHedef}
+        kapat={() => !bekliyor && setRolHedef(null)}
+        baslik={rolHedef ? `${rolHedef.ad_soyad || rolHedef.e_posta}: rolü değiştir` : ""}
+        aciklama="Yetkiler yeni role göre hemen değişir. Sahiplendiği hasta adayları ve görevler kendisinde kalır; gerekirse başka bir kullanıcıya devredin."
+        genislik={520}
+        altKisim={
+          <>
+            <button className="btn btn-s" type="button" onClick={() => setRolHedef(null)} disabled={bekliyor}>
+              {cevir("Vazgeç")}
+            </button>
+            <button
+              className="btn btn-p"
+              type="button"
+              disabled={bekliyor || !rolHedef || (yeniRol === rolHedef.rol && yeniRol !== "berber")}
+              onClick={() =>
+                baslat(async () => {
+                  if (!rolHedef) return;
+                  if (yeniRol === "berber" && !yeniOrtak) return setRolHata("Bağlanacak iş ortağı kaydını seçin.");
+                  const s = await kullaniciRolDegistir(rolHedef.id, yeniRol, yeniRol === "berber" ? yeniOrtak : undefined);
+                  if ("hata" in s) return setRolHata(s.hata);
+                  const ad = rolHedef.ad_soyad || rolHedef.e_posta;
+                  const ortakAdi = ortaklar.find((o) => o.id === yeniOrtak)?.ad ?? null;
+                  setSecili((k) => (k && k.id === rolHedef.id ? { ...k, rol: yeniRol as Rol, is_ortagi: yeniRol === "berber" ? ortakAdi : null } : k));
+                  setRolHedef(null);
+                  bilgi.goster(`${ad} artık ${rolAdi(yeniRol as Rol)}.`);
+                })
+              }
+            >
+              {cevir("Rolü Kaydet")}
+            </button>
+          </>
+        }
+      >
+        {rolHedef && (
+          <div className="flex flex-col gap-4">
+            <div>
+              <label className="lbl" htmlFor="r-rol">
+                {cevir("Yeni rol")}
+              </label>
+              <select
+                id="r-rol"
+                className="inp"
+                value={yeniRol}
+                onChange={(e) => {
+                  setYeniRol(e.target.value);
+                  setRolHata("");
+                }}
+              >
+                {anaYonetici && <option value="yonetici">{cevir(ROL_ADI.yonetici)}</option>}
+                <option value="satis_yoneticisi">{cevir(ROL_ADI.satis_yoneticisi)}</option>
+                <option value="berber">{cevir("İş Ortağı")}</option>
+              </select>
+              <p className="hint">{cevir(ROL_IPUCU[yeniRol] ?? "")}</p>
+            </div>
+            {yeniRol === "berber" && (
+              <div>
+                <label className="lbl" htmlFor="r-io">
+                  {cevir("Bağlı iş ortağı ")}<span className="req">*</span>
+                </label>
+                <select id="r-io" className="inp" value={yeniOrtak} onChange={(e) => setYeniOrtak(e.target.value)}>
+                  <option value="">{cevir("Seçin")}</option>
+                  {ortaklar.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {cevir(o.ad)}
+                    </option>
+                  ))}
+                </select>
+                <p className="hint">
+                  {cevir(ortaklar.length === 0 ? "Hesabı olmayan iş ortağı kaydı yok. Önce İş Ortakları ekranından kayıt oluşturun." : "Kullanıcı yalnızca bu iş ortağının yönlendirmelerini görür.")}
+                </p>
+              </div>
+            )}
+            {rolHedef.rol === "berber" && yeniRol !== "berber" && (
+              <p className="hint m-0">
+                {cevir("Hesabın iş ortağı kaydıyla bağı kaldırılır. İş ortağı kaydı, yönlendirmeleri ve komisyonları silinmez.")}
+              </p>
+            )}
+            {rolHata && (
+              <p className="errm m-0" role="alert">
+                {cevir(rolHata)}
+              </p>
+            )}
+          </div>
+        )}
+      </Pencere>
       <Pencere
         acik={!!durumOnay}
         kapat={() => setDurumOnay(null)}
