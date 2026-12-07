@@ -62,8 +62,46 @@ YAS_EVET_HAYIR = [
 hatalar = []
 
 
+def _ozel_anahtar():
+    """Codemagic CLI'ın kabul ettiği biçimlerin hepsini okur: düz PEM, kaçışlı
+    \\n, "@file:" / "@env:" öneki, dosya yolu, başlıksız base64 gövde ya da
+    ~/private_keys/AuthKey_<KEY_ID>.p8 dosyası."""
+    kimlik = os.environ.get("APP_STORE_CONNECT_KEY_IDENTIFIER", "")
+    ham = os.environ.get("APP_STORE_CONNECT_PRIVATE_KEY", "").strip()
+    for _ in range(3):
+        if ham.startswith("@env:"):
+            ham = os.environ.get(ham[5:], "").strip()
+        elif ham.startswith("@file:"):
+            with open(os.path.expanduser(ham[6:])) as f:
+                ham = f.read().strip()
+        elif ham and "\n" not in ham and "-----" not in ham and os.path.isfile(os.path.expanduser(ham)):
+            with open(os.path.expanduser(ham)) as f:
+                ham = f.read().strip()
+        else:
+            break
+    if not ham:
+        for dizin in ("private_keys", "~/private_keys", "~/.private_keys",
+                      "~/.appstoreconnect/private_keys"):
+            yol = os.path.join(os.path.expanduser(dizin), f"AuthKey_{kimlik}.p8")
+            if os.path.isfile(yol):
+                with open(yol) as f:
+                    ham = f.read().strip()
+                break
+    ham = ham.strip().strip('"').strip("'").replace("\\r", "").replace("\\n", "\n").replace("\r", "")
+    govde = ham
+    for satir in ("-----BEGIN PRIVATE KEY-----", "-----END PRIVATE KEY-----",
+                  "-----BEGIN EC PRIVATE KEY-----", "-----END EC PRIVATE KEY-----"):
+        govde = govde.replace(satir, "")
+    govde = "".join(govde.split())
+    if not govde:
+        raise RuntimeError("App Store Connect özel anahtarı bulunamadı")
+    tur = "EC PRIVATE KEY" if "EC PRIVATE KEY" in ham else "PRIVATE KEY"
+    satirlar = [govde[i:i + 64] for i in range(0, len(govde), 64)]
+    return f"-----BEGIN {tur}-----\n" + "\n".join(satirlar) + f"\n-----END {tur}-----\n"
+
+
 def jeton():
-    anahtar = os.environ["APP_STORE_CONNECT_PRIVATE_KEY"]
+    anahtar = _ozel_anahtar()
     simdi = int(time.time())
     return jwt.encode(
         {"iss": os.environ["APP_STORE_CONNECT_ISSUER_ID"], "iat": simdi,
@@ -313,4 +351,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:  # noqa: BLE001
+        # Bu adım yardımcıdır: başarısız olursa derleme durmasın, App Store'a
+        # gönderim yine denensin (eksik varsa Apple'ın hatası orada görünür).
+        print("!! App Store sayfası hazırlanamadı:", repr(e))
