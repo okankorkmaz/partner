@@ -28,7 +28,18 @@ workflows:
       vars:
         SURUM_ADI: "1.0.0"
     triggering:
-      events: []   # şimdilik yalnızca elle başlatılır
+      # main'e iOS ile ilgili bir değişiklik gelince otomatik derlenir; elle de başlatılabilir.
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - 'mobil/**'
+          - 'codemagic.yaml'
     scripts:
       - name: Bağımlılıkları kur
         script: npm ci
