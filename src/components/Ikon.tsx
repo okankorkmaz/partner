@@ -19,6 +19,7 @@ const YOLLAR: Record<IkonAdi, string> = {
   bildirimler: "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
   odeme: "M3 7h18v13H3zM16 13h2M3 7l12-4v4",
   surec: "M3 17l6-6 4 4 8-8",
+  kilavuz: "M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z",
   destek: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01",
 };
 

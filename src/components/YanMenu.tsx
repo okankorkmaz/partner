@@ -100,6 +100,18 @@ function MenuIcerigi({
       })}
       <div className="flex-1" />
       <Link
+        href="/kullanim-kilavuzu"
+        title="Kullanım Kılavuzu"
+        onClick={kapat}
+        aria-current={aktifMi(yol, "/kullanim-kilavuzu") ? "page" : undefined}
+        className={`flex h-[42px] flex-none items-center gap-3 rounded-[10px] px-3 text-sm font-medium no-underline hover:text-white ${dar ? "justify-center" : ""} ${
+          aktifMi(yol, "/kullanim-kilavuzu") ? "bg-lacivert-800 text-white" : "text-yan-metin hover:bg-white/5"
+        }`}
+      >
+        <MenuIkonu ad="kilavuz" renk={aktifMi(yol, "/kullanim-kilavuzu") ? "#C9A86A" : "#A9B4CC"} />
+        {!dar && <span>{cevir("Kullanım Kılavuzu")}</span>}
+      </Link>
+      <Link
         href="/destek"
         title="Destek ve Hata Bildirimi"
         onClick={kapat}

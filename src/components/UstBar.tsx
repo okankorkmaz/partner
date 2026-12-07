@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown, LogOut } from "lucide-react";
+import { BookOpen, ChevronDown, LogOut } from "lucide-react";
 import { ROL_ADI } from "@/lib/etiketler";
 import type { Profil } from "@/lib/oturum";
 import { cikisYap } from "@/app/giris/eylemler";
@@ -64,6 +64,10 @@ export async function UstBar({
           </div>
           <DilSecici menu />
           <div className="my-1 h-px bg-cizgi" />
+          <Link href="/kullanim-kilavuzu" className="mi no-underline">
+            <BookOpen className="h-4 w-4" />
+            {cevir("Kullanım Kılavuzu")}
+          </Link>
           <form action={cikisYap}>
             <button className="mi text-[#A3261C]">
               <LogOut className="h-4 w-4" />{cevir(" Çıkış Yap")}

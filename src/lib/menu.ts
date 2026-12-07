@@ -4,7 +4,7 @@ import { cevir, yerel } from "@/lib/i18n";
 export type IkonAdi =
   | "ana-sayfa" | "musteriler" | "adaylar" | "satis" | "ortaklar" | "randevular"
   | "gorevler" | "teklif" | "komisyon" | "raporlar" | "kullanicilar" | "ayarlar" | "bildirimler"
-  | "odeme" | "surec" | "destek";
+  | "odeme" | "surec" | "destek" | "kilavuz";
 
 export interface MenuOgesi {
   yol: string;
@@ -50,6 +50,7 @@ export const MENU: MenuOgesi[] = [
 
   // Menüde gösterilmeyen sayfalar
   { yol: "/bildirimler", ad: "Bildirim Merkezi", ikon: "bildirimler", roller: TUMU, aciklama: "", gizli: true },
+  { yol: "/kullanim-kilavuzu", ad: "Kullanım Kılavuzu", ikon: "kilavuz", roller: TUMU, aciklama: "", gizli: true /* yan menünün altında ve profil menüsünde ayrı bağlantı */ },
   { yol: "/destek", ad: "Destek ve Hata Bildirimi", ikon: "destek", roller: TUMU, aciklama: "Sorun bildirimi ve destek talepleri.", gizli: true /* yan menünün altında ayrı bağlantı */ },
 ];
 
