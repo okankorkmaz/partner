@@ -95,7 +95,10 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        # Harici TestFlight beta incelemesine gönderilmez (beta iletişim bilgisi
+        # istiyor ve App Store gönderimini durduruyordu). Dahili testçiler
+        # derlemeyi yine TestFlight'ta görür.
+        submit_to_testflight: false
         # Derlemeyi App Store sürümüne bağlar ve incelemeye gönderir;
         # onaylanınca otomatik yayınlanır.
         submit_to_app_store: true
