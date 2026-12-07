@@ -3,7 +3,10 @@
 #   - Team settings > Integrations > Developer Portal: App Store Connect API anahtarı "veterinerde_asc"
 #     (aynı Apple Developer hesabı olduğu için yeniden kullanılır)
 #   - Settings > Code signing identities: Apple Distribution sertifikası (veterinerde_dist)
+#     ve veterinerde_profile (yalnızca imzalama ayarı geçerli olsun diye; kullanılmaz)
 #   - Apple Developer'da com.fyndahealthclinic.crm kimliği ve App Store Connect'te "Fynda CRM" uygulama kaydı
+# Fynda CRM'in App Store profili elle oluşturulmaz: "İmza profilini getir" adımı
+# API anahtarıyla Apple'dan indirir, yoksa tüm dağıtım sertifikalarıyla oluşturur.
 workflows:
   ios-testflight:
     name: Fynda CRM iOS TestFlight
@@ -16,9 +19,12 @@ workflows:
       node: 24
       xcode: latest
       ios_signing:
-        # Profil Developer Portal'dan getirilir veya oluşturulur.
-        distribution_type: app_store
-        bundle_identifier: com.fyndahealthclinic.crm
+        # Sertifika (özel anahtarıyla) anahtarlığa kurulur. Fynda profili
+        # aşağıdaki betikle Apple'dan getirilir/oluşturulur.
+        provisioning_profiles:
+          - veterinerde_profile
+        certificates:
+          - veterinerde_dist
       vars:
         SURUM_ADI: "1.0.0"
     triggering:
@@ -28,6 +34,31 @@ workflows:
         script: npm ci
       - name: Capacitor eşitle
         script: npx cap sync ios
+      - name: İmza profilini getir veya oluştur
+        script: |
+          set -e
+          BUNDLE=com.fyndahealthclinic.crm
+          PROFIL_DIZINI="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$PROFIL_DIZINI"
+          ilk_id() { python3 -c 'import json,sys; d=json.load(sys.stdin); print(d[0]["id"] if d else "")'; }
+          BUNDLE_KAYIT=$(app-store-connect bundle-ids list --bundle-id-identifier "$BUNDLE" --strict-match-identifier --platform IOS --json | ilk_id)
+          if [ -z "$BUNDLE_KAYIT" ]; then
+            BUNDLE_KAYIT=$(app-store-connect bundle-ids list --bundle-id-identifier "$BUNDLE" --strict-match-identifier --json | ilk_id)
+          fi
+          [ -n "$BUNDLE_KAYIT" ] || { echo "Apple Developer'da $BUNDLE kimliği bulunamadı"; exit 1; }
+          VAR=$(app-store-connect bundle-ids profiles "$BUNDLE_KAYIT" --type IOS_APP_STORE --state ACTIVE --json | ilk_id)
+          if [ -n "$VAR" ]; then
+            echo "Mevcut App Store profili kullanılıyor: $VAR"
+            app-store-connect bundle-ids profiles "$BUNDLE_KAYIT" --type IOS_APP_STORE --state ACTIVE --save --profiles-dir "$PROFIL_DIZINI"
+          else
+            SERTIFIKALAR=$(app-store-connect certificates list --type DISTRIBUTION IOS_DISTRIBUTION --json \
+              | python3 -c 'import json,sys,datetime as d; n=d.datetime.now(d.timezone.utc).isoformat(); print(" ".join(c["id"] for c in json.load(sys.stdin) if c["attributes"]["expirationDate"] > n))')
+            [ -n "$SERTIFIKALAR" ] || { echo "Dağıtım sertifikası bulunamadı"; exit 1; }
+            echo "Yeni App Store profili oluşturuluyor (sertifikalar: $SERTIFIKALAR)"
+            app-store-connect profiles create "$BUNDLE_KAYIT" --type IOS_APP_STORE \
+              --certificate-ids $SERTIFIKALAR --name "Fynda CRM App Store" \
+              --save --profiles-dir "$PROFIL_DIZINI"
+          fi
       - name: İmzalama profillerini uygula
         script: xcode-project use-profiles --project ios/App/App.xcodeproj
       - name: Sürüm numarası
