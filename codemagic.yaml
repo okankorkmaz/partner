@@ -1,0 +1,49 @@
+# Codemagic: Fynda CRM iOS -> TestFlight (Mac gerekmez)
+# Gerekli (Codemagic, veterinerde ile aynı ekip):
+#   - Team settings > Integrations > Developer Portal: App Store Connect API anahtarı "veterinerde_asc"
+#     (aynı Apple Developer hesabı olduğu için yeniden kullanılır)
+#   - Settings > Code signing identities: Apple Distribution sertifikası (veterinerde_dist)
+#   - Apple Developer'da com.fyndahealthclinic.crm kimliği ve App Store Connect'te "Fynda CRM" uygulama kaydı
+workflows:
+  ios-testflight:
+    name: Fynda CRM iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: mobil
+    integrations:
+      app_store_connect: veterinerde_asc
+    environment:
+      node: 24
+      xcode: latest
+      ios_signing:
+        # Profil Developer Portal'dan getirilir veya oluşturulur.
+        distribution_type: app_store
+        bundle_identifier: com.fyndahealthclinic.crm
+      vars:
+        SURUM_ADI: "1.0.0"
+    triggering:
+      events: []   # şimdilik yalnızca elle başlatılır
+    scripts:
+      - name: Bağımlılıkları kur
+        script: npm ci
+      - name: Capacitor eşitle
+        script: npx cap sync ios
+      - name: İmzalama profillerini uygula
+        script: xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: Sürüm numarası
+        script: |
+          # Codemagic derleme numarası her derlemede artar (TestFlight bunu ister).
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g; s/MARKETING_VERSION = [0-9.]*;/MARKETING_VERSION = $SURUM_ADI;/g" ios/App/App.xcodeproj/project.pbxproj
+          echo "Sürüm $SURUM_ADI ($BUILD_NUMBER)"
+      - name: IPA derle
+        script: |
+          xcode-project build-ipa \
+            --project ios/App/App.xcodeproj \
+            --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
