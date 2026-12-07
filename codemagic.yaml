@@ -40,16 +40,16 @@ workflows:
           BUNDLE=com.fyndahealthclinic.crm
           PROFIL_DIZINI="$HOME/Library/MobileDevice/Provisioning Profiles"
           mkdir -p "$PROFIL_DIZINI"
-          ilk_id() { python3 -c 'import json,sys; d=json.load(sys.stdin); print(d[0]["id"] if d else "")'; }
+          ilk_id() { python3 -c 'import json,sys; t=sys.stdin.read().strip(); d=json.loads(t) if t else []; d=d if isinstance(d,list) else [d]; print(d[0]["id"] if d else "")'; }
           BUNDLE_KAYIT=$(app-store-connect bundle-ids list --bundle-id-identifier "$BUNDLE" --strict-match-identifier --platform IOS --json | ilk_id)
           if [ -z "$BUNDLE_KAYIT" ]; then
             BUNDLE_KAYIT=$(app-store-connect bundle-ids list --bundle-id-identifier "$BUNDLE" --strict-match-identifier --json | ilk_id)
           fi
           [ -n "$BUNDLE_KAYIT" ] || { echo "Apple Developer'da $BUNDLE kimliği bulunamadı"; exit 1; }
-          VAR=$(app-store-connect bundle-ids profiles "$BUNDLE_KAYIT" --type IOS_APP_STORE --state ACTIVE --json | ilk_id)
+          VAR=$(app-store-connect bundle-ids profiles --bundle-ids "$BUNDLE_KAYIT" --type IOS_APP_STORE --state ACTIVE --json | ilk_id)
           if [ -n "$VAR" ]; then
             echo "Mevcut App Store profili kullanılıyor: $VAR"
-            app-store-connect bundle-ids profiles "$BUNDLE_KAYIT" --type IOS_APP_STORE --state ACTIVE --save --profiles-dir "$PROFIL_DIZINI"
+            app-store-connect bundle-ids profiles --bundle-ids "$BUNDLE_KAYIT" --type IOS_APP_STORE --state ACTIVE --save --profiles-dir "$PROFIL_DIZINI"
           else
             SERTIFIKALAR=$(app-store-connect certificates list --type DISTRIBUTION IOS_DISTRIBUTION --json \
               | python3 -c 'import json,sys,datetime as d; n=d.datetime.now(d.timezone.utc).isoformat(); print(" ".join(c["id"] for c in json.load(sys.stdin) if c["attributes"]["expirationDate"] > n))')
