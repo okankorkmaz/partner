@@ -82,6 +82,13 @@ workflows:
           xcode-project build-ipa \
             --project ios/App/App.xcodeproj \
             --scheme App
+      - name: App Store sayfasını hazırla
+        script: |
+          # Kategori, yaş derecesi, ücretsiz fiyat, ülkeler, sürüm adı, boş metinler.
+          # Kullanıcının girdiği değerlerin üzerine yazmaz (mobil/ci/app_store_hazirla.py).
+          python3 -m pip install --quiet --user --break-system-packages "pyjwt[crypto]" 2>/dev/null \
+            || python3 -m pip install --quiet --user "pyjwt[crypto]"
+          python3 ci/app_store_hazirla.py
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
@@ -89,3 +96,7 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
+        # Derlemeyi App Store sürümüne bağlar ve incelemeye gönderir;
+        # onaylanınca otomatik yayınlanır.
+        submit_to_app_store: true
+        release_type: AFTER_APPROVAL
