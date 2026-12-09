@@ -6,8 +6,6 @@ import { markaAdi } from "@/lib/marka";
 import { sozlukJson } from "@/lib/i18n/sunucu";
 import { aktifDil, cevir, SOZLUK_OGESI } from "@/lib/i18n";
 import { sistemDiliniYukle } from "@/lib/i18n/sistem";
-import { headers } from "next/headers";
-import { SITE_DIL_BASLIGI } from "@/lib/site/ayar";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
 const manrope = Manrope({
@@ -29,15 +27,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function KokYerlesim({ children }: Readonly<{ children: React.ReactNode }>) {
-  // Tanıtım sitesi (/tr, /en): dil adresten gelir, metinler kendi dilinde yazılıdır; panel sözlüğü kullanılmaz.
-  const siteDili = (await headers()).get(SITE_DIL_BASLIGI);
-  if (siteDili === "tr" || siteDili === "en") {
-    return (
-      <html lang={siteDili} className={`${inter.variable} ${manrope.variable}`}>
-        <body>{children}</body>
-      </html>
-    );
-  }
   const [marka] = await Promise.all([markaAdi(), sistemDiliniYukle()]);
   const dil = aktifDil();
   const sozluk = sozlukJson(dil);
