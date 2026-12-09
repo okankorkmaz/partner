@@ -34,7 +34,7 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
             <LogoIsaret boyut={44} />
             <div>
               <p className="h-baslik m-0 text-[22px] font-extrabold">{cevir(marka)}</p>
-              <p className="m-0 text-[13px] text-yan-ikon">{cevir("Saç Ekimi Hasta ve İş Ortağı Yönetimi")}</p>
+              <p className="m-0 text-[13px] text-yan-ikon">{cevir("Hasta ve İş Ortağı Yönetimi")}</p>
             </div>
           </div>
           <div className="relative max-w-[440px]">

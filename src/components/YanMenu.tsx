@@ -42,10 +42,7 @@ function MenuIcerigi({
         <Link href="/" onClick={kapat} className="flex items-center gap-3 text-white no-underline hover:text-white">
           <LogoIsaret boyut={36} />
           {!dar && (
-            <span className="flex flex-col">
-              <span className="h-baslik text-lg font-extrabold tracking-[.01em]">{cevir(marka)}</span>
-              <span className="text-[11px] text-yan-ikon">{cevir("Saç Ekimi CRM")}</span>
-            </span>
+            <span className="h-baslik text-lg font-extrabold tracking-[.01em]">{cevir(marka)}</span>
           )}
         </Link>
         {!dar && degistir && (
