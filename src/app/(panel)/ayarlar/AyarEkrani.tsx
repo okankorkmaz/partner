@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, Building2, Download, History, Plus, SlidersHorizontal, Tag, TextCursorInput } from "lucide-react";
+import { ArrowDown, ArrowUp, Building2, Download, History, LayoutGrid, Plus, SlidersHorizontal, Tag, TextCursorInput } from "lucide-react";
+import { KATEGORILER, KATEGORI_ADI, KATEGORI_ACIKLAMA } from "@/lib/estetik";
 import {
   etiketKaydet,
   etiketSil,
+  estetikKaydet,
   genelKaydet,
   ozelAlanDurumu,
   ozelAlanEkle,
   ozelAlanSira,
   sirketKaydet,
+  type EstetikAyari,
   type GenelAyar,
   type Klinik,
   type SirketAyari,
@@ -22,7 +25,7 @@ import { BosDurum, SayfaBasligi } from "@/components/ui";
 import { aktifDil, cevir, DILLER, dilGecerli } from "@/lib/i18n";
 import { dilDegistir } from "@/lib/eylemler/dil";
 
-export type Bolum = "sirket" | "genel" | "etiket" | "alan" | "denetim";
+export type Bolum = "sirket" | "genel" | "kategori" | "etiket" | "alan" | "denetim";
 export type Etiket = { id: number; ad: string; renk: string; kullanim: string; created_at: string; olusturan: string; kayit: number };
 export type OzelAlan = { id: number; ad: string; tur: string; secenekler: string[]; zorunlu: boolean; ortak_gorur: boolean; aktif: boolean; sira: number };
 export type DenetimSatiri = {
@@ -39,6 +42,7 @@ export type DenetimSatiri = {
 const BOLUM_ADI: [Bolum, string, typeof Building2][] = [
   ["sirket", "Şirket Bilgileri", Building2],
   ["genel", "Genel Ayarlar", SlidersHorizontal],
+  ["kategori", "Hizmet Kategorileri", LayoutGrid],
   ["etiket", "Etiket Yönetimi", Tag],
   ["alan", "Hasta Özel Alanları", TextCursorInput],
   ["denetim", "İşlem Geçmişi / Denetim", History],
@@ -81,11 +85,15 @@ export function AyarEkrani({
   anaYonetici,
   sirket,
   genel,
+  estetik,
+  aiAnahtari,
   etiketler,
   alanlar,
   denetim,
   simdi,
 }: {
+  estetik: Partial<EstetikAyari>;
+  aiAnahtari: boolean;
   simdi: number;
   bolum: Bolum;
   anaYonetici: boolean;
@@ -124,6 +132,7 @@ export function AyarEkrani({
         <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-[18px]">
           {bolum === "sirket" && <SirketBolumu ilk={sirket} />}
           {bolum === "genel" && <GenelBolum ilk={genel} />}
+          {bolum === "kategori" && <KategoriBolumu ilk={estetik} aiAnahtari={aiAnahtari} />}
           {bolum === "etiket" && <EtiketBolumu etiketler={etiketler} />}
           {bolum === "alan" && <AlanBolumu alanlar={alanlar} />}
           {bolum === "denetim" && <DenetimBolumu kayitlar={denetim} simdi={simdi} />}
@@ -330,6 +339,81 @@ function SirketBolumu({ ilk }: { ilk: Partial<SirketAyari> }) {
         )}
       </Pencere>
       {bilgi.bilesen}
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------
+function KategoriBolumu({ ilk, aiAnahtari }: { ilk: Partial<EstetikAyari>; aiAnahtari: boolean }) {
+  const bas: EstetikAyari = {
+    kategoriler: ilk.kategoriler ?? ["sac"],
+    ai_gorsel: !!ilk.ai_gorsel,
+    ai_gunluk_sinir: Number(ilk.ai_gunluk_sinir ?? 50),
+  };
+  const [f, setF] = useState<EstetikAyari>(bas);
+  const [bekliyor, baslat] = useTransition();
+  const bilgi = useBilgi();
+  const degisti = JSON.stringify(f) !== JSON.stringify(bas);
+  return (
+    <form
+      className="card flex flex-col gap-6 p-[22px]"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        baslat(async () => {
+          const s = await estetikKaydet(f);
+          bilgi.goster("hata" in s ? s.hata : "Ayarlar kaydedildi. Değişiklik denetim kaydına yazıldı.");
+        });
+      }}
+    >
+      <div>
+        <Bolumbasligi>{cevir("QR BAŞVURU FORMUNDAKİ KATEGORİLER")}</Bolumbasligi>
+        <div className="flex flex-col gap-2.5">
+          {KATEGORILER.map((k) => (
+            <label key={k} className="flex items-start gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 accent-lacivert-900"
+                checked={k === "sac" || f.kategoriler.includes(k)}
+                disabled={k === "sac"}
+                onChange={(e) => setF({ ...f, kategoriler: e.target.checked ? [...f.kategoriler, k] : f.kategoriler.filter((x) => x !== k) })}
+              />
+              <span>
+                <span className="block font-semibold">{cevir(KATEGORI_ADI[k])}</span>
+                <span className="block text-xs text-soluk">{cevir(KATEGORI_ACIKLAMA[k])}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        <p className="hint">{cevir("Saç ekimi her zaman açıktır. Yalnızca saç ekimi açıksa form doğrudan saç analiziyle başlar. İş ortakları QR kartından kategoriye özel bağlantı da alabilir.")}</p>
+      </div>
+      <div>
+        <Bolumbasligi>{cevir("AI TEMSİLİ GÖRSEL (BURUN ESTETİĞİ)")}</Bolumbasligi>
+        <label className="flex items-start gap-2.5 text-sm">
+          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-lacivert-900" checked={f.ai_gorsel} onChange={(e) => setF({ ...f, ai_gorsel: e.target.checked })} />
+          <span>
+            <span className="block font-semibold">{cevir("Hastaya AI ile temsili görsel sun")}</span>
+            <span className="block text-xs text-soluk">
+              {cevir("Hasta yan profil fotoğrafı ve seçtiği burun modeliyle temsili bir görsel oluşturabilir. Görselde sonuç garantisi olmadığı uyarısı ve AI işareti bulunur. Servis: Black Forest Labs (AB sunucuları).")}
+            </span>
+          </span>
+        </label>
+        {!aiAnahtari && (
+          <p className="m-0 mt-2.5 rounded-lg bg-[#FDEEDF] p-2.5 text-xs text-[#9A4A0B]">
+            {cevir("Sunucuda AI servis anahtarı (BFL_API_KEY) tanımlı değil. Ayar açık olsa da formda AI görseli çalışmaz.")}
+          </p>
+        )}
+        <div className="mt-4 max-w-[260px]">
+          <Alan id="k-sinir" etiket="Günlük en fazla AI görseli" ipucu="Kötüye kullanımı önler. Ayrıca aynı cihaz saatte en fazla 3 görsel oluşturabilir.">
+            <input id="k-sinir" className="inp" type="number" min={0} max={1000} value={f.ai_gunluk_sinir} onChange={(e) => setF({ ...f, ai_gunluk_sinir: Number(e.target.value) })} />
+          </Alan>
+        </div>
+      </div>
+      <div className="flex justify-end">
+        <button className="btn btn-p" type="submit" disabled={!degisti || bekliyor}>
+          {cevir(bekliyor ? "Kaydediliyor…" : "Kaydet")}
+        </button>
+      </div>
     </form>
   );
 }

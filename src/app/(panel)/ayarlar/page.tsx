@@ -3,13 +3,13 @@ import { oturumProfili, yoneticiMi } from "@/lib/oturum";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { HataDurum } from "@/components/ui";
 import { suAn } from "@/lib/etiketler";
-import type { GenelAyar, SirketAyari } from "@/lib/eylemler/ayar";
+import type { EstetikAyari, GenelAyar, SirketAyari } from "@/lib/eylemler/ayar";
 import { AyarEkrani, type Bolum, type DenetimSatiri, type Etiket, type OzelAlan } from "./AyarEkrani";
 import { cevir } from "@/lib/i18n";
 
 export const generateMetadata = () => ({ title: cevir("Ayarlar") });
 
-const BOLUMLER: Bolum[] = ["sirket", "genel", "etiket", "alan", "denetim"];
+const BOLUMLER: Bolum[] = ["sirket", "genel", "kategori", "etiket", "alan", "denetim"];
 
 export default async function AyarSayfasi({ searchParams }: { searchParams: Promise<{ bolum?: string }> }) {
   const p = await searchParams;
@@ -41,6 +41,8 @@ export default async function AyarSayfasi({ searchParams }: { searchParams: Prom
       simdi={suAn()}
       sirket={(harita.sirket ?? {}) as Partial<SirketAyari>}
       genel={(harita.genel ?? {}) as Partial<GenelAyar>}
+      estetik={(harita.estetik ?? {}) as Partial<EstetikAyari>}
+      aiAnahtari={!!process.env.BFL_API_KEY}
       etiketler={((etiketler.data ?? []) as unknown as (Omit<Etiket, "olusturan" | "kayit"> & { olusturan: { ad_soyad: string } | null; musteri_etiketleri: { count: number }[] })[]).map((e) => ({
         ...e,
         olusturan: e.olusturan?.ad_soyad ?? "Sistem",

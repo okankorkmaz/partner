@@ -9,6 +9,7 @@ import { adayNo, asamaSinifi, KAYNAK_ADI, musteriNo, tarihSaat, telefonBicim } f
 import { Pencere } from "@/components/pencere";
 import { BosDurum } from "@/components/ui";
 import { cevir, yerel } from "@/lib/i18n";
+import { KATEGORILER, KATEGORI_ADI, KATEGORI_KISA, kategoriGecerli } from "@/lib/estetik";
 
 export type Aday = {
   id: string;
@@ -21,6 +22,8 @@ export type Aday = {
   talep: string | null;
   sehir: string | null;
   created_at: string;
+  /** Eski kurulumda gelmeyebilir (saç ekimi sayılır) */
+  kategori?: string;
 };
 export type HavuzOzeti = {
   havuzda: number;
@@ -80,6 +83,7 @@ export function AdayHavuzu({
   const [sekme, setSekme] = useState(ilkSekme);
   const [ortak, setOrtak] = useState("");
   const [form, setForm] = useState("");
+  const [kategori, setKategori] = useState("");
   const [donem, setDonem] = useState("30");
   const [detay, setDetay] = useState<Aday | null>(null);
   const [onay, setOnay] = useState<Aday | null>(null);
@@ -104,6 +108,7 @@ export function AdayHavuzu({
   const liste = havuz
     .filter((h) => !ortak || (ortak === "-" ? !h.is_ortagi : h.is_ortagi === ortak))
     .filter((h) => !form || (form === "tam") === h.form_tamamlandi)
+    .filter((h) => !kategori || (h.kategori ?? "sac") === kategori)
     .filter((h) => donem === "tum" || simdi - new Date(h.created_at).getTime() <= Number(donem) * 86400_000)
     .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
 
@@ -204,6 +209,17 @@ export function AdayHavuzu({
               <option value="tam">{cevir("Tamamlandı")}</option>
               <option value="eksik">{cevir("Eksik")}</option>
             </select>
+            <label className="sr-only-tr" htmlFor="pk">
+              {cevir("Hizmet kategorisi")}
+            </label>
+            <select id="pk" className="inp w-auto min-w-[170px] flex-[1_1_170px] sm:flex-none" value={kategori} onChange={(e) => setKategori(e.target.value)}>
+              <option value="">{cevir("Tüm kategoriler")}</option>
+              {KATEGORILER.map((k) => (
+                <option key={k} value={k}>
+                  {cevir(KATEGORI_ADI[k])}
+                </option>
+              ))}
+            </select>
             <label className="sr-only-tr" htmlFor="pd">
               {cevir("Başvuru tarihi")}
             </label>
@@ -232,6 +248,7 @@ export function AdayHavuzu({
                     <tr>
                       <th>{cevir("Aday")}</th>
                       <th>{cevir("Telefon")}</th>
+                      <th>{cevir("Kategori")}</th>
                       <th>{cevir("İş ortağı")}</th>
                       <th>{cevir("Başvuru tarihi")}</th>
                       <th>{cevir("Bekleme")}</th>
@@ -255,6 +272,9 @@ export function AdayHavuzu({
                               <Lock className="h-3.5 w-3.5" />
                               {cevir(r.telefon_maskeli)}
                             </span>
+                          </td>
+                          <td>
+                            <span className={`tag ${(r.kategori ?? "sac") === "sac" ? "t-gray" : "t-blue"}`}>{cevir(KATEGORI_KISA[kategoriGecerli(r.kategori) ? r.kategori : "sac"])}</span>
                           </td>
                           <td>{cevir(r.is_ortagi) ?? <span className="text-silik">{cevir(KAYNAK_ADI[r.kaynak] ?? "—")}</span>}</td>
                           <td>{cevir(tarihSaat(r.created_at))}</td>
@@ -285,7 +305,7 @@ export function AdayHavuzu({
                     </div>
                     <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-soluk">
                       <span>
-                        {cevir(r.is_ortagi ?? KAYNAK_ADI[r.kaynak])} · {cevir(bekleme(r.created_at, simdi))}
+                        {cevir(KATEGORI_KISA[kategoriGecerli(r.kategori) ? r.kategori : "sac"])} · {cevir(r.is_ortagi ?? KAYNAK_ADI[r.kaynak])} · {cevir(bekleme(r.created_at, simdi))}
                       </span>
                       <button className={`btn btn-sm ${yonetici ? "btn-s" : "btn-g"}`} type="button" onClick={() => islemAc(r)} disabled={sinirDoldu}>
                         {cevir(yonetici ? "Ata" : "Sahiplen")}

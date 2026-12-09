@@ -41,10 +41,10 @@ const ZAMANLAR: [string, string][] = [
 const ISLEMLER = ["Saç ekimi", "Sakal ekimi", "Kaş ekimi", "Henüz karar vermedim"];
 
 /** Fotoğrafı en fazla 1600 piksele küçültüp JPEG yapar (mobil yüklemeyi hızlandırır). */
-async function kucult(f: File): Promise<Blob> {
+export async function kucult(f: File | Blob, azami = 1600): Promise<Blob> {
   try {
     const bmp = await createImageBitmap(f);
-    const oran = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const oran = Math.min(1, azami / Math.max(bmp.width, bmp.height));
     const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * oran);
     c.height = Math.round(bmp.height * oran);
@@ -56,7 +56,7 @@ async function kucult(f: File): Promise<Blob> {
   }
 }
 
-function Secenek({ secili, onClick, children, className = "" }: { secili: boolean; onClick: () => void; children: React.ReactNode; className?: string }) {
+export function Secenek({ secili, onClick, children, className = "" }: { secili: boolean; onClick: () => void; children: React.ReactNode; className?: string }) {
   return (
     <button
       type="button"
@@ -74,7 +74,17 @@ function Secenek({ secili, onClick, children, className = "" }: { secili: boolea
   );
 }
 
-export function BasvuruFormu({ kod, ortak }: { kod: string; ortak: string }) {
+/** Tarayıcının saat dilimi (uluslararası hastalar için) */
+export function saatDilimi() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  } catch {
+    return "";
+  }
+}
+
+/** Saç ekimi başvurusu (mevcut akış). `geri` verilirse ilk adımda kategori seçimine dönülebilir. */
+export function BasvuruFormu({ kod, ortak, geri }: { kod: string; ortak: string; geri?: () => void }) {
   const [adim, setAdim] = useState(0);
   const [f, setF] = useState({ cinsiyet: "", derece: "", sure: "", zaman: "", talep: ISLEMLER[0], ad_soyad: "", telefon: "", not: "", web_sitesi: "" });
   const [fotolar, setFotolar] = useState<Partial<Record<string, File>>>({});
@@ -110,7 +120,7 @@ export function BasvuruFormu({ kod, ortak }: { kod: string; ortak: string }) {
     if (e.ad || e.tel || e.kvkk) return setDenendi(true);
     setHata("");
     baslat(async () => {
-      const r = await basvuruGonder({ kod, ...f, kvkk, acilis: acilis.current, fotolar: Object.keys(fotolar).filter((a) => fotolar[a]) });
+      const r = await basvuruGonder({ kod, ...f, kvkk, acilis: acilis.current, fotolar: Object.keys(fotolar).filter((a) => fotolar[a]), kategori: "sac", saat_dilimi: saatDilimi() });
       if ("hata" in r) return setHata(r.hata);
       let eksik = false;
       if (r.yuklemeler?.length) {
@@ -158,8 +168,8 @@ export function BasvuruFormu({ kod, ortak }: { kod: string; ortak: string }) {
           <span>
             {cevir("Adım {0} / {1} · {2}", adim + 1, ADIMLAR.length, ADIMLAR[adim])}
           </span>
-          {adim > 0 && (
-            <button type="button" className="inline-flex items-center gap-1 font-semibold text-lacivert-900" onClick={() => setAdim(adim - 1)}>
+          {(adim > 0 || geri) && (
+            <button type="button" className="inline-flex items-center gap-1 font-semibold text-lacivert-900" onClick={() => (adim > 0 ? setAdim(adim - 1) : geri?.())}>
               <ArrowLeft className="h-3.5 w-3.5" />{cevir(" Geri")}
             </button>
           )}

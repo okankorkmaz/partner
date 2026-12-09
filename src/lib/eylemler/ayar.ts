@@ -47,6 +47,15 @@ export type GenelAyar = {
   bildirim_gorev: boolean;
 };
 
+export type EstetikAyari = {
+  /** Açık kategoriler; saç ekimi her zaman açıktır */
+  kategoriler: string[];
+  /** AI temsili görsel (burun). Sunucuda BFL_API_KEY de gerekir. */
+  ai_gorsel: boolean;
+  /** Sistem genelinde günlük en fazla AI görseli (maliyet sınırı) */
+  ai_gunluk_sinir: number;
+};
+
 async function kaydet(anahtar: string, deger: unknown): Promise<Sonuc> {
   const supabase = await supabaseSunucu();
   const {
@@ -192,3 +201,13 @@ export async function ozelAlanSira(id: number, yon: -1 | 1): Promise<Sonuc> {
   revalidatePath("/ayarlar");
   return { tamam: true };
 }
+
+/** Hizmet kategorileri ve AI temsili görsel ayarı (yalnızca yöneticiler; RLS ayar_yonet). */
+export async function estetikKaydet(g: EstetikAyari): Promise<Sonuc> {
+  const izinli = ["sac", "burun", "gogus", "dis", "obezite"];
+  const kategoriler = ["sac", ...izinli.filter((k) => k !== "sac" && (g.kategoriler ?? []).includes(k))];
+  const sinir = Number(g.ai_gunluk_sinir);
+  if (!Number.isInteger(sinir) || sinir < 0 || sinir > 1000) return { hata: "Günlük AI görsel sınırı 0 ile 1000 arasında olmalı." };
+  return kaydet("estetik", { kategoriler, ai_gorsel: !!g.ai_gorsel, ai_gunluk_sinir: sinir });
+}
+
