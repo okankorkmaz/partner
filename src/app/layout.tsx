@@ -21,8 +21,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export async function generateMetadata(): Promise<Metadata> {
   const [marka] = await Promise.all([markaAdi(), sistemDiliniYukle()]);
   return {
-    title: { default: `${marka} – ${cevir("Saç Ekimi CRM")}`, template: `%s | ${marka}` },
-    description: cevir("Saç Ekimi Hasta ve İş Ortağı Yönetimi"),
+    title: { default: marka, template: `%s | ${marka}` },
+    description: cevir("Hasta ve İş Ortağı Yönetimi"),
   };
 }
 
