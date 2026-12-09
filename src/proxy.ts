@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { HATIRLA_CEREZI, SUPABASE_KEY, SUPABASE_URL, cerezSecenekleri } from "@/lib/supabase/ortam";
 import { DIL_CEREZI, dilGecerli, type Dil } from "@/lib/i18n";
-import { SITE_DIL_BASLIGI } from "@/lib/site/ayar";
+import { SITE_DIL_BASLIGI, SITE_URL } from "@/lib/site/ayar";
 
 /** Tarayıcının dil listesinden (Accept-Language) desteklenen ilk dili seçer. */
 function tarayiciDili(baslik: string | null): Dil | null {
@@ -73,8 +73,12 @@ export async function proxy(istek: NextRequest) {
   }
   const yol = istek.nextUrl.pathname;
 
-  // .com.tr alan adı .com ile aynı siteyi kendi adresinde yayınlar. Tanıtım sayfalarının kanonik etiketi
-  // www.fyndahealthclinic.com'u gösterir; arama motorları sıralamayı iki alan adına bölmez.
+  // .com.tr alan adı ayrı bir kopya yayınlamaz: tek kanonik site www.fyndahealthclinic.com'dur
+  // (yinelenen içerik sıralamayı böler). Ana sayfa Türkçe sürüme, diğer adresler aynı yola kalıcı yönlenir.
+  const host = (istek.headers.get("host") ?? "").toLowerCase();
+  if (host === "fyndahealthclinic.com.tr" || host.endsWith(".fyndahealthclinic.com.tr")) {
+    return NextResponse.redirect(SITE_URL + (yol === "/" ? "/tr" : yol) + istek.nextUrl.search, 301);
+  }
 
   // QR başvuru formu, dil seçilmemişse ziyaretçinin telefon/tarayıcı dilinde açılır.
   // Çerez yazılmaz: sayfadaki dil seçicisiyle yapılan seçim her zaman önceliklidir.
