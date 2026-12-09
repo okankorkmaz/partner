@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { LogoIsaret, SacTelleri } from "@/components/Logo";
+import { LogoIsaret, ArkaDesen } from "@/components/Logo";
 import { GirisFormu } from "./GirisFormu";
 import { DilSecici } from "@/components/DilSecici";
 import { markaAdi } from "@/lib/marka";
@@ -29,7 +29,7 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
       {/* Masaüstü ve tablet */}
       <div className="hidden min-h-dvh flex-wrap bg-white text-metin md:flex">
         <aside className="relative flex min-h-[420px] flex-[1_1_520px] flex-col justify-between gap-10 overflow-hidden bg-lacivert-900 px-14 py-12 text-white">
-          <SacTelleri className="pointer-events-none absolute -bottom-[140px] -right-[120px] h-[640px] w-[640px] opacity-90" />
+          <ArkaDesen className="pointer-events-none absolute -bottom-[140px] -right-[120px] h-[640px] w-[640px] opacity-90" />
           <div className="relative flex items-center gap-3.5">
             <LogoIsaret boyut={44} />
             <div>
@@ -80,7 +80,7 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
       {/* Mobil */}
       <div className="flex min-h-dvh flex-col bg-zemin text-metin md:hidden">
         <div className="relative overflow-hidden bg-lacivert-900 px-6 pb-[72px] pt-14 text-white">
-          <SacTelleri className="pointer-events-none absolute -right-[150px] -top-[60px] h-[380px] w-[380px] opacity-50" />
+          <ArkaDesen className="pointer-events-none absolute -right-[150px] -top-[60px] h-[380px] w-[380px] opacity-50" />
           <div className="absolute right-4 top-4">
             <DilSecici koyu />
           </div>
@@ -89,7 +89,7 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
             <span className="h-baslik text-xl font-extrabold">{cevir(marka)}</span>
           </div>
           <h1 className="h-baslik relative m-0 mb-2 mt-7 text-[26px] font-extrabold leading-tight">{cevir("Tekrar hoş geldiniz")}</h1>
-          <p className="relative m-0 text-sm text-yan-metin">{cevir("Saç ekimi hasta ve iş ortağı yönetimi")}</p>
+          <p className="relative m-0 text-sm text-yan-metin">{cevir("Hasta ve İş Ortağı Yönetimi")}</p>
         </div>
         <div className="relative mx-4 -mt-10 rounded-[18px] bg-white px-5 py-6 shadow-[0_12px_32px_rgba(15,30,61,.10)]">
           <GirisFormu ilkHata={ilkHata} mobil />
