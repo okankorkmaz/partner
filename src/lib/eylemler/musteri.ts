@@ -229,3 +229,12 @@ export async function adayAnaliziKaydet(musteri_id: string, ek: AdayAnalizi): Pr
 export async function fotograflarDegisti(musteri_id: string) {
   yenile(musteri_id);
 }
+
+/** Hasta kartında hizmet kategorisini değiştirir (saç ekimi, burun, göğüs, diş, obezite). */
+export async function musteriKategoriKaydet(musteri_id: string, kategori: string): Promise<Sonuc> {
+  const supabase = await supabaseSunucu();
+  const { error } = await supabase.rpc("musteri_kategori_kaydet", { p_musteri: musteri_id, p_kategori: kategori, p_detay: null });
+  if (error) return { hata: hataMetni(error) };
+  yenile(musteri_id);
+  return { tamam: true };
+}

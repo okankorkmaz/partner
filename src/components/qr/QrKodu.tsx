@@ -7,6 +7,7 @@ import { Copy, Download, Printer, QrCode, RefreshCw } from "lucide-react";
 import { qrKoduYenile } from "@/lib/eylemler/ortak";
 import { useMarka } from "@/components/MarkaSaglayici";
 import { aktifDil, cevir } from "@/lib/i18n";
+import { KATEGORILER, KATEGORI_ADI, KATEGORI_AFIS, type Kategori } from "@/lib/estetik";
 
 const LACIVERT = "#0F1E3D";
 
@@ -39,10 +40,12 @@ export function QrKodu({
   const [png, setPng] = useState("");
   const [mesaj, setMesaj] = useState("");
   const [onay, setOnay] = useState(false);
+  // Boş: hasta formda işlemi kendisi seçer; dolu: form doğrudan o kategoriyle açılır
+  const [kategori, setKategori] = useState<Kategori | "">("");
   const [bekliyor, baslat] = useTransition();
 
   useEffect(() => {
-    const a = `${window.location.origin}/basvuru/${kod}`;
+    const a = `${window.location.origin}/basvuru/${kod}${kategori ? `?k=${kategori}` : ""}`;
     let iptal = false;
     Promise.all([
       QRCode.toString(a, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: LACIVERT, light: "#FFFFFF" } }),
@@ -56,9 +59,10 @@ export function QrKodu({
     return () => {
       iptal = true;
     };
-  }, [kod]);
+  }, [kod, kategori]);
 
-  const dosyaAdi = `qr-${ortak.toLocaleLowerCase("tr-TR").replace(/[^a-z0-9çğıöşü]+/gi, "-").replace(/^-|-$/g, "") || "is-ortagi"}.png`;
+  const dosyaAdi = `qr-${ortak.toLocaleLowerCase("tr-TR").replace(/[^a-z0-9çğıöşü]+/gi, "-").replace(/^-|-$/g, "") || "is-ortagi"}${kategori ? `-${kategori}` : ""}.png`;
+  const afis = kategori ? KATEGORI_AFIS[kategori] : "Ücretsiz ön değerlendirme";
 
   const yazdir = () => {
     const w = window.open("", "_blank", "width=720,height=960");
@@ -67,7 +71,7 @@ export function QrKodu({
 <style>@page{size:A5;margin:12mm}body{font-family:system-ui,sans-serif;color:${LACIVERT};text-align:center;margin:0;padding:24px}
 h1{font-size:26px;margin:0 0 6px}p{margin:0 0 6px;font-size:15px;line-height:1.5;color:#46516A}.qr{width:300px;height:300px;margin:22px auto;padding:14px;border:3px solid #C9A86A;border-radius:18px}
 .qr img{width:100%;height:100%}.alt{font-size:13px;color:#8A93A6;margin-top:14px}.marka{font-weight:800;font-size:18px;letter-spacing:.3px;margin-bottom:18px}</style></head>
-<body><div class="marka">${kacis(marka)}</div><h1>${kacis(cevir("Ücretsiz saç analizi"))}</h1><p>${kacis(cevir("Telefonunuzun kamerasıyla okutun, formu doldurun."))}</p><p>${kacis(cevir("Uzman ekibimiz sizi arasın."))}</p>
+<body><div class="marka">${kacis(marka)}</div><h1>${kacis(cevir(afis))}</h1><p>${kacis(cevir("Telefonunuzun kamerasıyla okutun, formu doldurun."))}</p><p>${kacis(cevir("Uzman ekibimiz sizi arasın."))}</p>
 <div class="qr"><img src="${png}" alt="${kacis(cevir("QR kod"))}"></div><p><strong>${kacis(ortak)}</strong></p><p class="alt">${kacis(adres)}</p>
 <script>window.onload=function(){window.focus();window.print();}</script></body></html>`);
     w.document.close();
@@ -109,6 +113,19 @@ h1{font-size:26px;margin:0 0 6px}p{margin:0 0 6px;font-size:15px;line-height:1.5
               {cevir(baslik)}
             </h2>
             <p className="m-0 text-sm leading-relaxed text-soluk">{cevir(aciklama)}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="text-xs font-semibold text-ikincil" htmlFor="qr-kategori">
+              {cevir("QR'ın açacağı işlem")}
+            </label>
+            <select id="qr-kategori" className="inp h-8 w-auto py-0 text-xs" value={kategori} onChange={(e) => setKategori(e.target.value as Kategori | "")}>
+              <option value="">{cevir("Hasta seçsin (tüm işlemler)")}</option>
+              {KATEGORILER.map((k) => (
+                <option key={k} value={k}>
+                  {cevir(KATEGORI_ADI[k])}
+                </option>
+              ))}
+            </select>
           </div>
           <p className="m-0 break-all rounded-lg bg-zemin px-3 py-2 font-mono text-xs text-metin">{cevir(adres || "…")}</p>
           <div className="flex flex-wrap gap-2">

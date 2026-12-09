@@ -2,22 +2,28 @@ import type { Metadata } from "next";
 import { LogoIsaret } from "@/components/Logo";
 import { SureDolduSimgesi } from "@/components/kimlik/KimlikKart";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
-import { BasvuruFormu } from "./BasvuruFormu";
+import { BasvuruAkisi } from "./BasvuruAkisi";
+import { KATEGORILER, kategoriGecerli, type Kategori } from "@/lib/estetik";
 import { DilSecici } from "@/components/DilSecici";
 import { markaAdi } from "@/lib/marka";
 import { cevir } from "@/lib/i18n";
 
 export const generateMetadata = (): Metadata => ({
-  title: cevir("Ücretsiz Saç Analizi Başvurusu"),
+  title: cevir("Ücretsiz Ön Değerlendirme Başvurusu"),
   robots: { index: false, follow: false },
 });
 
 /** QR kodla açılan, giriş gerektirmeyen başvuru formu. */
-export default async function BasvuruSayfasi({ params }: { params: Promise<{ kod: string }> }) {
+export default async function BasvuruSayfasi({ params, searchParams }: { params: Promise<{ kod: string }>; searchParams: Promise<{ k?: string }> }) {
   const { kod } = await params;
+  const { k } = await searchParams;
   const supabase = await supabaseSunucu();
   const { data } = await supabase.rpc("qr_ortak_bilgisi", { p_kod: kod });
-  const ortak = data as { ad: string; gecerli: boolean } | null;
+  const ortak = data as { ad: string; gecerli: boolean; kategoriler?: string[]; ai?: boolean } | null;
+  // Saç ekimi her zaman açıktır; diğer kategoriler Ayarlar'dan kapatılabilir (eski kurulumda yalnızca saç).
+  const acik = new Set<string>(["sac", ...(ortak?.kategoriler ?? [])]);
+  const kategoriler = KATEGORILER.filter((x) => acik.has(x));
+  const baslangic: Kategori | null = kategoriGecerli(k) && acik.has(k) ? k : null;
   const marka = await markaAdi();
 
   return (
@@ -31,7 +37,7 @@ export default async function BasvuruSayfasi({ params }: { params: Promise<{ kod
       </div>
       <main className="card w-full max-w-[480px] p-6 sm:p-8">
         {ortak?.gecerli ? (
-          <BasvuruFormu kod={kod} ortak={ortak.ad} />
+          <BasvuruAkisi kod={kod} ortak={ortak.ad} kategoriler={kategoriler} ai={!!ortak.ai} baslangic={baslangic} />
         ) : (
           <div className="text-center">
             <SureDolduSimgesi />

@@ -31,6 +31,22 @@ import { Avatar, BosDurum } from "@/components/ui";
 import { GorevKutusu } from "@/components/ana-sayfa/GorevKutusu";
 import { AdayAnaliziDuzenle, DetayMenusu, GorevFormu, GorusmeFormu, NotFormu, YeniSurecDugmesi } from "./Formlar";
 import { cevir } from "@/lib/i18n";
+import { AI_GORSEL_YOLU, AI_UYARISI, DETAY_ALAN_ADI, DETAY_ETIKETI, KATEGORI_ADI, KATEGORI_FOTOLARI, kategoriGecerli, type Kategori } from "@/lib/estetik";
+import { KategoriDuzenle } from "./KategoriDuzenle";
+
+const RIZA_ADI: Record<string, string> = {
+  kvkk_aydinlatma: "KVKK aydınlatma metni",
+  saglik_verisi: "Sağlık verisi açık rızası",
+  ai_isleme: "AI görsel için fotoğraf işleme",
+  yurt_disi_aktarim: "Yurt dışında (AB) saklama",
+  yas_18: "18 yaş beyanı",
+};
+
+function detayDegeri(alan: string, deger: unknown): string {
+  if (Array.isArray(deger)) return deger.map((x) => cevir(DETAY_ETIKETI[alan]?.[String(x)] ?? String(x))).join(", ");
+  if (alan === "ai_gorsel") return cevir("Oluşturuldu (fotoğraflarda)");
+  return cevir(DETAY_ETIKETI[alan]?.[String(deger)] ?? String(deger));
+}
 
 export const generateMetadata = () => ({ title: cevir("Hasta Kartı") });
 
@@ -65,15 +81,16 @@ export default async function MusteriKarti({
   const { data: m } = await supabase.from("musteri_listesi").select("*").eq("id", id).maybeSingle();
   if (!m) notFound();
 
-  const [ek, fotoDosyalari, surecler, asamalar, gorusmeler, notlar, gorevler, randevular, teklifler, tahsilatlar, aktiviteler, asamaGecmisi, etiketler, satiscilar] =
+  const [ek, rizalar, fotoDosyalari, surecler, asamalar, gorusmeler, notlar, gorevler, randevular, teklifler, tahsilatlar, aktiviteler, asamaGecmisi, etiketler, satiscilar] =
     await Promise.all([
       supabase
         .from("musteriler")
         .select(
-          "durum_gerekcesi, sac_dokulme_derecesi, dokulme_suresi_yil, islem_zamani, tercih_edilen_teknik, ulke, dil, tercih_edilen_iletisim, dusunulen_tarih, aciklama, ilk_iletisim_tarihi",
+          "kategori, kategori_detay, saat_dilimi, durum_gerekcesi, sac_dokulme_derecesi, dokulme_suresi_yil, islem_zamani, tercih_edilen_teknik, ulke, dil, tercih_edilen_iletisim, dusunulen_tarih, aciklama, ilk_iletisim_tarihi",
         )
         .eq("id", id)
         .single(),
+      supabase.from("riza_kayitlari").select("tur, metin_surumu, dil, onay_tarihi, geri_alindi").eq("musteri_id", id).order("onay_tarihi"),
       supabase.storage.from(FOTO_KOVASI).list(id, { limit: 10 }),
       supabase.from("satis_panosu").select("id, surec_no, hizmet, asama_id, asama_adi, sira, grup, acik, sorumlu_adi, teklif_tutari, teklif_para_birimi, kayip_nedeni, created_at").eq("musteri_id", id).order("created_at", { ascending: false }),
       supabase.from("satis_asamalari").select("id, ad, sira, grup").eq("aktif", true).order("sira"),
@@ -136,6 +153,9 @@ export default async function MusteriKarti({
   const tahsilatListesi = (tahsilatlar.data ?? []) as { id: string; tarih: string; tutar: number; para_birimi: string; yontem: string; durum: string }[];
   const etiketListesi = ((etiketler.data ?? []) as unknown as { etiketler: { ad: string } | null }[]).map((e) => e.etiketler?.ad).filter(Boolean) as string[];
   const bilgi = ek.data as {
+    kategori: string;
+    kategori_detay: Record<string, unknown> | null;
+    saat_dilimi: string | null;
     durum_gerekcesi: string | null;
     sac_dokulme_derecesi: string | null;
     dokulme_suresi_yil: number | null;
@@ -149,8 +169,15 @@ export default async function MusteriKarti({
     ilk_iletisim_tarihi: string | null;
   } | null;
 
+  const kategori: Kategori = kategoriGecerli(bilgi?.kategori) ? bilgi.kategori : "sac";
+  const sac = kategori === "sac";
+  const detay = bilgi?.kategori_detay ?? {};
+  const rizaListesi = (rizalar.data ?? []) as { tur: string; metin_surumu: string; dil: string | null; onay_tarihi: string; geri_alindi: string | null }[];
+  // Kategoriye göre gösterilecek açılar (+ varsa AI temsili görsel)
+  const fotoAcilari: [string, string][] = sac ? FOTO_ACILARI : [...KATEGORI_FOTOLARI[kategori], [AI_GORSEL_YOLU, "AI temsili görsel"]];
+
   // Aday fotoğrafları: gizli kovadan 1 saatlik imzalı bağlantılar
-  const acilar = FOTO_ACILARI.map(([k]) => k);
+  const acilar = fotoAcilari.map(([k]) => k);
   const fotoYollari = (fotoDosyalari.data ?? []).map((d) => d.name).filter((n) => acilar.includes(n));
   const fotolar: Record<string, string> = {};
   if (fotoYollari.length) {
@@ -334,9 +361,23 @@ export default async function MusteriKarti({
                 <dd>{cevir(bilgi?.ilk_iletisim_tarihi ? tarihSaat(bilgi.ilk_iletisim_tarihi) : "Henüz yok")}</dd>
               </div>
               <div>
+                <dt>{cevir("Hizmet kategorisi")}</dt>
+                <dd className="flex items-center gap-2">
+                  {duzenlenebilir ? <KategoriDuzenle musteriId={id} kategori={kategori} /> : cevir(KATEGORI_ADI[kategori])}
+                </dd>
+              </div>
+              <div>
                 <dt>{cevir("İlgilendiği işlem")}</dt>
                 <dd>{cevir(m.talep ?? "—")}</dd>
               </div>
+              {!sac &&
+                Object.entries(detay).map(([alan, deger]) => (
+                  <div key={alan}>
+                    <dt>{cevir(DETAY_ALAN_ADI[alan] ?? alan)}</dt>
+                    <dd>{cevir(detayDegeri(alan, deger))}</dd>
+                  </div>
+                ))}
+              {sac && (<>
               <div>
                 <dt>{cevir("Saç dökülme derecesi")}</dt>
                 <dd>{cevir(norwoodEtiketi(bilgi?.sac_dokulme_derecesi) ?? "—")}</dd>
@@ -353,10 +394,23 @@ export default async function MusteriKarti({
                 <dt>{cevir("Tercih edilen teknik")}</dt>
                 <dd>{cevir(bilgi?.tercih_edilen_teknik ? (TEKNIK_ADI[bilgi.tercih_edilen_teknik] ?? bilgi.tercih_edilen_teknik) : "—")}</dd>
               </div>
+              </>)}
+              {!sac && (
+                <div>
+                  <dt>{cevir("İşlem zamanı tercihi")}</dt>
+                  <dd>{cevir(bilgi?.islem_zamani ? (ISLEM_ZAMANI[bilgi.islem_zamani] ?? bilgi.islem_zamani) : "—")}</dd>
+                </div>
+              )}
               <div>
                 <dt>{cevir("Ülke")}</dt>
                 <dd>{cevir(bilgi?.ulke ?? "—")}</dd>
               </div>
+              {bilgi?.saat_dilimi && (
+                <div>
+                  <dt>{cevir("Saat dilimi")}</dt>
+                  <dd>{cevir(bilgi.saat_dilimi)}</dd>
+                </div>
+              )}
               <div>
                 <dt>{cevir("İletişim dili")}</dt>
                 <dd>{cevir(bilgi?.dil ?? "—")}</dd>
@@ -376,7 +430,7 @@ export default async function MusteriKarti({
             <div className="mt-4 border-t border-cizgi pt-4">
               <div className="mb-2.5 flex items-center justify-between gap-3">
                 <h3 className="m-0 text-sm font-semibold">{cevir("Fotoğraflar")}</h3>
-                {duzenlenebilir && (
+                {duzenlenebilir && sac && (
                   <AdayAnaliziDuzenle
                     musteriId={id}
                     fotolar={fotolar}
@@ -392,7 +446,7 @@ export default async function MusteriKarti({
                 )}
               </div>
               <div className="grid grid-cols-4 gap-2">
-                {FOTO_ACILARI.map(([aci, ad]) => (
+                {fotoAcilari.filter(([aci]) => aci !== AI_GORSEL_YOLU || fotolar[aci]).map(([aci, ad]) => (
                   <figure key={aci} className="m-0 flex flex-col gap-1">
                     {fotolar[aci] ? (
                       <a href={fotolar[aci]} target="_blank" rel="noreferrer" className="block aspect-square overflow-hidden rounded-[10px] border border-cizgi">
@@ -406,7 +460,25 @@ export default async function MusteriKarti({
                   </figure>
                 ))}
               </div>
+              {fotolar[AI_GORSEL_YOLU] && <p className="m-0 mt-2 text-xs text-soluk">{cevir(AI_UYARISI)}</p>}
             </div>
+            {rizaListesi.length > 0 && (
+              <div className="mt-4 border-t border-cizgi pt-4">
+                <h3 className="m-0 mb-2 text-sm font-semibold">{cevir("Onaylar (KVKK / GDPR)")}</h3>
+                <ul className="m-0 flex list-none flex-col gap-1 p-0 text-xs text-ikincil">
+                  {rizaListesi.map((r) => (
+                    <li key={r.tur} className="flex flex-wrap justify-between gap-2">
+                      <span>{cevir(RIZA_ADI[r.tur] ?? r.tur)}</span>
+                      <span className="text-soluk">
+                        {cevir(tarihSaat(r.onay_tarihi))} · {cevir(r.metin_surumu)}
+                        {cevir(r.dil ? ` · ${r.dil.toUpperCase()}` : "")}
+                        {cevir(r.geri_alindi ? ` · ${cevir("geri alındı")}` : "")}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
           <div className="flex flex-col gap-5">
             <section className="card p-5">
