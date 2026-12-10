@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, Camera, Sparkles, TriangleAlert, X } from "lucide-react";
 import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
-import { BurunCizimi, GogusCizimi } from "@/components/qr/EstetikCizimleri";
+import { BurunCizimi, GogusOnden, GogusYandan } from "@/components/qr/EstetikCizimleri";
 import { basvuruGonder } from "@/lib/eylemler/basvuru";
 import { aiGorselOlustur } from "@/lib/eylemler/aiGorsel";
 import { FOTO_KOVASI, FOTO_TURLERI } from "@/lib/etiketler";
@@ -317,11 +317,21 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
 
       {ad === "sekil" && (
         <section>
-          {baslik("Nasıl bir görünüm istiyorsunuz?", "Çizim yandan görünüşü temsil eder; kesikli çizgi mevcut durumu gösterir.")}
-          <div className="mb-4 grid place-items-center rounded-xl border border-cizgi bg-zemin p-3">
-            <span className="block h-44 w-32">
-              <GogusCizimi sekil={d.sekil} boyut={d.islem === "kucultme" ? "dogal" : d.boyut} />
-            </span>
+          {baslik("Nasıl bir görünüm istiyorsunuz?", "Solda önden, sağda yandan görünüş. Kesikli çizgi mevcut durumu gösterir.")}
+          <div className="mb-4 grid grid-cols-2 gap-2.5 rounded-xl border border-cizgi bg-zemin p-3">
+            {(
+              [
+                ["Önden", GogusOnden],
+                ["Yandan", GogusYandan],
+              ] as const
+            ).map(([etiket, Cizim]) => (
+              <figure key={etiket} className="m-0 flex flex-col items-center gap-1">
+                <span className="block h-44 w-full max-w-40">
+                  <Cizim sekil={d.sekil || "yuvarlak"} boyut={d.boyut || "orta"} islem={d.islem} />
+                </span>
+                <figcaption className="text-xs font-semibold text-soluk">{cevir(etiket)}</figcaption>
+              </figure>
+            ))}
           </div>
           <p className="lbl m-0 mb-1.5">{cevir("Şekil")}</p>
           <div className="mb-4 grid grid-cols-2 gap-2">
