@@ -1,5 +1,5 @@
 /**
- * Burun profili ve göğüs şekli/boyutu için sade, özgün SVG çizimleri (yandan görünüş).
+ * Burun profili (yandan) ve göğüs şekli/boyutu (önden ve yandan) için sade, özgün SVG çizimleri.
  * Gerçek kişi fotoğrafı içermez; yalnızca tercih seçmeyi kolaylaştıran temsili çizgilerdir.
  */
 
@@ -32,25 +32,95 @@ export function BurunCizimi({ profil, vurgulu = false }: { profil: string; vurgu
   );
 }
 
-const PROJEKSIYON: Record<string, number> = { mevcut: 5, dogal: 9, orta: 13, dolgun: 17 };
+const PROJEKSIYON: Record<string, number> = { kucuk: 5, dogal: 9, orta: 13, dolgun: 17, buyuk: 20 };
+const AREOLA = "#C99A83";
+const MEVCUT = "#6B5444";
 
-function gogusYolu(sekil: string, boyut: string) {
+type GogusDurumu = { sekil: string; p: number; sarkik: boolean };
+
+/** Seçilen işleme göre "mevcut" (kesikli) ve "hedef" (dolu) durumlar */
+function gogusDurumlari(islem: string, sekil: string, boyut: string): { mevcut: GogusDurumu; hedef: GogusDurumu } {
   const p = PROJEKSIYON[boyut] ?? PROJEKSIYON.orta;
-  const x = 40;
-  // Yuvarlak: üst kısım dolgun; damla: dolgunluk alt kısımda
-  const [a1, b1, a2, b2] = sekil === "damla" ? [0.35, 36, 1.55, 58] : [1.05, 30, 1.3, 54];
-  return `M${x} 18 L${x} 28 C${x + p * a1} ${b1} ${x + p * a2} ${b2} ${x} 61 Q${x - 1.5} 70 ${x - 1} 82`;
+  switch (islem) {
+    case "diklestirme":
+      return { mevcut: { sekil: "damla", p: 11, sarkik: true }, hedef: { sekil, p: 11, sarkik: false } };
+    case "kucultme":
+      return { mevcut: { sekil: "damla", p: PROJEKSIYON.buyuk, sarkik: true }, hedef: { sekil, p: PROJEKSIYON.dogal, sarkik: false } };
+    case "buyutme_diklestirme":
+      return { mevcut: { sekil: "damla", p: PROJEKSIYON.kucuk + 2, sarkik: true }, hedef: { sekil, p, sarkik: false } };
+    default:
+      return { mevcut: { sekil: "yuvarlak", p: PROJEKSIYON.kucuk, sarkik: false }, hedef: { sekil, p, sarkik: false } };
+  }
 }
 
-/** Göğüs: yandan görünüş, seçilen şekil ve boyut; kesikli çizgi mevcut durumu temsil eder. */
-export function GogusCizimi({ sekil, boyut, mevcut = true }: { sekil: string; boyut: string; mevcut?: boolean }) {
-  // Gövde: sırt, omuz, göğüs (seçilen eğri), bel
-  const govde = `M23 84 Q19.5 52 22.5 18 Q31 13 40 18 ${gogusYolu(sekil, boyut).replace(/^M40 18 /, "")} Z`;
+/** Önden tek göğüs: alt kıvrım (belirgin) + üst kutup (hafif) */
+function ondenYol(cx: number, yon: 1 | -1, g: GogusDurumu) {
+  const w = 8.5 + g.p * 0.3;
+  const h = 5 + g.p * 0.75;
+  const x = cx + (g.sarkik ? yon * 1.5 : 0);
+  const y = 33 + (g.sarkik ? 7 : 0);
+  const ust = g.sekil === "damla" ? 0.05 : 0.35;
+  const alt = g.sekil === "damla" ? 1.35 : 1.2;
+  const ic = x - yon * w * 0.9;
+  const dis = x + yon * w;
+  // iç üstten aşağı, alttan dış yana ve koltuk altına doğru yükselen çizgi
+  const kivrim = `M${ic} ${y + h * 0.45} C${ic - yon * 1.2} ${y + h * alt} ${dis} ${y + h * alt} ${dis} ${y} Q${dis + yon * 0.4} ${y - h * 0.15} ${dis - yon * 0.6} ${y - h * 0.3}`;
+  return {
+    kivrim,
+    sekil: `${kivrim} Q${x} ${y - h * (0.35 + ust)} ${ic} ${y + h * 0.45} Z`,
+    areola: { x: x + yon * 1.2, y: y + h * (g.sekil === "damla" ? 0.62 : 0.5) + (g.sarkik ? 1.5 : 0) },
+  };
+}
+
+/** Yandan tek göğüs: göğüs duvarından (x=48) dışa doğru profil */
+function yandanYol(g: GogusDurumu) {
+  const x = 48;
+  const dy = g.sarkik ? 6 : 0;
+  const [a1, b1, a2, b2] = g.sekil === "damla" ? [0.3, 34, 1.5, 55] : [1.0, 30, 1.3, 52];
+  const s1 = g.sarkik ? a1 * 0.6 : a1;
+  return `M${x} 25 C${x + g.p * s1} ${b1 + dy} ${x + g.p * a2} ${b2 + dy} ${x} ${60 + dy * 0.8}`;
+}
+
+/** Göğüs, önden görünüş: iki göğüs, omuzlar ve köprücük kemikleri */
+export function GogusOnden({ sekil, boyut, islem }: { sekil: string; boyut: string; islem: string }) {
+  const { mevcut, hedef } = gogusDurumlari(islem, sekil, boyut);
+  const govde =
+    "M43 0 L42.5 9 Q28 11 16 16 Q12 19 13 30 L16 52 Q20 66 24 92 L76 92 Q80 66 84 52 L87 30 Q88 19 84 16 Q72 11 57.5 9 L57 0 Z";
   return (
-    <svg viewBox="16 10 46 78" className="h-full w-full" aria-hidden="true">
+    <svg viewBox="8 0 84 92" className="h-full w-full" aria-hidden="true">
       <path d={govde} fill={TEN} stroke={CIZGI} strokeWidth="0.9" strokeLinejoin="round" />
-      {mevcut && <path d={gogusYolu("yuvarlak", "mevcut")} fill="none" stroke="#6B5444" strokeWidth="0.8" strokeDasharray="1.6 1.4" opacity="0.75" />}
-      <path d={gogusYolu(sekil, boyut)} fill="none" stroke="#0F1E3D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+      {/* koltuk altı ve köprücük kemikleri */}
+      <path d="M20 24 Q21 36 22 47 M80 24 Q79 36 78 47" fill="none" stroke={CIZGI} strokeWidth="0.7" strokeLinecap="round" />
+      <path d="M46.5 14 Q38 15 28 17.5 M53.5 14 Q62 15 72 17.5" fill="none" stroke={CIZGI} strokeWidth="0.7" strokeLinecap="round" />
+      {([[34, -1], [66, 1]] as [number, 1 | -1][]).map(([cx, yon]) => {
+        const m = ondenYol(cx, yon, mevcut);
+        const h = ondenYol(cx, yon, hedef);
+        return (
+          <g key={cx}>
+            <path d={h.sekil} fill="#EBC9AC" stroke="none" />
+            <path d={h.kivrim} fill="none" stroke="#0F1E3D" strokeWidth="1.2" strokeLinecap="round" />
+            <circle cx={h.areola.x} cy={h.areola.y} r="1.7" fill={AREOLA} />
+            <path d={m.kivrim} fill="none" stroke={MEVCUT} strokeWidth="0.7" strokeDasharray="1.6 1.4" opacity="0.85" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** Göğüs, yandan görünüş: boyun, sırt, kol ve tek göğüs profili */
+export function GogusYandan({ sekil, boyut, islem }: { sekil: string; boyut: string; islem: string }) {
+  const { mevcut, hedef } = gogusDurumlari(islem, sekil, boyut);
+  const govde = "M34 0 L33 11 Q28 14 27.5 22 Q26 40 28 56 Q29.5 74 28 92 L48 92 Q48.5 82 47 74 Q46 66 48 60 L48 25 Q46 17 43 13.5 Q41.5 11 41.5 0 Z";
+  const kol = "M28.5 16 Q25.5 30 28 44 Q30 56 34.5 64 Q37.5 66 40 63.5 Q38.5 52 38.5 40 Q39 26 37 17 Q33 13 28.5 16 Z";
+  const h = yandanYol(hedef);
+  return (
+    <svg viewBox="18 0 60 92" className="h-full w-full" aria-hidden="true">
+      <path d={govde} fill={TEN} stroke={CIZGI} strokeWidth="0.9" strokeLinejoin="round" />
+      <path d={kol} fill="#EDCFB5" stroke={CIZGI} strokeWidth="0.8" strokeLinejoin="round" />
+      <path d={`${h} Z`} fill="#EBC9AC" stroke="none" />
+      <path d={h} fill="none" stroke="#0F1E3D" strokeWidth="1.2" strokeLinecap="round" />
+      <path d={yandanYol(mevcut)} fill="none" stroke={MEVCUT} strokeWidth="0.7" strokeDasharray="1.6 1.4" opacity="0.8" />
     </svg>
   );
 }
