@@ -30,7 +30,7 @@ export function BasvuruAkisi({ kod, ortak, kategoriler, ai, baslangic }: { kod: 
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-altin-metin">{cevir("{0} yönlendirmesi · Ücretsiz ön değerlendirme", ortak)}</p>
+        <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-altin-metin">{cevir("Ücretsiz ön değerlendirme · {0} iş birliğiyle", ortak)}</p>
         <h2 className="h-baslik m-0 text-xl font-extrabold leading-tight">{cevir("Hangi işlemle ilgileniyorsunuz?")}</h2>
         <p className="m-0 mt-1 text-sm text-soluk">{cevir("Birkaç kısa soruyu yanıtlayın, uzman ekibimiz sizi arasın.")}</p>
       </div>

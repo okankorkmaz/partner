@@ -162,7 +162,7 @@ export function BasvuruFormu({ kod, ortak, geri }: { kod: string; ortak: string;
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-altin-metin">{cevir("{0} yönlendirmesi · Ücretsiz saç analizi", ortak)}</p>
+        <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-altin-metin">{cevir("Ücretsiz saç analizi · {0} iş birliğiyle", ortak)}</p>
         <div className="flex items-center justify-between gap-3 text-xs text-soluk">
           <span>
             {cevir("Adım {0} / {1} · {2}", adim + 1, ADIMLAR.length, ADIMLAR[adim])}
@@ -206,7 +206,7 @@ export function BasvuruFormu({ kod, ortak, geri }: { kod: string; ortak: string;
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/sac/${f.cinsiyet === "kadin" ? "ludwig" : "norwood"}-${d}.webp`} alt="" loading="lazy" className="h-full w-full object-cover" />
                   </span>
-                  <span className="text-sm font-semibold">{cevir(f.cinsiyet === "kadin" ? `Evre ${d}` : `Norwood ${d}`)}</span>
+                  <span className="text-sm font-semibold">{cevir("Evre {0}", d)}</span>
                   <span className="text-center text-xs leading-snug text-soluk">{cevir(f.cinsiyet === "kadin" ? LUDWIG_ACIKLAMA[d] : NORWOOD_ACIKLAMA[d])}</span>
                 </Secenek>
               );

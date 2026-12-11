@@ -257,7 +257,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-altin-metin">{cevir("{0} yönlendirmesi · {1}", ortak, cevir(KATEGORI_AFIS[kategori]))}</p>
+        <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-altin-metin">{cevir("{0} · {1} iş birliğiyle", cevir(KATEGORI_AFIS[kategori]), ortak)}</p>
         <div className="flex items-center justify-between gap-3 text-xs text-soluk">
           <span>{cevir("Adım {0} / {1} · {2}", adim + 1, liste.length, cevir(ADIM_BASLIGI[ad]))}</span>
           {(adim > 0 || geri) && (
