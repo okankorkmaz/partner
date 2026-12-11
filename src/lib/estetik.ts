@@ -114,6 +114,24 @@ export const SECENEKLER = {
   hastaliklar: ["diyabet", "hipertansiyon", "uyku_apnesi", "reflu", "eklem", "yok"],
 } as const;
 
+/** Göğüs estetiği: işlem + hedef görünüm kartları (QR formunda tek adımda seçilir) */
+export const GOGUS_SECIMLERI = [
+  { grup: "buyutme", baslik: "Büyütme / Doğal form / Damla (anatomik)", islem: "buyutme", sekil: "damla", boyut: "dogal" },
+  { grup: "buyutme", baslik: "Büyütme / Belirgin dolgunluk / Yuvarlak", islem: "buyutme", sekil: "yuvarlak", boyut: "dolgun" },
+  { grup: "diklestirme", baslik: "Dikleştirme / Doğal toparlama", islem: "diklestirme", sekil: "damla", boyut: "dogal" },
+  { grup: "diklestirme", baslik: "Dikleştirme / Dolgun ve dik", islem: "diklestirme", sekil: "yuvarlak", boyut: "orta" },
+  { grup: "buyutme_diklestirme", baslik: "Büyütme + dikleştirme / Doğal hatlar", islem: "buyutme_diklestirme", sekil: "damla", boyut: "dogal" },
+  { grup: "buyutme_diklestirme", baslik: "Büyütme + dikleştirme / Dolgun hatlar", islem: "buyutme_diklestirme", sekil: "yuvarlak", boyut: "dolgun" },
+  { grup: "kucultme", baslik: "Küçültme / Doğal oran", islem: "kucultme", sekil: "damla", boyut: "dogal" },
+  { grup: "kucultme", baslik: "Küçültme + toparlama", islem: "kucultme", sekil: "yuvarlak", boyut: "orta" },
+] as const;
+export const GOGUS_GRUBU: Record<string, string> = {
+  buyutme: "Büyütme (hacim artırma)",
+  diklestirme: "Dikleştirme (toparlama)",
+  buyutme_diklestirme: "Büyütme + dikleştirme (kombine)",
+  kucultme: "Küçültme (hafifletme ve form)",
+};
+
 /** Kategoriye göre istenen fotoğraf açıları (depo yolu: <hasta_id>/<aci>) */
 export const KATEGORI_FOTOLARI: Record<Kategori, [string, string][]> = {
   sac: [
