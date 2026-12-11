@@ -2573,4 +2573,6 @@ export const ITALYANCA: Record<string, string> = {
   "Dikleştirme (toparlama)": "Mastopessi (rimodellamento)",
   "Büyütme + dikleştirme (kombine)": "Aumento + mastopessi (combinato)",
   "Küçültme (hafifletme ve form)": "Riduzione (alleggerimento e forma)",
+  "Muayenede doktorunuzla birlikte detaylandırılacaktır.": "I dettagli saranno definiti con il medico durante la visita.",
+  "Görseller yalnızca tercihinizi anlatmanıza yardımcı olur. Uygun implant ve teknik muayenede belirlenir.": "Le immagini servono solo a esprimere la tua preferenza. La protesi e la tecnica adatte vengono stabilite durante la visita.",
 };
