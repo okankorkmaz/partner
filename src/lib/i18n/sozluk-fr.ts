@@ -2575,4 +2575,7 @@ export const FRANSIZCA: Record<string, string> = {
   "Küçültme (hafifletme ve form)": "Réduction (allègement et forme)",
   "Muayenede doktorunuzla birlikte detaylandırılacaktır.": "Les détails seront définis avec votre médecin lors de la consultation.",
   "Görseller yalnızca tercihinizi anlatmanıza yardımcı olur. Uygun implant ve teknik muayenede belirlenir.": "Les images servent uniquement à exprimer votre préférence. L'implant et la technique adaptés sont déterminés lors de la consultation.",
+  "Ücretsiz saç analizi · {0} iş birliğiyle": "Analyse capillaire gratuite · en partenariat avec {0}",
+  "Ücretsiz ön değerlendirme · {0} iş birliğiyle": "Pré-évaluation gratuite · en partenariat avec {0}",
+  "{0} · {1} iş birliğiyle": "{0} · en partenariat avec {1}",
 };
