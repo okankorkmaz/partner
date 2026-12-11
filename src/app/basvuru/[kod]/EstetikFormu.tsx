@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, Camera, Sparkles, TriangleAlert, X } from "lucide-react";
 import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
-import { BurunCizimi } from "@/components/qr/EstetikCizimleri";
 import { basvuruGonder } from "@/lib/eylemler/basvuru";
 import { aiGorselOlustur } from "@/lib/eylemler/aiGorsel";
 import { FOTO_KOVASI, FOTO_TURLERI } from "@/lib/etiketler";
@@ -96,6 +95,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
   const [adim, setAdim] = useState(0);
   const [d, setD] = useState<Record<string, string>>({});
   const [hastaliklar, setHastaliklar] = useState<string[]>([]);
+  const [cinsiyet, setCinsiyet] = useState<"" | "kadin" | "erkek">("");
   const [f, setF] = useState({ zaman: "", ad_soyad: "", telefon: "", not: "", web_sitesi: "" });
   const [fotolar, setFotolar] = useState<Partial<Record<string, File>>>({});
   const [fotoHata, setFotoHata] = useState("");
@@ -181,7 +181,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
         not: f.not,
         zaman: f.zaman,
         talep: "",
-        cinsiyet: "",
+        cinsiyet: kategori === "burun" ? cinsiyet : "",
         derece: "",
         sure: "",
         kvkk: onay.kvkk,
@@ -292,18 +292,34 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
       {ad === "profil" && (
         <section>
           {baslik("Hangi burun profilini beğeniyorsunuz?", "Size en yakın görünen modeli seçin. Doktorunuz yüz oranlarınıza en uygun sonucu muayenede değerlendirir.")}
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {SECENEKLER.burunProfil.map((p) => (
-              <Secenek key={p} secili={d.profil === p} onClick={() => sec("profil", p, false)} className="flex flex-col items-center gap-1 p-2.5 pb-3">
-                <span className="block h-28 w-24">
-                  <BurunCizimi profil={p} vurgulu={d.profil === p} />
-                </span>
-                <span className="text-sm font-semibold">{cevir(DETAY_ETIKETI.profil[p])}</span>
+          <p className="m-0 mb-2 text-sm font-semibold text-lacivert-900">{cevir("Cinsiyetiniz nedir?")}</p>
+          <div className="mb-4 grid grid-cols-2 gap-2.5">
+            {(
+              [
+                ["kadin", "Kadın"],
+                ["erkek", "Erkek"],
+              ] as const
+            ).map(([k, etiket]) => (
+              <Secenek key={k} secili={cinsiyet === k} onClick={() => setCinsiyet(k)} className="px-4 py-3 text-center font-semibold">
+                {cevir(etiket)}
               </Secenek>
             ))}
           </div>
+          {cinsiyet && (
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {SECENEKLER.burunProfil.map((p) => (
+                <Secenek key={p} secili={d.profil === p} onClick={() => sec("profil", p, false)} className="flex flex-col items-stretch gap-1.5 p-2 pb-2.5">
+                  <span className="block aspect-[416/356] w-full overflow-hidden rounded-lg bg-[#F3F1EE]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/burun/${cinsiyet}-${p}.webp`} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  </span>
+                  <span className="text-center text-sm font-semibold">{cevir(DETAY_ETIKETI.profil[p])}</span>
+                </Secenek>
+              ))}
+            </div>
+          )}
           {evetHayir("onceki_ameliyat", "Daha önce burun ameliyatı oldunuz mu?")}
-          {devam("Devam", !d.profil)}
+          {devam("Devam", !d.profil || !cinsiyet)}
         </section>
       )}
 
