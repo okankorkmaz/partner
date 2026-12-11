@@ -2573,4 +2573,6 @@ export const FRANSIZCA: Record<string, string> = {
   "Dikleştirme (toparlama)": "Lifting (remodelage)",
   "Büyütme + dikleştirme (kombine)": "Augmentation + lifting (combiné)",
   "Küçültme (hafifletme ve form)": "Réduction (allègement et forme)",
+  "Muayenede doktorunuzla birlikte detaylandırılacaktır.": "Les détails seront définis avec votre médecin lors de la consultation.",
+  "Görseller yalnızca tercihinizi anlatmanıza yardımcı olur. Uygun implant ve teknik muayenede belirlenir.": "Les images servent uniquement à exprimer votre préférence. L'implant et la technique adaptés sont déterminés lors de la consultation.",
 };

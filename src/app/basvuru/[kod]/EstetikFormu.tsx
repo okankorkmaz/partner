@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, Camera, Sparkles, TriangleAlert, X } from "lucide-react";
 import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
-import { BurunCizimi, GogusOnden, GogusYandan } from "@/components/qr/EstetikCizimleri";
+import { BurunCizimi } from "@/components/qr/EstetikCizimleri";
 import { basvuruGonder } from "@/lib/eylemler/basvuru";
 import { aiGorselOlustur } from "@/lib/eylemler/aiGorsel";
 import { FOTO_KOVASI, FOTO_TURLERI } from "@/lib/etiketler";
@@ -309,7 +309,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
 
       {ad === "secim" && (
         <section>
-          {baslik("Hedefinize ve istediğiniz görünüme en yakın seçeneği belirleyin", "Muayenede doktorunuzla birlikte detaylandırılacaktır. Kesikli çizgi mevcut durumu temsil eder.")}
+          {baslik("Hedefinize ve istediğiniz görünüme en yakın seçeneği belirleyin", "Muayenede doktorunuzla birlikte detaylandırılacaktır.")}
           {Object.entries(GOGUS_GRUBU).map(([grup, grupAdi]) => (
             <div key={grup} className="mb-4">
               <p className="m-0 mb-2 text-sm font-extrabold uppercase tracking-wide text-lacivert-900">{cevir(grupAdi)}</p>
@@ -332,13 +332,19 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
                       <span className="grid grid-cols-[1.45fr_1fr] gap-1.5">
                         {(
                           [
-                            ["Önden görünüm", GogusOnden],
-                            ["Yandan görünüm", GogusYandan],
+                            ["Önden görünüm", "onden"],
+                            ["Yandan görünüm", "yandan"],
                           ] as const
-                        ).map(([etiket, Cizim]) => (
+                        ).map(([etiket, yon]) => (
                           <span key={etiket} className="flex flex-col items-center gap-0.5">
-                            <span className="block h-28 w-full rounded-lg bg-[#F6EFE4] sm:h-32">
-                              <Cizim sekil={x.sekil} boyut={x.boyut} islem={x.islem} />
+                            <span className="block h-28 w-full overflow-hidden rounded-lg bg-[#FDF8EA] sm:h-32">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={`/gogus/${yon}-${x.islem}-${x.sekil}.webp`}
+                                alt=""
+                                loading="lazy"
+                                className="h-full w-full object-contain"
+                              />
                             </span>
                             <span className="text-[11px] text-soluk">{cevir(etiket)}</span>
                           </span>
@@ -351,7 +357,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
             </div>
           ))}
           {evetHayir("onceki_ameliyat", "Daha önce göğüs ameliyatı oldunuz mu?")}
-          <p className="m-0 mt-3 text-xs text-soluk">{cevir("Çizimler yalnızca tercihinizi anlatmanıza yardımcı olur. Uygun implant ve teknik muayenede belirlenir.")}</p>
+          <p className="m-0 mt-3 text-xs text-soluk">{cevir("Görseller yalnızca tercihinizi anlatmanıza yardımcı olur. Uygun implant ve teknik muayenede belirlenir.")}</p>
           {devam("Devam", !d.islem)}
         </section>
       )}

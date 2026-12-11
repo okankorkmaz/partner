@@ -2575,4 +2575,6 @@ export const INGILIZCE: Record<string, string> = {
   "Dikleştirme (toparlama)": "Lift (reshaping)",
   "Büyütme + dikleştirme (kombine)": "Augmentation + lift (combined)",
   "Küçültme (hafifletme ve form)": "Reduction (lighter and reshaped)",
+  "Muayenede doktorunuzla birlikte detaylandırılacaktır.": "Your doctor will go through the details with you at the consultation.",
+  "Görseller yalnızca tercihinizi anlatmanıza yardımcı olur. Uygun implant ve teknik muayenede belirlenir.": "The images only help you express your preference. The right implant and technique are decided at the consultation.",
 };
