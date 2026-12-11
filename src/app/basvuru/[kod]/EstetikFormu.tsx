@@ -17,6 +17,8 @@ import {
   KATEGORI_FOTOLARI,
   SECENEKLER,
   type Kategori,
+  GOGUS_GRUBU,
+  GOGUS_SECIMLERI,
 } from "@/lib/estetik";
 import { supabaseTarayici } from "@/lib/supabase/tarayici";
 import { cevir } from "@/lib/i18n";
@@ -29,11 +31,11 @@ const ZAMANLAR: [string, string][] = [
   ["bilgi", "Sadece bilgi almak istiyorum"],
 ];
 
-type AdimAdi = "islem" | "profil" | "sekil" | "tedavi" | "sayi" | "olcu" | "saglik" | "foto" | "ai" | "zaman" | "iletisim";
+type AdimAdi = "islem" | "profil" | "secim" | "tedavi" | "sayi" | "olcu" | "saglik" | "foto" | "ai" | "zaman" | "iletisim";
 const ADIM_BASLIGI: Record<AdimAdi, string> = {
   islem: "İşlem",
   profil: "Burun profili",
-  sekil: "Şekil ve boyut",
+  secim: "Amacınız ve beklentiniz",
   tedavi: "Tedavi",
   sayi: "Diş sayısı",
   olcu: "Boy ve kilo",
@@ -49,7 +51,7 @@ function adimlar(k: Kategori, ai: boolean): AdimAdi[] {
     case "burun":
       return ["islem", "profil", "foto", ...(ai ? (["ai"] as AdimAdi[]) : []), "zaman", "iletisim"];
     case "gogus":
-      return ["islem", "sekil", "foto", "zaman", "iletisim"];
+      return ["secim", "foto", "zaman", "iletisim"];
     case "dis":
       return ["tedavi", "sayi", "foto", "zaman", "iletisim"];
     default:
@@ -92,7 +94,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
   const aiAcik = ai && AI_KATEGORILERI.includes(kategori);
   const liste = useMemo(() => adimlar(kategori, aiAcik), [kategori, aiAcik]);
   const [adim, setAdim] = useState(0);
-  const [d, setD] = useState<Record<string, string>>({ sekil: "yuvarlak", boyut: "orta" });
+  const [d, setD] = useState<Record<string, string>>({});
   const [hastaliklar, setHastaliklar] = useState<string[]>([]);
   const [f, setF] = useState({ zaman: "", ad_soyad: "", telefon: "", not: "", web_sitesi: "" });
   const [fotolar, setFotolar] = useState<Partial<Record<string, File>>>({});
@@ -164,8 +166,6 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
       if (kategori === "obezite") detay.hastaliklar = hastaliklar;
       if (kategori !== "gogus") {
         delete detay.sekil;
-        delete detay.boyut;
-      } else if (d.islem === "kucultme" || d.islem === "diklestirme") {
         delete detay.boyut;
       }
       const rizalar = ["saglik_verisi", "yurt_disi_aktarim", "yas_18", ...(aiGorsel && onay.ai ? ["ai_isleme"] : [])];
@@ -280,14 +280,6 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
           {devam("Devam", !d.islem)}
         </section>
       )}
-      {ad === "islem" && kategori === "gogus" && (
-        <section>
-          {baslik("Hangi işlemle ilgileniyorsunuz?")}
-          {liste1("islem", SECENEKLER.gogusIslem, false)}
-          {evetHayir("onceki_ameliyat", "Daha önce göğüs ameliyatı oldunuz mu?")}
-          {devam("Devam", !d.islem)}
-        </section>
-      )}
       {ad === "islem" && kategori === "obezite" && (
         <section>
           {baslik("Hangi işlemi düşünüyorsunuz?", "Emin değilseniz doktorumuz size en uygun yöntemi önerecektir.")}
@@ -315,46 +307,52 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
         </section>
       )}
 
-      {ad === "sekil" && (
+      {ad === "secim" && (
         <section>
-          {baslik("Nasıl bir görünüm istiyorsunuz?", "Solda önden, sağda yandan görünüş. Kesikli çizgi mevcut durumu gösterir.")}
-          <div className="mb-4 grid grid-cols-2 gap-2.5 rounded-xl border border-cizgi bg-zemin p-3">
-            {(
-              [
-                ["Önden", GogusOnden],
-                ["Yandan", GogusYandan],
-              ] as const
-            ).map(([etiket, Cizim]) => (
-              <figure key={etiket} className="m-0 flex flex-col items-center gap-1">
-                <span className="block h-44 w-full max-w-40">
-                  <Cizim sekil={d.sekil || "yuvarlak"} boyut={d.boyut || "orta"} islem={d.islem} />
-                </span>
-                <figcaption className="text-xs font-semibold text-soluk">{cevir(etiket)}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <p className="lbl m-0 mb-1.5">{cevir("Şekil")}</p>
-          <div className="mb-4 grid grid-cols-2 gap-2">
-            {SECENEKLER.gogusSekil.map((k) => (
-              <Secenek key={k} secili={d.sekil === k} onClick={() => sec("sekil", k, false)} className="px-7 py-2.5 text-center">
-                <span className="text-sm font-semibold">{cevir(DETAY_ETIKETI.sekil[k])}</span>
-              </Secenek>
-            ))}
-          </div>
-          {d.islem !== "kucultme" && d.islem !== "diklestirme" && (
-            <>
-              <p className="lbl m-0 mb-1.5">{cevir("Boyut")}</p>
-              <div className="grid grid-cols-3 gap-2">
-                {SECENEKLER.gogusBoyut.map((k) => (
-                  <Secenek key={k} secili={d.boyut === k} onClick={() => sec("boyut", k, false)} className="px-7 py-2.5 text-center">
-                    <span className="text-sm font-semibold">{cevir(DETAY_ETIKETI.boyut[k])}</span>
-                  </Secenek>
-                ))}
+          {baslik("Hedefinize ve istediğiniz görünüme en yakın seçeneği belirleyin", "Muayenede doktorunuzla birlikte detaylandırılacaktır. Kesikli çizgi mevcut durumu temsil eder.")}
+          {Object.entries(GOGUS_GRUBU).map(([grup, grupAdi]) => (
+            <div key={grup} className="mb-4">
+              <p className="m-0 mb-2 text-sm font-extrabold uppercase tracking-wide text-lacivert-900">{cevir(grupAdi)}</p>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {GOGUS_SECIMLERI.filter((x) => x.grup === grup).map((x) => {
+                  const secili = d.islem === x.islem && d.sekil === x.sekil && d.boyut === x.boyut;
+                  return (
+                    <Secenek
+                      key={x.baslik}
+                      secili={secili}
+                      onClick={() => setD((o) => ({ ...o, islem: x.islem, sekil: x.sekil, boyut: x.boyut }))}
+                      className="flex flex-col gap-2 p-3 text-left"
+                    >
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="text-sm font-bold leading-snug">{cevir(x.baslik)}</span>
+                        <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${secili ? "bg-lacivert-900 text-white" : "bg-zemin text-lacivert-900"}`}>
+                          {cevir(secili ? "Seçildi" : "Seç")}
+                        </span>
+                      </span>
+                      <span className="grid grid-cols-[1.45fr_1fr] gap-1.5">
+                        {(
+                          [
+                            ["Önden görünüm", GogusOnden],
+                            ["Yandan görünüm", GogusYandan],
+                          ] as const
+                        ).map(([etiket, Cizim]) => (
+                          <span key={etiket} className="flex flex-col items-center gap-0.5">
+                            <span className="block h-28 w-full sm:h-32">
+                              <Cizim sekil={x.sekil} boyut={x.boyut} islem={x.islem} />
+                            </span>
+                            <span className="text-[11px] text-soluk">{cevir(etiket)}</span>
+                          </span>
+                        ))}
+                      </span>
+                    </Secenek>
+                  );
+                })}
               </div>
-            </>
-          )}
+            </div>
+          ))}
+          {evetHayir("onceki_ameliyat", "Daha önce göğüs ameliyatı oldunuz mu?")}
           <p className="m-0 mt-3 text-xs text-soluk">{cevir("Çizimler yalnızca tercihinizi anlatmanıza yardımcı olur. Uygun implant ve teknik muayenede belirlenir.")}</p>
-          {devam()}
+          {devam("Devam", !d.islem)}
         </section>
       )}
 

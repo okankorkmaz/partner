@@ -44,7 +44,7 @@ function gogusDurumlari(islem: string, sekil: string, boyut: string): { mevcut: 
   const p = PROJEKSIYON[boyut] ?? PROJEKSIYON.orta;
   switch (islem) {
     case "diklestirme":
-      return { mevcut: { sekil: "damla", p: 11, sarkik: true }, hedef: { sekil, p: 11, sarkik: false } };
+      return { mevcut: { sekil: "damla", p: Math.max(p - 2, 9), sarkik: true }, hedef: { sekil, p, sarkik: false } };
     case "kucultme":
       return { mevcut: { sekil: "damla", p: PROJEKSIYON.buyuk, sarkik: true }, hedef: { sekil, p: PROJEKSIYON.dogal, sarkik: false } };
     case "buyutme_diklestirme":
@@ -56,8 +56,8 @@ function gogusDurumlari(islem: string, sekil: string, boyut: string): { mevcut: 
 
 /** Önden tek göğüs: alt kıvrım (belirgin) + üst kutup (yukarı doğru tene karışır) */
 function ondenYol(cx: number, yon: 1 | -1, g: GogusDurumu) {
-  const w = 7.5 + g.p * 0.35;
-  const h = 6 + g.p * 0.75;
+  const w = 8 + g.p * 0.4;
+  const h = 7 + g.p * 0.8;
   const x = cx + (g.sarkik ? yon * 1.5 : 0);
   const y = 43 + (g.sarkik ? 7 : 0);
   const ust = g.sekil === "damla" ? 0.05 : 0.35;
@@ -145,6 +145,13 @@ function TenTanimlari({ k }: { k: string }) {
         <stop offset=".2" stopColor="#fff" stopOpacity="0" />
         <stop offset=".62" stopColor="#fff" stopOpacity="1" />
       </linearGradient>
+      <linearGradient id={`${k}solma`} x1="0" x2="0" y1="0" y2="1">
+        <stop offset=".8" stopColor="#fff" stopOpacity="1" />
+        <stop offset="1" stopColor="#fff" stopOpacity="0" />
+      </linearGradient>
+      <mask id={`${k}alttan`} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="80">
+        <rect x="0" y="6" width="100" height="68" fill={`url(#${k}solma)`} />
+      </mask>
       <mask id={`${k}ust`} maskContentUnits="userSpaceOnUse">
         <rect x="0" y="28" width="100" height="44" fill={`url(#${k}maske)`} />
       </mask>
@@ -167,10 +174,11 @@ export function GogusOnden({ sekil, boyut, islem }: { sekil: string; boyut: stri
   const { mevcut, hedef } = gogusDurumlari(islem, sekil, boyut);
   const sol = ondenYol(36, -1, hedef);
   const sag = ondenYol(64, 1, hedef);
-  const yari = (hedef.p * 0.75 + 6) * 0.35;
+  const yari = (hedef.p * 0.8 + 7) * 0.35;
   return (
-    <svg viewBox="4 -2 92 114" className="h-full w-full" aria-hidden="true">
+    <svg viewBox="8 6 84 68" className="h-full w-full" aria-hidden="true">
       <TenTanimlari k={k} />
+      <g mask={`url(#${k}alttan)`}>
       <clipPath id={`${k}govde`}>
         <path d={ON_SILUET} />
       </clipPath>
@@ -212,15 +220,16 @@ export function GogusOnden({ sekil, boyut, islem }: { sekil: string; boyut: stri
               <path d={h.sekil} fill={`url(#${k}alt)`} />
               <ellipse cx={cx - yon * 2.5} cy={43 + (hedef.sarkik ? 7 : 0)} rx="4" ry="3" fill="#FFF6EE" opacity=".45" filter={`url(#${k}cokyumusak)`} />
             </g>
-            <path d={h.kivrim} stroke="#B07F5E" strokeWidth=".55" fill="none" opacity=".75" />
-            <circle cx={h.areola.x + yon * 0.4} cy={h.areola.y} r="2.7" fill={`url(#${k}areola)`} />
-            <circle cx={h.areola.x + yon * 0.4} cy={h.areola.y} r=".85" fill="#A86C5A" opacity=".85" />
+            <path d={h.kivrim} stroke="#A8775A" strokeWidth=".8" fill="none" opacity=".35" filter={`url(#${k}ince)`} />
+            <circle cx={h.areola.x + yon * 0.4} cy={h.areola.y} r="3.1" fill={`url(#${k}areola)`} />
+            <circle cx={h.areola.x + yon * 0.4} cy={h.areola.y} r=".95" fill="#A86C5A" opacity=".8" filter={`url(#${k}ince)`} />
             <circle cx={h.areola.x + yon * 0.4 - 0.3} cy={h.areola.y - 0.35} r=".3" fill="#FFF3E8" opacity=".7" />
             <path d={m.kivrim} fill="none" stroke={MEVCUT} strokeWidth="0.7" strokeDasharray="1.6 1.4" opacity="0.85" />
           </g>
         );
       })}
-      <path d={ON_SILUET} fill="none" stroke={KONTUR} strokeWidth=".5" opacity=".6" />
+      <path d={ON_SILUET} fill="none" stroke={KONTUR} strokeWidth=".5" opacity=".3" />
+      </g>
     </svg>
   );
 }
@@ -231,8 +240,9 @@ export function GogusYandan({ sekil, boyut, islem }: { sekil: string; boyut: str
   const { mevcut, hedef } = gogusDurumlari(islem, sekil, boyut);
   const h = yandanYol(hedef);
   return (
-    <svg viewBox="8 -2 62 114" className="h-full w-full" aria-hidden="true">
+    <svg viewBox="12 6 58 68" className="h-full w-full" aria-hidden="true">
       <TenTanimlari k={k} />
+      <g mask={`url(#${k}alttan)`}>
       <clipPath id={`${k}yg`}>
         <path d={YAN_SILUET} />
       </clipPath>
@@ -255,12 +265,13 @@ export function GogusYandan({ sekil, boyut, islem }: { sekil: string; boyut: str
       <path d={YAN_KOL} fill={GOLGE} opacity=".35" filter={`url(#${k}yumusak)`} transform="translate(1.6 1.2)" />
       <path d={YAN_KOL} fill={`url(#${k}kol)`} />
       <path d="M27 24 C25 36 26 50 29 62" stroke="#FFF3E8" strokeWidth="1.4" fill="none" opacity=".35" filter={`url(#${k}yumusak)`} />
-      <path d={h.yol} stroke="#B07F5E" strokeWidth=".55" fill="none" />
+      <path d={h.yol} stroke="#A8775A" strokeWidth=".8" fill="none" opacity=".4" filter={`url(#${k}ince)`} />
       <ellipse cx={h.uc.x - 1.1} cy={h.uc.y} rx="1" ry="2.1" fill={`url(#${k}areola)`} />
       <circle cx={h.uc.x - 0.5} cy={h.uc.y} r=".75" fill="#A86C5A" opacity=".85" />
       <path d={yandanYol(mevcut).yol} fill="none" stroke={MEVCUT} strokeWidth="0.7" strokeDasharray="1.6 1.4" opacity="0.85" />
-      <path d={YAN_SILUET} fill="none" stroke={KONTUR} strokeWidth=".5" opacity=".6" />
-      <path d={YAN_KOL} fill="none" stroke={KONTUR} strokeWidth=".45" opacity=".6" />
+      <path d={YAN_SILUET} fill="none" stroke={KONTUR} strokeWidth=".5" opacity=".3" />
+      <path d={YAN_KOL} fill="none" stroke={KONTUR} strokeWidth=".45" opacity=".35" />
+      </g>
     </svg>
   );
 }
