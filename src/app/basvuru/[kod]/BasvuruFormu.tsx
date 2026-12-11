@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ArrowLeft, ArrowRight, Camera, Check, X } from "lucide-react";
 import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
-import { LudwigCizimi } from "@/components/qr/DokulmeCizimi";
 import { basvuruGonder } from "@/lib/eylemler/basvuru";
 import { FOTO_ACILARI, FOTO_KOVASI, FOTO_TURLERI } from "@/lib/etiketler";
 import { supabaseTarayici } from "@/lib/supabase/tarayici";
@@ -203,16 +202,10 @@ export function BasvuruFormu({ kod, ortak, geri }: { kod: string; ortak: string;
               const deger = f.cinsiyet === "kadin" ? `Ludwig ${d}` : d;
               return (
                 <Secenek key={d} secili={f.derece === deger} onClick={() => sec("derece", deger)} className="flex flex-col items-center gap-1 p-2.5 pb-3">
-                  {f.cinsiyet === "kadin" ? (
-                    <span className="block h-24 w-24">
-                      <LudwigCizimi derece={d} />
-                    </span>
-                  ) : (
-                    <span className="block aspect-[308/262] w-full overflow-hidden rounded-lg bg-[#FFFBF5]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/sac/norwood-${d}.webp`} alt="" loading="lazy" className="h-full w-full object-contain" />
-                    </span>
-                  )}
+                  <span className={`block w-full overflow-hidden rounded-lg bg-[#FFFBF5] ${f.cinsiyet === "kadin" ? "aspect-[343/569]" : "aspect-[308/262]"}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/sac/${f.cinsiyet === "kadin" ? "ludwig" : "norwood"}-${d}.webp`} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  </span>
                   <span className="text-sm font-semibold">{cevir(f.cinsiyet === "kadin" ? `Evre ${d}` : `Norwood ${d}`)}</span>
                   <span className="text-center text-xs leading-snug text-soluk">{cevir(f.cinsiyet === "kadin" ? LUDWIG_ACIKLAMA[d] : NORWOOD_ACIKLAMA[d])}</span>
                 </Secenek>
