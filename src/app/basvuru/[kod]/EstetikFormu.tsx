@@ -337,7 +337,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
                           ] as const
                         ).map(([etiket, Cizim]) => (
                           <span key={etiket} className="flex flex-col items-center gap-0.5">
-                            <span className="block h-28 w-full sm:h-32">
+                            <span className="block h-28 w-full rounded-lg bg-[#F6EFE4] sm:h-32">
                               <Cizim sekil={x.sekil} boyut={x.boyut} islem={x.islem} />
                             </span>
                             <span className="text-[11px] text-soluk">{cevir(etiket)}</span>

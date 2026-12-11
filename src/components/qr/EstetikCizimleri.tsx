@@ -35,7 +35,7 @@ export function BurunCizimi({ profil, vurgulu = false }: { profil: string; vurgu
 }
 
 const PROJEKSIYON: Record<string, number> = { kucuk: 5, dogal: 9, orta: 13, dolgun: 17, buyuk: 20 };
-const MEVCUT = "#6B5444";
+const ISARET = "#C0392B";
 
 type GogusDurumu = { sekil: string; p: number; sarkik: boolean };
 
@@ -56,7 +56,7 @@ function gogusDurumlari(islem: string, sekil: string, boyut: string): { mevcut: 
 
 /** Önden tek göğüs: alt kıvrım (belirgin) + üst kutup (yukarı doğru tene karışır) */
 function ondenYol(cx: number, yon: 1 | -1, g: GogusDurumu) {
-  const rx = 8.5 + g.p * 0.45;
+  const rx = 8 + g.p * 0.4;
   const ry = rx * (g.sekil === "damla" ? 0.98 : 0.9);
   const x = cx + yon * (g.sarkik ? 2 : 0.5);
   const y = 49 + (g.sekil === "damla" ? 1.5 : 0) + (g.sarkik ? 6 : 0);
@@ -90,17 +90,17 @@ function yandanYol(g: GogusDurumu) {
   };
 }
 
+// Manken gövdesi (önden): düz kesik boyun, yuvarlak omuz başları, düz kesilmiş kol yüzeyi, bel ve kalça
 const ON_SILUET =
-  "M44 0 C44 6 43.5 10 42 12.5 C34 14.5 26 16 20.5 19 C14.5 22 12 28 12 36 C12 52 13.5 74 15 110 L85 110 C86.5 74 88 52 88 36 C88 28 85.5 22 79.5 19 C74 16 66 14.5 58 12.5 C56.5 10 56 6 56 0 Z";
-const ON_GOVDE =
-  "M23.5 33 C24.5 48 27.5 62 28.5 72 C29.5 84 26.5 97 26 110 M76.5 33 C75.5 48 72.5 62 71.5 72 C70.5 84 73.5 97 74 110";
-const ON_KOLLAR =
-  "M20.5 19 C14.5 22 12 28 12 36 C12 52 13.5 74 15 110 L26 110 C26.5 97 29.5 84 28.5 72 C27.5 62 24.5 48 23.5 33 C23 27 22 22 20.5 19 Z " +
-  "M79.5 19 C85.5 22 88 28 88 36 C88 52 86.5 74 85 110 L74 110 C73.5 97 70.5 84 71.5 72 C72.5 62 75.5 48 76.5 33 C77 27 78 22 79.5 19 Z";
+  "M43 0 L57 0 C57 5 57.5 9 59 11.5 C64 14 72 15.5 80 17 C84 17.8 86.8 19.5 87 22.5 L87.5 37.5 C87.5 40 86 41.2 83.5 41.8 C81 43.5 80.3 47 80 52 C79.5 62 74.5 72 73.5 80 C73 88 75.5 96 78 110 L22 110 C24.5 96 27 88 26.5 80 C25.5 72 20.5 62 20 52 C19.7 47 19 43.5 16.5 41.8 C14 41.2 12.5 40 12.5 37.5 L13 22.5 C13.2 19.5 16 17.8 20 17 C28 15.5 36 14 41 11.5 C42.5 9 43 5 43 0 Z";
+// Kolun kesildiği düz yüzeyler (sağ ve sol)
+const ON_KOL_YUZU =
+  "M80.5 18 C84.5 18 86.8 19.8 87 22.5 L87.5 37.5 C87.5 40 86 41.2 83.5 41.8 C82 35 81.5 26 80.5 18 Z " +
+  "M19.5 18 C15.5 18 13.2 19.8 13 22.5 L12.5 37.5 C12.5 40 14 41.2 16.5 41.8 C18 35 18.5 26 19.5 18 Z";
+// Manken (yandan): sırt solda, göğüs sağa bakar; kol yerine düz kesik yüzey
 const YAN_SILUET =
-  "M27 0 C27.5 5 27.5 9 26.5 12 C22.5 15 20 21 19.5 30 C19 42 20.5 54 23.5 66 C25.5 74 24.5 82 22.5 92 C21.5 99 22 105 23 110 L46 110 C46.5 104 47.5 98 48 92 C48.5 85 47 79 45.5 73 C44.5 68 44.5 63 45 58 L45 28 C44.5 22 42.5 17 40 14 C39 10 38.5 5 38.5 0 Z";
-const YAN_KOL =
-  "M24.5 20 C21 34 22 52 26 66 C27.5 73 30 79 33.5 79 C36.5 79 37 75 36.5 70 C35 56 35.5 40 35.5 28 C35.5 20 30 16 24.5 20 Z";
+  "M28 0 C28.5 5 28.5 9 27.5 12 C23.5 15 20.5 21 20 30 C19.5 42 21 54 24 66 C26 74 25 82 23 92 C22 99 22.5 105 23.5 110 L46 110 C46.5 104 47.5 98 48 92 C48.5 85 47 79 45.5 73 C44.5 68 44.5 63 45 58 L45 28 C44.5 22 42.5 17 40 14 C39 10 38.5 5 38.5 0 Z";
+const YAN_KOL_YUZU = { cx: 30, cy: 26, rx: 6.5, ry: 9.5 };
 const KONTUR = "#C49B7A";
 const GOLGE = "#9C6E50";
 
@@ -155,11 +155,11 @@ function TenTanimlari({ k }: { k: string }) {
         <stop offset=".62" stopColor="#fff" stopOpacity="1" />
       </linearGradient>
       <linearGradient id={`${k}solma`} x1="0" x2="0" y1="0" y2="1">
-        <stop offset=".8" stopColor="#fff" stopOpacity="1" />
+        <stop offset=".72" stopColor="#fff" stopOpacity="1" />
         <stop offset="1" stopColor="#fff" stopOpacity="0" />
       </linearGradient>
-      <mask id={`${k}alttan`} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="80">
-        <rect x="0" y="8" width="100" height="72" fill={`url(#${k}solma)`} />
+      <mask id={`${k}alttan`} maskUnits="userSpaceOnUse" x="0" y="-10" width="100" height="92">
+        <rect x="0" y="-10" width="100" height="92" fill={`url(#${k}solma)`} />
       </mask>
       <mask id={`${k}ust`} maskContentUnits="userSpaceOnUse">
         <rect x="0" y="30" width="100" height="32" fill={`url(#${k}maske)`} />
@@ -177,7 +177,7 @@ function TenTanimlari({ k }: { k: string }) {
   );
 }
 
-/** Göğüs, önden görünüş: iki göğüs, omuzlar ve kollar (yumuşak gölgeli, yarı gerçekçi illüstrasyon) */
+/** Göğüs, önden görünüş: manken gövdesi üzerinde iki göğüs (mat ten rengi, yumuşak gölge) */
 export function GogusOnden({ sekil, boyut, islem }: { sekil: string; boyut: string; islem: string }) {
   const k = useId().replace(/:/g, "");
   const { mevcut, hedef } = gogusDurumlari(islem, sekil, boyut);
@@ -185,102 +185,109 @@ export function GogusOnden({ sekil, boyut, islem }: { sekil: string; boyut: stri
   const sag = ondenYol(64, 1, hedef);
   const yari = sol.merkez.ry * 0.5;
   return (
-    <svg viewBox="8 8 84 72" className="h-full w-full" aria-hidden="true">
+    <svg viewBox="10 -2 80 70" className="h-full w-full" aria-hidden="true">
       <TenTanimlari k={k} />
-      <g mask={`url(#${k}alttan)`}>
       <clipPath id={`${k}govde`}>
         <path d={ON_SILUET} />
       </clipPath>
-      <path d={ON_SILUET} fill={`url(#${k}ten)`} />
-      <g clipPath={`url(#${k}govde)`}>
-        {/* kollar ve bel gölgeleri */}
-        <path d={ON_KOLLAR} fill={`url(#${k}kollar)`} filter={`url(#${k}cokyumusak)`} />
-        <path d={ON_GOVDE} stroke={GOLGE} strokeWidth="3.4" fill="none" opacity=".32" filter={`url(#${k}yumusak)`} />
-        <path d="M23 38 C30 56 30 70 27 92 M77 38 C70 56 70 70 73 92" stroke={GOLGE} strokeWidth="5" fill="none" opacity=".12" filter={`url(#${k}cokyumusak)`} />
-        {/* boyun, köprücük kemikleri, göğüs kemiği */}
-        <path d="M43 1 C43.5 6 43 10 42 12.5 M57 1 C56.5 6 57 10 58 12.5" stroke={GOLGE} strokeWidth="2.4" fill="none" opacity=".28" filter={`url(#${k}yumusak)`} />
-        <ellipse cx="50" cy="15" rx="3.2" ry="1.6" fill={GOLGE} opacity=".25" filter={`url(#${k}yumusak)`} />
-        <path d="M46.5 16.5 C40 17.5 33 18.5 26 20.5 M53.5 16.5 C60 17.5 67 18.5 74 20.5" stroke={GOLGE} strokeWidth="1.6" fill="none" opacity=".25" filter={`url(#${k}yumusak)`} />
-        <path d="M46.5 15 C40 16 33 17 26.5 19 M53.5 15 C60 16 67 17 73.5 19" stroke="#FFF3E8" strokeWidth=".9" fill="none" opacity=".7" filter={`url(#${k}yumusak)`} />
-        <path d="M50 19 L50 40" stroke={GOLGE} strokeWidth="1.8" fill="none" opacity=".14" filter={`url(#${k}yumusak)`} />
-        {/* omuz ışığı */}
-        <ellipse cx="22" cy="25" rx="5" ry="3.5" fill="#FFF3E8" opacity=".35" filter={`url(#${k}cokyumusak)`} />
-        <ellipse cx="78" cy="25" rx="5" ry="3.5" fill="#FFF3E8" opacity=".35" filter={`url(#${k}cokyumusak)`} />
-        {/* karın: kaburga altı, orta hat, göbek */}
-        <path d="M32 66 Q50 74 68 66" stroke={GOLGE} strokeWidth="1.6" fill="none" opacity=".14" filter={`url(#${k}yumusak)`} />
-        <path d="M50 68 L50 90" stroke={GOLGE} strokeWidth="1.4" fill="none" opacity=".14" filter={`url(#${k}yumusak)`} />
-        <ellipse cx="50" cy="93.2" rx="1.3" ry="1.9" fill={GOLGE} opacity=".55" />
-        <path d="M48.9 94.4 Q50 95.6 51.1 94.4" stroke="#FFF3E8" strokeWidth=".4" fill="none" opacity=".45" />
-        {/* göğüs arası gölge */}
-        <ellipse cx="50" cy={sol.merkez.y + yari * 0.4} rx="2.4" ry={yari + 2} fill={GOLGE} opacity=".2" filter={`url(#${k}yumusak)`} />
-      </g>
-      {([[36, -1, sol], [64, 1, sag]] as [number, 1 | -1, ReturnType<typeof ondenYol>][]).map(([cx, yon, h]) => {
-        const m = ondenYol(cx, yon, mevcut);
-        const kesit = `${k}g${cx}`;
-        return (
-          <g key={cx}>
-            {/* alt kıvrım gölgesi */}
-            <path d={h.kivrim} stroke={GOLGE} strokeWidth="3.4" fill="none" opacity=".45" filter={`url(#${k}yumusak)`} transform="translate(0 1.6)" />
-            <path d={h.sekil} fill={`url(#${k}gogus)`} mask={`url(#${k}ust)`} filter={`url(#${k}ince)`} />
-            <clipPath id={kesit}>
-              <path d={h.sekil} />
-            </clipPath>
-            <g clipPath={`url(#${kesit})`}>
-              <path d={h.sekil} fill={`url(#${k}alt)`} />
-              <ellipse cx={h.merkez.x - yon * h.merkez.rx * 0.25} cy={h.merkez.y - h.merkez.ry * 0.3} rx={h.merkez.rx * 0.45} ry={h.merkez.ry * 0.35} fill="#FFF6EE" opacity=".5" filter={`url(#${k}cokyumusak)`} />
-            </g>
-            <path d={h.kivrim} stroke="#9F6E52" strokeWidth=".55" fill="none" opacity=".7" />
-            <circle cx={h.areola.x} cy={h.areola.y} r={2.6 + hedef.p * 0.06} fill={`url(#${k}areola)`} />
-            <circle cx={h.areola.x} cy={h.areola.y} r="1.05" fill={`url(#${k}meme)`} />
-            <circle cx={h.areola.x - 0.3} cy={h.areola.y - 0.35} r=".32" fill="#FFF3E8" opacity=".75" />
-            <path d={m.kivrim} fill="none" stroke={MEVCUT} strokeWidth="0.7" strokeDasharray="1.6 1.4" opacity="0.85" />
-          </g>
-        );
-      })}
-      <path d={ON_SILUET} fill="none" stroke={KONTUR} strokeWidth=".5" opacity=".3" />
+      <g mask={`url(#${k}alttan)`}>
+        {/* zemine düşen hafif gölge */}
+        <path d={ON_SILUET} fill={GOLGE} opacity=".18" filter={`url(#${k}cokyumusak)`} transform="translate(1.4 1.6)" />
+        <path d={ON_SILUET} fill={`url(#${k}ten)`} />
+        <g clipPath={`url(#${k}govde)`}>
+          {/* kenarlara doğru koyulaşan mat yüzey */}
+          <path d="M20 40 C22 56 27 68 26.5 80 C26 90 24 100 23 110" stroke={GOLGE} strokeWidth="6" fill="none" opacity=".2" filter={`url(#${k}cokyumusak)`} />
+          <path d="M80 40 C78 56 73 68 73.5 80 C74 90 76 100 77 110" stroke={GOLGE} strokeWidth="6" fill="none" opacity=".2" filter={`url(#${k}cokyumusak)`} />
+          {/* kol kesik yüzeyleri */}
+          <path d={ON_KOL_YUZU} fill={`url(#${k}kol)`} opacity=".9" />
+          <path d="M80.5 18 C81.5 26 82 35 83.5 41.8 M19.5 18 C18.5 26 18 35 16.5 41.8" stroke={GOLGE} strokeWidth="1.2" fill="none" opacity=".35" filter={`url(#${k}ince)`} />
+          {/* boyun ve köprücük çukuru */}
+          <path d="M43.5 1 C44 6 43.5 10 42 12.5 M56.5 1 C56 6 56.5 10 58 12.5" stroke={GOLGE} strokeWidth="2.2" fill="none" opacity=".22" filter={`url(#${k}yumusak)`} />
+          <ellipse cx="50" cy="15.5" rx="3" ry="1.5" fill={GOLGE} opacity=".2" filter={`url(#${k}yumusak)`} />
+          <path d="M46.5 16.5 C40 17.5 33 18.5 26 20.5 M53.5 16.5 C60 17.5 67 18.5 74 20.5" stroke={GOLGE} strokeWidth="1.4" fill="none" opacity=".16" filter={`url(#${k}yumusak)`} />
+          {/* omuz başı parlaklığı */}
+          <ellipse cx="24" cy="21" rx="6" ry="3.2" fill="#FFF6EC" opacity=".45" filter={`url(#${k}cokyumusak)`} />
+          <ellipse cx="76" cy="21" rx="6" ry="3.2" fill="#FFF6EC" opacity=".45" filter={`url(#${k}cokyumusak)`} />
+          {/* göğüs arası ve karın */}
+          <ellipse cx="50" cy={sol.merkez.y + yari * 0.4} rx="2.2" ry={yari + 2} fill={GOLGE} opacity=".16" filter={`url(#${k}yumusak)`} />
+          <path d="M50 70 L50 90" stroke={GOLGE} strokeWidth="1.2" fill="none" opacity=".1" filter={`url(#${k}yumusak)`} />
+          {([[36, -1, sol], [64, 1, sag]] as [number, 1 | -1, ReturnType<typeof ondenYol>][]).map(([cx, yon, h]) => {
+            const kesit = `${k}g${cx}`;
+            return (
+              <g key={cx}>
+                <path d={h.kivrim} stroke={GOLGE} strokeWidth="3.2" fill="none" opacity=".4" filter={`url(#${k}yumusak)`} transform="translate(0 1.5)" />
+                <path d={h.sekil} fill={`url(#${k}gogus)`} mask={`url(#${k}ust)`} filter={`url(#${k}ince)`} />
+                <clipPath id={kesit}>
+                  <path d={h.sekil} />
+                </clipPath>
+                <g clipPath={`url(#${kesit})`}>
+                  <path d={h.sekil} fill={`url(#${k}alt)`} />
+                  <ellipse cx={h.merkez.x - yon * h.merkez.rx * 0.2} cy={h.merkez.y - h.merkez.ry * 0.3} rx={h.merkez.rx * 0.5} ry={h.merkez.ry * 0.38} fill="#FFF6EE" opacity=".55" filter={`url(#${k}cokyumusak)`} />
+                </g>
+                <path d={h.kivrim} stroke="#9F6E52" strokeWidth=".45" fill="none" opacity=".55" />
+                <circle cx={h.areola.x} cy={h.areola.y} r={2.3 + hedef.p * 0.05} fill={`url(#${k}areola)`} opacity=".85" />
+                <circle cx={h.areola.x} cy={h.areola.y} r=".95" fill={`url(#${k}meme)`} />
+                <circle cx={h.areola.x - 0.3} cy={h.areola.y - 0.3} r=".3" fill="#FFF3E8" opacity=".75" />
+              </g>
+            );
+          })}
+          <ellipse cx="50" cy="93.5" rx="1.1" ry="1.7" fill={GOLGE} opacity=".45" />
+        </g>
+        {/* mevcut durum: kırmızı kesikli işaret */}
+        {[ondenYol(36, -1, mevcut), ondenYol(64, 1, mevcut)].map((m, i) => (
+          <path key={i} d={m.kivrim} fill="none" stroke={ISARET} strokeWidth="0.75" strokeDasharray="1.8 1.3" strokeLinecap="round" />
+        ))}
+        {/* boynun düz kesik yüzeyi */}
+        <ellipse cx="50" cy="0" rx="7" ry="1.3" fill="#F7E6D5" stroke={KONTUR} strokeWidth=".35" opacity=".95" />
+        <path d={ON_SILUET} fill="none" stroke={KONTUR} strokeWidth=".45" opacity=".35" />
       </g>
     </svg>
   );
 }
 
-/** Göğüs, yandan görünüş: boyun, sırt, kol ve tek göğüs profili (yumuşak gölgeli, yarı gerçekçi illüstrasyon) */
+/** Göğüs, yandan görünüş: daire içinde manken profili ve tek göğüs */
 export function GogusYandan({ sekil, boyut, islem }: { sekil: string; boyut: string; islem: string }) {
   const k = useId().replace(/:/g, "");
   const { mevcut, hedef } = gogusDurumlari(islem, sekil, boyut);
   const h = yandanYol(hedef);
+  const ky = YAN_KOL_YUZU;
   return (
-    <svg viewBox="12 8 58 72" className="h-full w-full" aria-hidden="true">
+    <svg viewBox="13 15 56 56" className="h-full w-full" aria-hidden="true">
       <TenTanimlari k={k} />
-      <g mask={`url(#${k}alttan)`}>
+      <clipPath id={`${k}daire`}>
+        <circle cx="41" cy="43" r="26.5" />
+      </clipPath>
       <clipPath id={`${k}yg`}>
         <path d={YAN_SILUET} />
       </clipPath>
       <clipPath id={`${k}yb`}>
         <path d={`${h.yol} Z`} />
       </clipPath>
-      <path d={YAN_SILUET} fill={`url(#${k}yan)`} />
-      <g clipPath={`url(#${k}yg)`}>
-        <path d="M21.5 22 C20.5 30 21 38 23 44" stroke={GOLGE} strokeWidth="2.5" fill="none" opacity=".18" filter={`url(#${k}yumusak)`} />
-        <path d="M44.5 63 C46 72 47.5 80 47 90" stroke={GOLGE} strokeWidth="2.2" fill="none" opacity=".16" filter={`url(#${k}yumusak)`} />
-        <path d="M38.5 1 C39 8 40 12 42 15" stroke={GOLGE} strokeWidth="2" fill="none" opacity=".2" filter={`url(#${k}yumusak)`} />
+      <circle cx="41" cy="43" r="26.5" fill="#F6EFE4" />
+      <g clipPath={`url(#${k}daire)`}>
+        <path d={YAN_SILUET} fill={`url(#${k}yan)`} />
+        <g clipPath={`url(#${k}yg)`}>
+          <path d="M22 22 C21 30 21.5 38 23.5 44" stroke={GOLGE} strokeWidth="2.6" fill="none" opacity=".2" filter={`url(#${k}yumusak)`} />
+          <path d="M44.5 63 C46 72 47.5 80 47 90" stroke={GOLGE} strokeWidth="2.2" fill="none" opacity=".16" filter={`url(#${k}yumusak)`} />
+          <path d="M38.5 1 C39 8 40 12 42 15" stroke={GOLGE} strokeWidth="2" fill="none" opacity=".18" filter={`url(#${k}yumusak)`} />
+        </g>
+        <path d={h.yol} stroke={GOLGE} strokeWidth="3" fill="none" opacity=".38" filter={`url(#${k}yumusak)`} transform="translate(-0.8 1.6)" />
+        <path d={`${h.yol} Z`} fill={`url(#${k}gogus)`} />
+        <g clipPath={`url(#${k}yb)`}>
+          <path d={`${h.yol} Z`} fill={`url(#${k}alt)`} />
+          <ellipse cx={45 + Math.min(hedef.p, 18) * 0.45} cy={36 + (hedef.sarkik ? 6 : 0)} rx="3.5" ry="4" fill="#FFF6EE" opacity=".55" filter={`url(#${k}cokyumusak)`} />
+        </g>
+        <path d={h.yol} stroke="#A8775A" strokeWidth=".6" fill="none" opacity=".35" filter={`url(#${k}ince)`} />
+        <ellipse cx={h.uc.x - 1} cy={h.uc.y} rx=".9" ry="1.9" fill={`url(#${k}areola)`} opacity=".85" />
+        <circle cx={h.uc.x - 0.45} cy={h.uc.y} r=".7" fill="#B07563" opacity=".85" />
+        {/* kolun düz kesik yüzeyi */}
+        <ellipse cx={ky.cx + 0.8} cy={ky.cy + 0.9} rx={ky.rx} ry={ky.ry} fill={GOLGE} opacity=".3" filter={`url(#${k}yumusak)`} />
+        <ellipse cx={ky.cx} cy={ky.cy} rx={ky.rx} ry={ky.ry} fill={`url(#${k}kol)`} stroke={KONTUR} strokeWidth=".4" />
+        <ellipse cx={ky.cx - 1.5} cy={ky.cy - 2.5} rx="2.5" ry="3.5" fill="#FFF6EC" opacity=".4" filter={`url(#${k}yumusak)`} />
+        <path d={yandanYol(mevcut).yol} fill="none" stroke={ISARET} strokeWidth="0.75" strokeDasharray="1.8 1.3" strokeLinecap="round" />
+        <path d={YAN_SILUET} fill="none" stroke={KONTUR} strokeWidth=".45" opacity=".3" />
       </g>
-      {/* göğüs altı gölge */}
-      <path d={h.yol} stroke={GOLGE} strokeWidth="3.2" fill="none" opacity=".42" filter={`url(#${k}yumusak)`} transform="translate(-0.8 1.8)" />
-      <path d={`${h.yol} Z`} fill={`url(#${k}gogus)`} />
-      <g clipPath={`url(#${k}yb)`}>
-        <path d={`${h.yol} Z`} fill={`url(#${k}alt)`} />
-        <ellipse cx={45 + Math.min(hedef.p, 18) * 0.45} cy={36 + (hedef.sarkik ? 6 : 0)} rx="3.5" ry="4" fill="#FFF6EE" opacity=".5" filter={`url(#${k}cokyumusak)`} />
-      </g>
-      <path d={YAN_KOL} fill={GOLGE} opacity=".35" filter={`url(#${k}yumusak)`} transform="translate(1.6 1.2)" />
-      <path d={YAN_KOL} fill={`url(#${k}kol)`} />
-      <path d="M27 24 C25 36 26 50 29 62" stroke="#FFF3E8" strokeWidth="1.4" fill="none" opacity=".35" filter={`url(#${k}yumusak)`} />
-      <path d={h.yol} stroke="#A8775A" strokeWidth=".8" fill="none" opacity=".4" filter={`url(#${k}ince)`} />
-      <ellipse cx={h.uc.x - 1.1} cy={h.uc.y} rx="1" ry="2.1" fill={`url(#${k}areola)`} />
-      <circle cx={h.uc.x - 0.5} cy={h.uc.y} r=".75" fill="#A86C5A" opacity=".85" />
-      <path d={yandanYol(mevcut).yol} fill="none" stroke={MEVCUT} strokeWidth="0.7" strokeDasharray="1.6 1.4" opacity="0.85" />
-      <path d={YAN_SILUET} fill="none" stroke={KONTUR} strokeWidth=".5" opacity=".3" />
-      <path d={YAN_KOL} fill="none" stroke={KONTUR} strokeWidth=".45" opacity=".35" />
-      </g>
+      <circle cx="41" cy="43" r="26.5" fill="none" stroke="#B9B0A4" strokeWidth=".9" />
     </svg>
   );
 }
