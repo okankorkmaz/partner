@@ -309,7 +309,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
 
       {ad === "secim" && (
         <section>
-          {baslik("Hedefinize ve istediğiniz görünüme en yakın seçeneği belirleyin", "Muayenede doktorunuzla birlikte detaylandırılacaktır.")}
+          {baslik("Hedefinize ve istediğiniz görünüme en yakın seçeneği belirleyin", "Muayenede doktorunuzla birlikte detaylandırılacaktır. Kesikli çizgi mevcut durumu temsil eder.")}
           {Object.entries(GOGUS_GRUBU).map(([grup, grupAdi]) => (
             <div key={grup} className="mb-4">
               <p className="m-0 mb-2 text-sm font-extrabold uppercase tracking-wide text-lacivert-900">{cevir(grupAdi)}</p>
