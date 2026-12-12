@@ -97,7 +97,7 @@ h1{font-size:28px;margin:0 0 8px}p{margin:0 0 6px;font-size:15px;line-height:1.5
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <p className="m-0 text-sm leading-relaxed text-soluk">
-          {cevir("Berber, güzellik merkezi veya diş kliniği bu kodu okutup formu doldurduğunda başvuru Partner Adayları havuzuna düşer. Tüm broşürlerde aynı kodu kullanabilirsiniz.")}
+          {cevir("Berber, güzellik merkezi veya influencer bu kodu okutup formu doldurduğunda başvuru Partner Adayları havuzuna düşer. Tüm broşürlerde aynı kodu kullanabilirsiniz.")}
         </p>
         <div>
           <label className="lbl" htmlFor="bq-kaynak">

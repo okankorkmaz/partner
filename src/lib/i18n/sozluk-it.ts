@@ -2681,4 +2681,11 @@ export const ITALYANCA: Record<string, string> = {
   "İş ortağı oldu: {0}": "Diventato partner: {0}",
   "Partner adayınız iş ortağı oldu": "Il tuo potenziale partner è diventato partner",
   "{0} iş ortağı olarak kaydedildi.": "{0} è stato registrato come partner.",
+  "İnfluencer / YouTuber": "Influencer / YouTuber",
+  "Kanal / hesap adı": "Nome del canale / account",
+  "Kanal veya hesap adını yazın.": "Inserisci il nome del canale o dell'account.",
+  "Partner türü": "Tipo di partner",
+  "Müşterilerinizi veya takipçilerinizi bize yönlendirin, her başarılı işlemden komisyon kazanın. Formu doldurun, ekibimiz sizi arasın.": "Indirizza a noi i tuoi clienti o follower e guadagna una provvigione per ogni trattamento riuscito. Compila il modulo e il nostro team ti chiamerà.",
+  "Berber, güzellik merkezi veya influencer bu kodu okutup formu doldurduğunda başvuru Partner Adayları havuzuna düşer. Tüm broşürlerde aynı kodu kullanabilirsiniz.": "Quando un barbiere, un centro estetico o un influencer inquadra questo codice e compila il modulo, la candidatura arriva nel pool dei potenziali partner. Puoi usare lo stesso codice su tutte le brochure.",
+  "Broşürdeki QR kodla başvuran berber, güzellik merkezi ve influencer / YouTuber'lar. Sahiplenin, görüşün; onaylananlar iş ortağı olur.": "Barbieri, centri estetici e influencer / YouTuber che si sono candidati tramite il QR code della brochure. Prendili in carico, contattali; quelli approvati diventano partner.",
 };

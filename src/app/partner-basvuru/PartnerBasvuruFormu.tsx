@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Building2, Scissors, Smile, Sparkles } from "lucide-react";
+import { Building2, Scissors, Sparkles, SquarePlay } from "lucide-react";
 import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
 import { Secenek } from "@/app/basvuru/[kod]/BasvuruFormu";
 import { partnerBasvuruGonder } from "@/lib/eylemler/partnerBasvuru";
@@ -12,7 +12,7 @@ import { ulkeSecenekleri, VARSAYILAN_ULKE } from "@/lib/ulkeler";
 const SIMGE: Record<string, React.ReactNode> = {
   berber: <Scissors className="h-5 w-5" />,
   guzellik_merkezi: <Sparkles className="h-5 w-5" />,
-  dis_klinigi: <Smile className="h-5 w-5" />,
+  influencer: <SquarePlay className="h-5 w-5" />,
   diger: <Building2 className="h-5 w-5" />,
 };
 
@@ -70,16 +70,16 @@ export function PartnerBasvuruFormu({ kaynak, marka }: { kaynak: string; marka: 
       <div>
         <p className="m-0 mb-1 text-xs font-semibold uppercase tracking-wide text-altin-metin">{cevir("{0} iş ortaklığı", marka)}</p>
         <h1 className="h-baslik m-0 text-xl font-extrabold leading-tight">{cevir("Partnerimiz olun")}</h1>
-        <p className="m-0 mt-1 text-sm text-soluk">{cevir("Müşterilerinizi bize yönlendirin, her başarılı işlemden komisyon kazanın. Formu doldurun, ekibimiz sizi arasın.")}</p>
+        <p className="m-0 mt-1 text-sm text-soluk">{cevir("Müşterilerinizi veya takipçilerinizi bize yönlendirin, her başarılı işlemden komisyon kazanın. Formu doldurun, ekibimiz sizi arasın.")}</p>
       </div>
 
       <fieldset className="m-0 border-0 p-0">
         <legend className="lbl">
-          {cevir("İşletme türü ")}<span className="req">*</span>
+          {cevir("Partner türü ")}<span className="req">*</span>
         </legend>
         <div className="grid grid-cols-2 gap-2.5">
           {Object.entries(PARTNER_ISLETME_TURU).map(([k, ad]) => (
-            <Secenek key={k} secili={f.isletme_turu === k} onClick={() => setF({ ...f, isletme_turu: k })} className="flex items-center gap-2.5 px-3 py-3 text-left">
+            <Secenek key={k} secili={f.isletme_turu === k} onClick={() => setF({ ...f, isletme_turu: k })} className="flex items-center gap-2.5 py-3 pl-3 pr-7 text-left">
               <span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-zemin text-lacivert-900">{SIMGE[k]}</span>
               <span className="text-sm font-semibold leading-tight">{cevir(ad)}</span>
             </Secenek>
@@ -90,10 +90,10 @@ export function PartnerBasvuruFormu({ kaynak, marka }: { kaynak: string; marka: 
 
       <div>
         <label className="lbl" htmlFor="pb-is">
-          {cevir("İşletme adı ")}<span className="req">*</span>
+          {cevir(f.isletme_turu === "influencer" ? "Kanal / hesap adı " : "İşletme adı ")}<span className="req">*</span>
         </label>
         <input id="pb-is" className="inp" autoComplete="organization" aria-invalid={denendi && e.isletme} value={f.isletme_adi} onChange={(ev) => setF({ ...f, isletme_adi: ev.target.value })} />
-        {denendi && e.isletme && <p className="errm">{cevir("İşletme adını yazın.")}</p>}
+        {denendi && e.isletme && <p className="errm">{cevir(f.isletme_turu === "influencer" ? "Kanal veya hesap adını yazın." : "İşletme adını yazın.")}</p>}
       </div>
       <div>
         <label className="lbl" htmlFor="pb-ad">
