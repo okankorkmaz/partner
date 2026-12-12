@@ -8,8 +8,9 @@ import { DIL_CEREZI, dilGecerli, type Dil } from "./index";
 import { INGILIZCE } from "./sozluk-en";
 import { ITALYANCA } from "./sozluk-it";
 import { FRANSIZCA } from "./sozluk-fr";
+import { LEHCE } from "./sozluk-pl";
 
-globalThis.__sozlukler = { en: INGILIZCE, it: ITALYANCA, fr: FRANSIZCA };
+globalThis.__sozlukler = { en: INGILIZCE, it: ITALYANCA, fr: FRANSIZCA, pl: LEHCE };
 
 /** Tarayıcıya gömülecek etkin dil sözlüğü (Türkçede yok). */
 export function sozlukJson(dil: Dil): string | null {
