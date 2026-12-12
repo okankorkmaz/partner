@@ -1,5 +1,5 @@
 /**
- * Arayüz dili (Türkçe varsayılan; İngilizce, İtalyanca, Fransızca isteğe bağlı).
+ * Arayüz dili (Türkçe varsayılan; İngilizce, İtalyanca, Fransızca, Lehçe isteğe bağlı).
  *
  * Kaynak metinler Türkçedir ve sözlük anahtarı olarak kullanılır: `cevir("Kaydet")` İngilizcede
  * "Save", İtalyancada "Salva" döner, sözlükte olmayan metin (hasta adı, telefon…) olduğu gibi kalır. Değişken içeren
@@ -9,10 +9,10 @@
  * Etkin dil: tarayıcıda <html lang>, sunucuda isteğin `dil` çerezi (yoksa Ayarlar → Genel Ayarlar'daki
  * sistem varsayılanı). Bkz. ./sunucu.ts
  *
- * Sözlükler (sozluk-en.ts, sozluk-it.ts, sozluk-fr.ts) istemci paketine girmez: sunucu hepsini
+ * Sözlükler (sozluk-en.ts, sozluk-it.ts, sozluk-fr.ts, sozluk-pl.ts) istemci paketine girmez: sunucu hepsini
  * yükler, tarayıcıya yalnızca etkin dilin sözlüğü kök yerleşimdeki <script id="sozluk"> ile gelir.
  */
-export type Dil = "tr" | "en" | "it" | "fr";
+export type Dil = "tr" | "en" | "it" | "fr" | "pl";
 export type Sozluk = Record<string, string>;
 /** Dil adları Türkçe yazılır ve arayüzün o anki diline çevrilerek gösterilir: `cevir(d.ad)`. */
 export const DILLER: { kod: Dil; ad: string }[] = [
@@ -20,12 +20,13 @@ export const DILLER: { kod: Dil; ad: string }[] = [
   { kod: "en", ad: "İngilizce" },
   { kod: "it", ad: "İtalyanca" },
   { kod: "fr", ad: "Fransızca" },
+  { kod: "pl", ad: "Lehçe" },
 ];
 export const DIL_CEREZI = "dil";
-export const dilGecerli = (d: unknown): d is Dil => d === "tr" || d === "en" || d === "it" || d === "fr";
+export const dilGecerli = (d: unknown): d is Dil => d === "tr" || d === "en" || d === "it" || d === "fr" || d === "pl";
 export const SOZLUK_OGESI = "sozluk";
 
-const YERELLER: Record<Dil, string> = { tr: "tr-TR", en: "en-GB", it: "it-IT", fr: "fr-FR" };
+const YERELLER: Record<Dil, string> = { tr: "tr-TR", en: "en-GB", it: "it-IT", fr: "fr-FR", pl: "pl-PL" };
 
 type SunucuDiliOkuyucu = () => Dil;
 declare global {
@@ -42,7 +43,7 @@ export function aktifDil(): Dil {
   return globalThis.__arayuzDili?.() ?? "tr";
 }
 
-/** Intl biçimleri için yerel ayar: tr-TR, en-GB, it-IT veya fr-FR. */
+/** Intl biçimleri için yerel ayar: tr-TR, en-GB, it-IT, fr-FR veya pl-PL. */
 export function yerel(): string {
   return YERELLER[aktifDil()];
 }

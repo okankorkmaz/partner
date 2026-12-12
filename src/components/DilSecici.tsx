@@ -5,7 +5,7 @@ import { Languages } from "lucide-react";
 import { aktifDil, cevir, DILLER } from "@/lib/i18n";
 import { dilDegistir } from "@/lib/eylemler/dil";
 
-/** Arayüz dili seçimi (Türkçe, İngilizce, İtalyanca, Fransızca; adlar etkin dile çevrilir). Seçim çereze ve hesaba yazılır, sayfa yeni dille yeniden yüklenir. */
+/** Arayüz dili seçimi (Türkçe, İngilizce, İtalyanca, Fransızca, Lehçe; adlar etkin dile çevrilir). Seçim çereze ve hesaba yazılır, sayfa yeni dille yeniden yüklenir. */
 export function DilSecici({ koyu = false, menu = false }: { koyu?: boolean; menu?: boolean }) {
   const [bekliyor, baslat] = useTransition();
   const etkin = aktifDil();
