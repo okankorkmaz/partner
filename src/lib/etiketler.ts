@@ -329,6 +329,23 @@ export const ORTAK_DURUM: Record<string, [string, string]> = {
 /** Veritabanı durumu → arayüz durumu */
 export const ortakDurumGrubu = (d: string) =>
   d === "aktif" || d === "davet_bekliyor" ? "aktif" : d === "askiya_alindi" || d === "beklemede" ? "askida" : "pasif";
+/** Partner (iş ortağı) adayı: broşür QR formundan gelen başvurular (ortak_adaylari). */
+export const partnerAdayNo = (n: number | null | undefined) => (n ? `PA-${String(n).padStart(4, "0")}` : "—");
+export const PARTNER_ISLETME_TURU: Record<string, string> = {
+  berber: "Berber / Kuaför",
+  guzellik_merkezi: "Güzellik merkezi",
+  dis_klinigi: "Diş kliniği",
+  diger: "Diğer",
+};
+/** Aşama → [ad, rozet sınıfı]. "donustu" yalnızca iş ortağı kaydı açılınca olur. */
+export const PARTNER_ASAMA: Record<string, [string, string]> = {
+  yeni: ["Yeni başvuru", "t-blue"],
+  iletisim: ["İletişim kuruldu", "t-orange"],
+  gorusme: ["Görüşme yapıldı", "t-orange"],
+  onay: ["Onay bekliyor", "t-gold"],
+  donustu: ["İş ortağı oldu", "t-green"],
+  olumsuz: ["Olumsuz", "t-gray"],
+};
 export const ORTAK_DURUM_KODU: Record<string, string> = { aktif: "aktif", askida: "askiya_alindi", pasif: "sonlandirildi" };
 
 export const KOMISYON_MODELI: Record<string, string> = {

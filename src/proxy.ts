@@ -19,7 +19,7 @@ function tarayiciDili(baslik: string | null): Dil | null {
 }
 
 /** Giriş gerektirmeyen sayfalar */
-const ACIK_YOLLAR = ["/giris", "/gizlilik", "/hesap-silme", "/sifremi-unuttum", "/sifre-yenile", "/davet", "/auth", "/basvuru"];
+const ACIK_YOLLAR = ["/giris", "/gizlilik", "/hesap-silme", "/sifremi-unuttum", "/sifre-yenile", "/davet", "/auth", "/basvuru", "/partner-basvuru"];
 
 const EKSIK_AYAR_SAYFASI = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yapılandırma eksik</title></head>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#F4F5F8;font-family:system-ui,sans-serif;color:#0F1E3D">
@@ -61,9 +61,9 @@ export async function proxy(istek: NextRequest) {
   }
   const yol = istek.nextUrl.pathname;
 
-  // QR başvuru formu, dil seçilmemişse ziyaretçinin telefon/tarayıcı dilinde açılır.
+  // QR başvuru formları (hasta ve partner), dil seçilmemişse ziyaretçinin telefon/tarayıcı dilinde açılır.
   // Çerez yazılmaz: sayfadaki dil seçicisiyle yapılan seçim her zaman önceliklidir.
-  if ((yol === "/basvuru" || yol.startsWith("/basvuru/")) && !dilGecerli(istek.cookies.get(DIL_CEREZI)?.value)) {
+  if ((yol === "/basvuru" || yol.startsWith("/basvuru/") || yol === "/partner-basvuru") && !dilGecerli(istek.cookies.get(DIL_CEREZI)?.value)) {
     const d = tarayiciDili(istek.headers.get("accept-language"));
     if (d) istek.cookies.set(DIL_CEREZI, d);
   }

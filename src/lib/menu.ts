@@ -27,6 +27,7 @@ const TUMU: Rol[] = [...PERSONEL, "berber", "musteri"];
 export const MENU: MenuOgesi[] = [
   { yol: "/", ad: "Ana Sayfa", ikon: "ana-sayfa", roller: TUMU, aciklama: "" },
   { yol: "/is-ortaklari", ad: "Partnerler / İş Ortakları", ikon: "ortaklar", roller: YONETIM, aciklama: "İş ortağı kayıtları, davetler, yönlendirme bağlantıları ve komisyon anlaşmaları." },
+  { yol: "/partner-adaylari", ad: "Partner Adayları", ikon: "adaylar", roller: PERSONEL, aciklama: "Broşür QR formundan gelen iş ortağı başvuruları, sahiplenme ve aşamalar." },
   { yol: "/musteri-adaylari", ad: "Hasta Adayları", kisaAd: "Adaylar", ikon: "adaylar", roller: PERSONEL, aciklama: "" },
   { yol: "/musteriler", ad: "Hastalar", ikon: "musteriler", roller: PERSONEL, aciklama: "" },
   { yol: "/satis-yonetimi", ad: "Satış Yönetimi", kisaAd: "Satış", ikon: "satis", roller: PERSONEL, aciklama: "" },
