@@ -218,7 +218,13 @@ export function KomisyonAlanlari({
 
 export const ILLER = ["İstanbul", "Kocaeli", "Bursa", "Ankara", "İzmir", "Antalya", "Sakarya", "Tekirdağ"];
 
-const telefonGecerli = (t: string) => /^0?5\d{9}$/.test(t.replace(/\D/g, "").replace(/^90(?=5\d{9}$)/, ""));
+/** Türkiye'de cep telefonu; yurt dışındaki iş ortakları için 10-15 hane. */
+const telefonGecerli = (t: string, ulke?: string) => {
+  const d = t.replace(/\D/g, "");
+  return turkiyeMi(ulke) ? /^0?5\d{9}$/.test(d.replace(/^90(?=5\d{9}$)/, "")) : d.length >= 10 && d.length <= 15;
+};
+
+export type OrtakOnDegerleri = { isletme?: string; yetkili?: string; telefon?: string; ulke?: string; sehir?: string; ilce?: string };
 
 /** Yeni iş ortağı çekmecesi. */
 export function YeniOrtakCekmecesi({
@@ -226,15 +232,24 @@ export function YeniOrtakCekmecesi({
   kapat,
   bugun,
   bitti,
+  onDegerler,
+  adayId,
 }: {
   acik: boolean;
   kapat: () => void;
   bugun: string;
   bitti: (mesaj: string, baglanti?: string) => void;
+  /** Partner adayından dönüştürürken formu doldurur */
+  onDegerler?: OrtakOnDegerleri;
+  adayId?: string;
 }) {
   const router = useRouter();
   const bos = { isletme: "", yetkili: "", telefon: "", e_posta: "", ulke: VARSAYILAN_ULKE, sehir: "İstanbul", ilce: "" };
-  const [f, setF] = useState(bos);
+  const [f, setF] = useState(() => {
+    if (!onDegerler) return bos;
+    const ulke = onDegerler.ulke || VARSAYILAN_ULKE;
+    return { ...bos, ...onDegerler, ulke, sehir: onDegerler.sehir || (turkiyeMi(ulke) ? "İstanbul" : ""), ilce: onDegerler.ilce ?? "" };
+  });
   const [k, setK] = useState<KomisyonGirdisi>({ model: "sabit", deger: "", aciklama: "", baslangic: bugun, kosul: "islem_tamamlandi" });
   const [davet, setDavet] = useState(true);
   const [denendi, setDenendi] = useState(false);
@@ -247,7 +262,7 @@ export function YeniOrtakCekmecesi({
   const e = {
     isletme: !f.isletme.trim(),
     yetkili: !f.yetkili.trim(),
-    telefon: !telefonGecerli(f.telefon),
+    telefon: !telefonGecerli(f.telefon, f.ulke),
     sehir: !f.sehir.trim(),
     ilce: turkiyeMi(f.ulke) && !f.ilce.trim(),
     e_posta: davet && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.e_posta.trim()),
@@ -268,7 +283,7 @@ export function YeniOrtakCekmecesi({
     if (hataVar) return setDenendi(true);
     setHata("");
     baslat(async () => {
-      const r = await isOrtagiOlustur({ ...f, ...k, davet });
+      const r = await isOrtagiOlustur({ ...f, ...k, davet, aday_id: adayId });
       if ("hata" in r) return setHata(r.hata);
       setF(bos);
       setDenendi(false);
@@ -379,7 +394,7 @@ export function YeniOrtakCekmecesi({
                 {cevir("İl ")}<span className="req">*</span>
               </label>
               <select id="yo-il" className="inp" value={f.sehir} onChange={(ev) => setF({ ...f, sehir: ev.target.value })}>
-                {ILLER.map((i) => (
+                {(ILLER.includes(f.sehir) || !f.sehir ? ILLER : [f.sehir, ...ILLER]).map((i) => (
                   <option key={i} value={i}>
                     {cevir(i)}
                   </option>

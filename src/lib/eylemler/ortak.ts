@@ -53,6 +53,8 @@ export type YeniOrtak = {
   baslangic: string;
   kosul: string;
   davet: boolean;
+  /** Partner adayından dönüştürülüyorsa aday kaydı (ortak_adaylari.id) */
+  aday_id?: string;
 };
 
 export async function isOrtagiOlustur(g: YeniOrtak): Promise<Sonuc<{ id: string; ortak_no: number; baglanti?: string; davetHatasi?: string }>> {
@@ -77,6 +79,11 @@ export async function isOrtagiOlustur(g: YeniOrtak): Promise<Sonuc<{ id: string;
   if (error) return { hata: hataMetni(error) };
   const d = data as { durum: string; id: string; ortak_no: number; ad?: string };
   if (d.durum === "mukerrer") return { hata: `Bu telefon ${d.ad} kaydında kullanılıyor. Mevcut iş ortağına şube ekleyin.` };
+  if (g.aday_id) {
+    const { error: e2 } = await supabase.rpc("ortak_adayi_donustur", { p_aday: g.aday_id, p_ortak: d.id });
+    if (e2) return { hata: `İş ortağı kaydı açıldı, ancak aday güncellenemedi: ${hataMetni(e2)}` };
+    revalidatePath("/partner-adaylari");
+  }
   let baglanti: string | undefined;
   let davetHatasi: string | undefined;
   if (g.davet && g.e_posta) {
