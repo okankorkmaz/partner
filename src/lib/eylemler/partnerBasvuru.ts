@@ -5,7 +5,7 @@ import { istemciIp } from "@/lib/guvenlik";
 import { aktifDil } from "@/lib/i18n";
 
 export type PartnerBasvuruGirdisi = {
-  /** berber | guzellik_merkezi | dis_klinigi | diger */
+  /** berber | guzellik_merkezi | influencer | diger */
   isletme_turu: string;
   isletme_adi: string;
   ad_soyad: string;
@@ -26,7 +26,7 @@ export type PartnerBasvuruGirdisi = {
 export type PartnerBasvuruSonucu = { tamam: true } | { hata: string };
 
 const EN_AZ_SURE_MS = 3000;
-const TURLER = ["berber", "guzellik_merkezi", "dis_klinigi", "diger"];
+const TURLER = ["berber", "guzellik_merkezi", "influencer", "diger"];
 
 /** Broşürdeki QR kodla açılan herkese açık partner başvurusu. Kayıt sunucu anahtarıyla açılır. */
 export async function partnerBasvuruGonder(g: PartnerBasvuruGirdisi): Promise<PartnerBasvuruSonucu> {

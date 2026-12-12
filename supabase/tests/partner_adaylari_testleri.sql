@@ -212,3 +212,19 @@ begin
 end $$;
 
 select 'partner_adaylari: tamam';
+
+-- 021: İnfluencer / YouTuber türü
+set role service_role;
+select public.ortak_basvuru('influencer', 'Saç Rehberi TV', 'Can Demir', '05447778899', p_kvkk => true, p_ip => '8.8.8.8');
+reset role;
+do $$
+declare r jsonb;
+begin
+  assert (select isletme_turu from ortak_adaylari where telefon_norm = '5447778899') = 'influencer', 'influencer türü kaydedilmeli';
+  perform pg_temp.ol('00000000-0000-0000-0000-000000000001');
+  r := public.is_ortagi_olustur('Saç Rehberi TV', 'Can Demir', '0544 777 88 99', p_sehir => 'İstanbul', p_ilce => 'Beşiktaş', p_model => 'sabit', p_tutar => 1000);
+  perform public.ortak_adayi_donustur((select id from ortak_adaylari where telefon_norm = '5447778899'), (r ->> 'id')::uuid);
+  reset role;
+  assert (select isletme_turu from is_ortaklari where id = (r ->> 'id')::uuid) = 'İnfluencer / YouTuber';
+end $$;
+select 'partner_influencer: tamam';

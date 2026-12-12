@@ -8,7 +8,7 @@ import { Kpi, SayfaBasligi, BosDurum } from "@/components/ui";
 import { Cekmece, Pencere, useBilgi } from "@/components/pencere";
 import { BrosurQrKodu } from "@/components/qr/BrosurQrKodu";
 import { DavetBaglantisi, YeniOrtakCekmecesi } from "@/app/(panel)/is-ortaklari/Formlar";
-import { PARTNER_ASAMA, PARTNER_ISLETME_TURU, ortakNo, partnerAdayNo, sayi, tarih, tarihSaat, telefonBicim } from "@/lib/etiketler";
+import { PARTNER_ASAMA, PARTNER_ISLETME_TURU, partnerIsletmeTuru, ortakNo, partnerAdayNo, sayi, tarih, tarihSaat, telefonBicim } from "@/lib/etiketler";
 import {
   partnerAdayAsama,
   partnerAdayAta,
@@ -118,7 +118,7 @@ export function PartnerAdaylari({
     <>
       <SayfaBasligi
         baslik="Partner Adayları"
-        aciklama="Broşürdeki QR kodla başvuran berber, güzellik merkezi ve diş klinikleri. Sahiplenin, görüşün; onaylananlar iş ortağı olur."
+        aciklama="Broşürdeki QR kodla başvuran berber, güzellik merkezi ve influencer / YouTuber'lar. Sahiplenin, görüşün; onaylananlar iş ortağı olur."
         konum={[{ ad: "Ana Sayfa", yol: "/" }, { ad: "Partner Adayları" }]}
       >
         <button className="btn btn-p" type="button" onClick={() => setQrAcik(true)}>
@@ -190,7 +190,7 @@ export function PartnerAdaylari({
                         <button type="button" className="text-left text-metin" onClick={() => setSeciliId(a.id)}>
                           <span className="block font-semibold">{cevir(a.isletme_adi)}</span>
                           <span className="block text-xs text-soluk">
-                            {cevir(PARTNER_ISLETME_TURU[a.isletme_turu])} · {cevir(partnerAdayNo(a.aday_no))}
+                            {cevir(partnerIsletmeTuru(a.isletme_turu))} · {cevir(partnerAdayNo(a.aday_no))}
                           </span>
                         </button>
                       </td>
@@ -227,7 +227,7 @@ export function PartnerAdaylari({
                       <span>
                         <span className="block text-[15px] font-bold">{cevir(a.isletme_adi)}</span>
                         <span className="block text-[13px] text-soluk">
-                          {cevir(PARTNER_ISLETME_TURU[a.isletme_turu])} · {cevir(konum(a))}
+                          {cevir(partnerIsletmeTuru(a.isletme_turu))} · {cevir(konum(a))}
                         </span>
                       </span>
                       <span className={`tag ${PARTNER_ASAMA[a.asama]?.[1] ?? "t-gray"}`}>{cevir(PARTNER_ASAMA[a.asama]?.[0] ?? a.asama)}</span>
@@ -390,7 +390,7 @@ function AdayDetayi({
       kapat={kapat}
       genislik={520}
       baslik={a.isletme_adi}
-      aciklama={`${PARTNER_ISLETME_TURU[a.isletme_turu]} · ${partnerAdayNo(a.aday_no)}`}
+      aciklama={`${partnerIsletmeTuru(a.isletme_turu)} · ${partnerAdayNo(a.aday_no)}`}
       altKisim={
         <>
           {!a.sorumlu_id && acik && (

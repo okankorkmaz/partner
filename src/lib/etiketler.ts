@@ -334,9 +334,11 @@ export const partnerAdayNo = (n: number | null | undefined) => (n ? `PA-${String
 export const PARTNER_ISLETME_TURU: Record<string, string> = {
   berber: "Berber / Kuaför",
   guzellik_merkezi: "Güzellik merkezi",
-  dis_klinigi: "Diş kliniği",
+  influencer: "İnfluencer / YouTuber",
   diger: "Diğer",
 };
+/** Eski kayıtlar için (formda artık sunulmuyor) */
+export const partnerIsletmeTuru = (k: string) => PARTNER_ISLETME_TURU[k] ?? (k === "dis_klinigi" ? "Diş kliniği" : k);
 /** Aşama → [ad, rozet sınıfı]. "donustu" yalnızca iş ortağı kaydı açılınca olur. */
 export const PARTNER_ASAMA: Record<string, [string, string]> = {
   yeni: ["Yeni başvuru", "t-blue"],
