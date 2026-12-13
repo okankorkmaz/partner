@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "X-DNS-Prefetch-Control", value: "off" },
+          { key: "Cross-Origin-Resource-Policy", value: "same-site" },
+          { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+          // Panel ve QR formları arama sonuçlarında görünmemeli (robots.txt de taramayı kapatır).
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
       {
