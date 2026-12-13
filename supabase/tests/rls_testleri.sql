@@ -68,8 +68,9 @@ reset role;
 select pg_temp.ol('00000000-0000-0000-0000-000000000003');
 do $$ declare v uuid; begin
   assert (select count(*) from musteriler) = 0, 'başkasının müşterisini görmemeli';
-  assert (select count(*) from musteri_rehberi()) = 1, 'sınırlı rehber görünümü olmalı';
-  select id into v from musteri_rehberi() limit 1;
+  assert (select count(*) from musteri_rehberi()) = 0, 'rehber başkasının müşterisini göstermemeli';
+  v := (telefon_kontrol('0532 111 22 33')->>'id')::uuid;
+  assert (telefon_kontrol('0532 111 22 33')->>'erisim')::boolean = false, 'erişim olmamalı';
   assert musteri_sahiplen(v)->>'durum' = 'alinmis', 'başkasının müşterisi sahiplenilememeli';
   assert musteri_sahiplen(v)->>'sahip' = 'Satışçı Bir', 'sahibi bildirilmeli';
   assert (select count(*) from satis_surecleri) = 0, 'süreç görmemeli';

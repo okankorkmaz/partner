@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { oturumProfili, PERSONEL_ROLLERI, yoneticiMi } from "@/lib/oturum";
+import { oturumProfili, PERSONEL_ROLLERI, satisciMi, yoneticiMi } from "@/lib/oturum";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { suAn } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
@@ -24,7 +24,7 @@ export default async function Gorevler({ searchParams }: { searchParams: Promise
   let q = supabase.from("gorev_listesi").select(GOREV_ALANLARI).eq("arsiv", arsiv);
   if (!arsiv) q = q.or(`durum.in.(yapilacak,devam_ediyor,beklemede),updated_at.gte.${doksanGun}`);
   let mq = supabase.from("musteri_listesi").select("id, ad_soyad, musteri_no").eq("durum", "aktif").order("ad_soyad").limit(1000);
-  if (profil.rol === "satis_yoneticisi") mq = mq.eq("sorumlu_id", profil.id);
+  if (satisciMi(profil)) mq = mq.eq("sorumlu_id", profil.id);
 
   const [liste, personel, musteriler] = await Promise.all([
     q.order("son_tarih", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false }).limit(2000),

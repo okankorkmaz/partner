@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { suAn } from "@/lib/etiketler";
-import { hitapliAd, oturumProfili, yoneticiMi } from "@/lib/oturum";
+import { hitapliAd, oturumProfili, satisciMi, yoneticiMi } from "@/lib/oturum";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { DONEM_ADI, donemHesapla } from "@/lib/donem";
 import { HataDurum, SayfaBasligi } from "@/components/ui";
@@ -33,7 +33,7 @@ export default async function AnaSayfa({ searchParams }: { searchParams: Promise
   }
   const ozet = data as AnaSayfaOzeti | null;
   const personel = ozet && ozet.rol !== "berber" && ozet.rol !== "musteri";
-  const kapsam = yoneticiMi(profil) ? "İşletmenin" : profil.rol === "satis_yoneticisi" ? "Hastalarınızın" : "Hesabınızın";
+  const kapsam = yoneticiMi(profil) ? "İşletmenin" : satisciMi(profil) ? "Hastalarınızın" : "Hesabınızın";
 
   const bos =
     personel &&

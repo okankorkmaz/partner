@@ -44,7 +44,7 @@ async function sorumluBul(supabase: Awaited<ReturnType<typeof supabaseSunucu>>, 
   const ben = oturum?.claims?.sub as string;
   const { data: p } = await supabase.from("profiller").select("rol").eq("id", ben).single();
   let sorumlu = ben;
-  if (p?.rol !== "satis_yoneticisi") {
+  if (p?.rol === "ana_yonetici") {
     const { data: m } = await supabase.from("musteriler").select("sorumlu_id").eq("id", g.musteri_id).single();
     sorumlu = m?.sorumlu_id ?? ben;
   }

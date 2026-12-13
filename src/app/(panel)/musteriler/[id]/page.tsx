@@ -113,7 +113,7 @@ export default async function MusteriKarti({
       supabase.from("aktivite_listesi").select("id, tur, aciklama, created_at, kullanici_adi").eq("musteri_id", id).order("created_at", { ascending: false }).limit(100),
       supabase.from("asama_gecmisi_listesi").select("id, created_at, surec_no, onceki_asama, yeni_asama, aciklama, degistiren_adi").eq("musteri_id", id).order("created_at", { ascending: false }),
       supabase.from("musteri_etiketleri").select("etiketler(ad)").eq("musteri_id", id),
-      supabase.from("profiller").select("id, ad_soyad").eq("rol", "satis_yoneticisi").eq("aktif", true).order("ad_soyad"),
+      supabase.from("profiller").select("id, ad_soyad").in("rol", ["yonetici", "satis_yoneticisi"]).eq("aktif", true).order("ad_soyad"),
     ]);
 
   const surecListesi = (surecler.data ?? []) as {

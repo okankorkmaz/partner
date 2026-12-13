@@ -19,8 +19,9 @@ export interface MenuOgesi {
   gizli?: boolean;
 }
 
-const YONETIM: Rol[] = ["ana_yonetici", "yonetici"];
-const PERSONEL: Rol[] = [...YONETIM, "satis_yoneticisi"];
+/** Yalnızca süper admin (Ana Yönetici). Diğer personel yalnızca kendi kayıtlarını görür. */
+const YONETIM: Rol[] = ["ana_yonetici"];
+const PERSONEL: Rol[] = [...YONETIM, "yonetici", "satis_yoneticisi"];
 const TUMU: Rol[] = [...PERSONEL, "berber", "musteri"];
 
 /** Tasarım: Bileşen · Sol Menü. Sıra ve adlar kullanıcı isteğiyle: Ana Sayfa, Partnerler, Hasta Adayları, Hastalar, Satış, Teklifler ve Ödemeler, Randevular, Görevler, Komisyonlar, ardından diğerleri. */
@@ -35,7 +36,7 @@ export const MENU: MenuOgesi[] = [
   { yol: "/randevular", ad: "Randevular", ikon: "randevular", roller: PERSONEL, aciklama: "Günlük ve haftalık takvim, randevu listesi ve çakışma kontrolü." },
   { yol: "/gorevler", ad: "Görevler", ikon: "gorevler", roller: PERSONEL, aciklama: "Liste ve pano görünümü, alt görevler, yorumlar ve hatırlatmalar." },
   { yol: "/komisyonlar", ad: "Komisyonlar", ikon: "komisyon", roller: YONETIM, aciklama: "" },
-  { yol: "/raporlar", ad: "Raporlar", ikon: "raporlar", roller: PERSONEL, aciklama: "" },
+  { yol: "/raporlar", ad: "Raporlar", ikon: "raporlar", roller: YONETIM, aciklama: "" },
   { yol: "/kullanicilar", ad: "Kullanıcılar ve Yetkiler", ikon: "kullanicilar", roller: YONETIM, aciklama: "" },
   { yol: "/ayarlar", ad: "Ayarlar", ikon: "ayarlar", roller: YONETIM, aciklama: "" },
 

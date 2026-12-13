@@ -88,11 +88,12 @@ select pg_temp.ol('00000000-0000-0000-0000-000000000002');
 do $$
 begin
   update public.profiller set kullanici_adi = 'ele-gecir' where id = '00000000-0000-0000-0000-000000000001';
-  raise exception 'GEÇMEMELİYDİ';
+  if found then raise exception 'GEÇMEMELİYDİ'; end if;
 exception when raise_exception then
   if sqlerrm = 'GEÇMEMELİYDİ' then raise; end if;
 end $$;
--- ama satış yöneticisinin kullanıcı adını düzenleyebilir
+-- Satış yöneticisinin kullanıcı adını yalnızca Ana Yönetici düzenler (20261213000024)
+select pg_temp.ol('00000000-0000-0000-0000-000000000001');
 update public.profiller set kullanici_adi = 'satis1' where id = '00000000-0000-0000-0000-000000000003';
 reset role;
 

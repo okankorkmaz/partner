@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { oturumProfili, PERSONEL_ROLLERI } from "@/lib/oturum";
+import { oturumProfili, yoneticiMi } from "@/lib/oturum";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { ayEtiketi, gunKodu, KAYNAK_ADI, KOMISYON_MODELI, sayi, suAn, tl } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
@@ -260,7 +260,7 @@ function modelKur(tur: RaporTuru, v: J, donemAdi: string): RaporModeli {
 export default async function RaporSayfasi({ searchParams }: { searchParams: Promise<{ rapor?: string; donem?: string; bas?: string; bit?: string }> }) {
   const p = await searchParams;
   const profil = await oturumProfili();
-  if (!PERSONEL_ROLLERI.includes(profil.rol)) redirect("/");
+  if (!yoneticiMi(profil)) redirect("/");
 
   const tur = (RAPOR_TURLERI.find((r) => r.kod === p.rapor)?.kod ?? "genel") as RaporTuru;
   const donem = (DONEMLER.find((d) => d.kod === p.donem)?.kod ?? "bu-ay") as Donem;

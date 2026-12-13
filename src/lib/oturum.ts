@@ -31,8 +31,15 @@ export const oturumProfili = cache(async (): Promise<Profil> => {
   return profil;
 });
 
-export function yoneticiMi(p: Profil) {
-  return p.rol === "ana_yonetici" || p.rol === "yonetici";
+/** Süper admin (Ana Yönetici): tüm verileri görür; Ayarlar, Kullanıcılar, Raporlar yalnızca ona açıktır. */
+export function yoneticiMi(p: Pick<Profil, "rol">) {
+  return p.rol === "ana_yonetici";
+}
+
+/** Yalnızca kendi kayıtlarını gören personel (Yönetici ve Satış Yöneticisi). */
+export const SATIS_ROLLERI: Rol[] = ["yonetici", "satis_yoneticisi"];
+export function satisciMi(p: Pick<Profil, "rol">) {
+  return SATIS_ROLLERI.includes(p.rol);
 }
 
 /** "Okan Bey", hitap yoksa ad soyad */

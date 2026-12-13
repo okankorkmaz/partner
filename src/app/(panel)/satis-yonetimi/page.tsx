@@ -34,7 +34,7 @@ export default async function SatisYonetimi() {
       .limit(50),
     supabase.from("asama_gecmisi_listesi").select("yeni_asama").eq("yeni_grup", "kayip").gte("created_at", ayBasi),
     yoneticiMi(profil)
-      ? supabase.from("profiller").select("id, ad_soyad").eq("rol", "satis_yoneticisi").eq("aktif", true).order("ad_soyad")
+      ? supabase.from("profiller").select("id, ad_soyad").in("rol", ["yonetici", "satis_yoneticisi"]).eq("aktif", true).order("ad_soyad")
       : Promise.resolve({ data: [] }),
   ]);
 
