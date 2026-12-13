@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
-import { oturumProfili, yoneticiMi } from "@/lib/oturum";
+import { oturumProfili, PERSONEL_ROLLERI, yoneticiMi } from "@/lib/oturum";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { ayEtiketi, gunKodu, KAYNAK_ADI, KOMISYON_MODELI, sayi, suAn, tl } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
 import { Raporlar } from "./Raporlar";
-import { RAPOR_TURLERI, DONEMLER, type RaporModeli, type RaporTuru, type Donem } from "./turler";
+import { RAPOR_TURLERI, DONEMLER, YONETICI_RAPORLARI, type RaporModeli, type RaporTuru, type Donem } from "./turler";
 import { yerel, cevir } from "@/lib/i18n";
 
 export const generateMetadata = () => ({ title: cevir("Raporlar") });
@@ -260,9 +260,12 @@ function modelKur(tur: RaporTuru, v: J, donemAdi: string): RaporModeli {
 export default async function RaporSayfasi({ searchParams }: { searchParams: Promise<{ rapor?: string; donem?: string; bas?: string; bit?: string }> }) {
   const p = await searchParams;
   const profil = await oturumProfili();
-  if (!yoneticiMi(profil)) redirect("/");
+  if (!PERSONEL_ROLLERI.includes(profil.rol)) redirect("/");
+  // Herkes raporları görür; veriler veritabanında kişinin kendi kayıtlarıyla sınırlanır.
+  // İş ortağı ve komisyon raporları tüm kliniğe ait olduğu için yalnızca Ana Yönetici'ye açıktır.
+  const turler = RAPOR_TURLERI.map((r) => r.kod).filter((k) => yoneticiMi(profil) || !YONETICI_RAPORLARI.includes(k));
 
-  const tur = (RAPOR_TURLERI.find((r) => r.kod === p.rapor)?.kod ?? "genel") as RaporTuru;
+  const tur = (turler.find((k) => k === p.rapor) ?? "genel") as RaporTuru;
   const donem = (DONEMLER.find((d) => d.kod === p.donem)?.kod ?? "bu-ay") as Donem;
   const [bas, bit] = donemAraligi(donem, gunKodu(suAn()), p.bas, p.bit);
 
@@ -271,5 +274,5 @@ export default async function RaporSayfasi({ searchParams }: { searchParams: Pro
   if (error) return <HataDurum baslik="Rapor yüklenemedi" aciklama="Bağlantınızı kontrol edip yeniden deneyin." />;
 
   const donemAdi = donem === "ozel" ? `${bas.split("-").reverse().join(".")} – ${bit.split("-").reverse().join(".")}` : DONEMLER.find((d) => d.kod === donem)!.ad.toLocaleLowerCase("tr-TR");
-  return <Raporlar tur={tur} donem={donem} bas={bas} bit={bit} model={modelKur(tur, (data ?? {}) as J, donemAdi)} />;
+  return <Raporlar tur={tur} donem={donem} bas={bas} bit={bit} model={modelKur(tur, (data ?? {}) as J, donemAdi)} turler={turler} />;
 }

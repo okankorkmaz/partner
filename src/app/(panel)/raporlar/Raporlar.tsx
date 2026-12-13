@@ -36,7 +36,7 @@ const DEGER: Record<Renk, string> = {
   turuncu: "text-[#C2610C]",
 };
 
-export function Raporlar({ tur, donem, bas, bit, model }: { tur: RaporTuru; donem: Donem; bas: string; bit: string; model: RaporModeli }) {
+export function Raporlar({ tur, donem, bas, bit, model, turler }: { tur: RaporTuru; donem: Donem; bas: string; bit: string; model: RaporModeli; turler: RaporTuru[] }) {
   const router = useRouter();
   const [ozelBas, setOzelBas] = useState(bas);
   const [ozelBit, setOzelBit] = useState(bit);
@@ -83,7 +83,7 @@ export function Raporlar({ tur, donem, bas, bit, model }: { tur: RaporTuru; done
 
       <div className="flex flex-wrap items-start gap-5">
         <nav aria-label={cevir("Rapor listesi")} className="card yazdirma-yok flex w-full gap-1 overflow-x-auto p-2 md:w-60 md:flex-none md:flex-col md:gap-0.5">
-          {RAPOR_TURLERI.map((r) => {
+          {RAPOR_TURLERI.filter((r) => turler.includes(r.kod)).map((r) => {
             const Ikon = IKON[r.kod];
             const aktif = r.kod === tur;
             return (
