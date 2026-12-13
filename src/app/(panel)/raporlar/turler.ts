@@ -28,6 +28,9 @@ export const RAPOR_TURLERI: { kod: RaporTuru; baslik: string; kisa: string; acik
   { kod: "komisyon", baslik: "Komisyon Raporu", kisa: "Komisyon", aciklama: "Hak edilen, ödenen ve itiraz edilen komisyonlar." },
 ];
 
+/** Yalnızca Ana Yönetici'nin göreceği raporlar (tüm kliniğin iş ortağı ve komisyon verisi). */
+export const YONETICI_RAPORLARI: RaporTuru[] = ["ortak", "komisyon"];
+
 export const DONEMLER: { kod: Donem; ad: string }[] = [
   { kod: "bu-ay", ad: "Bu ay" },
   { kod: "gecen-ay", ad: "Geçen ay" },

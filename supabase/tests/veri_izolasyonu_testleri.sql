@@ -47,9 +47,13 @@ begin
   end if;
   if (select count(*) from musteri_rehberi(null)) <> 1 then raise exception 'rehber yalnızca kendi hastası'; end if;
   if (ana_sayfa_ozeti() -> 'kartlar' ->> 'toplam_musteri')::int <> 1 then raise exception 'ana sayfa kapsamı yanlış'; end if;
+  -- Raporlar açık ama yalnızca kendi verisiyle (20261213000025)
+  if (public.rapor('musteri', (now() at time zone 'Europe/Istanbul')::date - 30, (now() at time zone 'Europe/Istanbul')::date) ->> 'toplam')::int <> 1 then
+    raise exception 'yönetici raporu yalnızca kendi hastasını saymalı';
+  end if;
   begin
-    perform public.rapor('genel', (now() at time zone 'Europe/Istanbul')::date - 30, (now() at time zone 'Europe/Istanbul')::date);
-    raise exception 'yönetici raporu görmemeliydi';
+    perform public.rapor('komisyon', (now() at time zone 'Europe/Istanbul')::date - 30, (now() at time zone 'Europe/Istanbul')::date);
+    raise exception 'yönetici komisyon raporunu görmemeliydi';
   exception when others then
     if sqlerrm like '%görmemeliydi%' then raise; end if;
   end;
