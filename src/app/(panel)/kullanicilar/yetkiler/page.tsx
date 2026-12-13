@@ -27,23 +27,17 @@ const PROFILLER: { kod: ProfilKodu; ad: string; aciklama: string; yetki: Record<
   {
     kod: "yonetici",
     ad: "Yönetici",
-    aciklama: "Operasyon, satış ve finansı yönetir; tahsilat ve indirim onaylarını verir. Denetim kayıtları kapalıdır.",
+    aciklama: "Yalnızca kendisine atanan veya sahiplendiği hastaları görür (satış yöneticisiyle aynı kapsam). Ayarlar, kullanıcılar ve raporlar kapalıdır.",
     yetki: {
-      Hastalar: "GODSA",
+      Hastalar: "GODA",
       "Hasta iletişim bilgileri": "GD",
       "Özel görüşme notları": "GOD",
-      "Hasta arşivi": "GY",
-      "Hasta adayları havuzu": "GOY",
+      "Hasta adayları havuzu": "GO",
       "Satış süreçleri": "GODA",
-      Randevular: "GODSA",
+      Randevular: "GODA",
       Görevler: "GODS",
-      Teklifler: "GODNA",
-      Tahsilatlar: "GONA",
-      Komisyonlar: "GODNAY",
-      "İş ortakları": "GODAY",
-      Raporlar: "GA",
-      "Kullanıcılar ve Yetkiler": "GODY",
-      Ayarlar: "GY",
+      Teklifler: "GODA",
+      Tahsilatlar: "GOA",
     },
   },
   {
@@ -60,7 +54,6 @@ const PROFILLER: { kod: ProfilKodu; ad: string; aciklama: string; yetki: Record<
       Görevler: "GODS",
       Teklifler: "GODA",
       Tahsilatlar: "GOA",
-      Raporlar: "GA",
     },
   },
   {
@@ -72,8 +65,8 @@ const PROFILLER: { kod: ProfilKodu; ad: string; aciklama: string; yetki: Record<
 ];
 
 const ROLLER: { kod: ProfilKodu | "musteri"; ad: string; rozet: string; sinif: string; aciklama: string; maddeler: string[] }[] = [
-  { kod: "ana_yonetici", ad: "Ana Yönetici", rozet: "Sistem rolü", sinif: "t-navy", aciklama: "Tüm sistemi yönetir; yönetici davet eder ve denetim kayıtlarını görür.", maddeler: ["Tüm modüller ve ayarlar", "Kullanıcı ve yetki yönetimi", "En az bir Ana Yönetici zorunlu"] },
-  { kod: "yonetici", ad: "Yönetici", rozet: "Profil ile", sinif: "t-blue", aciklama: "Operasyon, satış ve finans işlemlerini yönetir.", maddeler: ["Tahsilat ve indirim onayı", "Satış yöneticisi ve iş ortağı davet eder"] },
+  { kod: "ana_yonetici", ad: "Ana Yönetici", rozet: "Sistem rolü", sinif: "t-navy", aciklama: "Süper admin: tüm verileri görür; ayarlar, kullanıcılar ve raporlar yalnızca ona açıktır.", maddeler: ["Tüm modüller ve ayarlar", "Kullanıcı ve yetki yönetimi", "En az bir Ana Yönetici zorunlu"] },
+  { kod: "yonetici", ad: "Yönetici", rozet: "Profil ile", sinif: "t-blue", aciklama: "Yalnızca kendi hastalarını ve kayıtlarını görür.", maddeler: ["Satış yöneticisiyle aynı veri kapsamı", "Ayarlar, kullanıcılar ve raporlar kapalı"] },
   { kod: "satis_yoneticisi", ad: "Satış Yöneticisi", rozet: "Profil ile", sinif: "t-gold", aciklama: "Hasta adaylarını sahiplenir, hastaları ve satış süreçlerini yönetir.", maddeler: ["Sahiplendiği adayların iletişim bilgilerini görür", "Özel görüşme notu yazar"] },
   { kod: "berber", ad: "Berber / İş Ortağı", rozet: "Kısıtlı", sinif: "t-orange", aciklama: "Kendi yönlendirdiği hastaların genel durumunu ve komisyonlarını görür.", maddeler: ["Özel notlara ve görüşmelere erişemez", "Hasta yönlendirme ve itiraz"] },
   { kod: "musteri", ad: "Hasta", rozet: "Sonraki sürüm", sinif: "t-gray", aciklama: "Hasta portalı için ayrılmış rol. Bu sürümde davetle açılmaz.", maddeler: ["Randevu ve ödeme planını görme", "Belge yükleme"] },

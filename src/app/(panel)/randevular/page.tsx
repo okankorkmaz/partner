@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { oturumProfili, PERSONEL_ROLLERI, yoneticiMi } from "@/lib/oturum";
+import { oturumProfili, satisciMi, PERSONEL_ROLLERI, yoneticiMi } from "@/lib/oturum";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { gunKodu, suAn } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
@@ -47,7 +47,7 @@ export default async function Randevular({ searchParams }: { searchParams: Promi
   if (sp.p?.startsWith("d:")) q = q.eq("doktor_id", sp.p.slice(2));
   else if (sp.p?.startsWith("u:")) q = q.is("doktor_id", null).eq("sorumlu_id", sp.p.slice(2));
 
-  const [liste, secenekler] = await Promise.all([q, secenekleriGetir(supabase, profil.id, profil.rol === "satis_yoneticisi")]);
+  const [liste, secenekler] = await Promise.all([q, secenekleriGetir(supabase, profil.id, satisciMi(profil))]);
   if (liste.error) return <HataDurum baslik="Randevular yüklenemedi" aciklama="Bağlantınızı kontrol edip yeniden deneyin." />;
 
   return (

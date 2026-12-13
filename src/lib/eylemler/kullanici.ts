@@ -130,7 +130,7 @@ export async function kullaniciOlustur(girdi: {
   sifre: string;
 }): Promise<Sonuc<{ kullanici_adi: string }>> {
   const cagiran = await cagiranRol();
-  if (!cagiran || !["ana_yonetici", "yonetici"].includes(cagiran.rol)) return { hata: "Bu işlem için yetkiniz yok." };
+  if (!cagiran || cagiran.rol !== "ana_yonetici") return { hata: "Bu işlem için yetkiniz yok." };
 
   const ad = (girdi.ad_soyad ?? "").trim().replace(/\s+/g, " ").slice(0, 120);
   const kAdi = (girdi.kullanici_adi ?? "").trim().toLocaleLowerCase("tr-TR");
@@ -203,7 +203,7 @@ export async function kullaniciOlustur(girdi: {
 /** Yönetici, başka bir kullanıcının şifresini doğrudan belirler; kullanıcının tüm oturumları kapanır. */
 export async function kullaniciSifresiBelirle(kullanici: string, sifre: string): Promise<Sonuc> {
   const cagiran = await cagiranRol();
-  if (!cagiran || !["ana_yonetici", "yonetici"].includes(cagiran.rol)) return { hata: "Bu işlem için yetkiniz yok." };
+  if (!cagiran || cagiran.rol !== "ana_yonetici") return { hata: "Bu işlem için yetkiniz yok." };
   if (kullanici === cagiran.id) return { hata: "Kendi şifrenizi buradan değiştiremezsiniz." };
 
   const servis = supabaseServis();
@@ -235,7 +235,7 @@ export async function kullaniciSifresiBelirle(kullanici: string, sifre: string):
  */
 export async function kullaniciRolDegistir(kullanici: string, rol: string, is_ortagi_id?: string): Promise<Sonuc> {
   const cagiran = await cagiranRol();
-  if (!cagiran || !["ana_yonetici", "yonetici"].includes(cagiran.rol)) return { hata: "Bu işlem için yetkiniz yok." };
+  if (!cagiran || cagiran.rol !== "ana_yonetici") return { hata: "Bu işlem için yetkiniz yok." };
   if (kullanici === cagiran.id) return { hata: "Kendi rolünüzü değiştiremezsiniz." };
   if (!["yonetici", "satis_yoneticisi", "berber"].includes(rol)) return { hata: "Rol seçin." };
   if (rol === "berber" && !is_ortagi_id) return { hata: "İş ortağı rolü için bağlanacak iş ortağı kaydını seçin." };

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { oturumProfili, PERSONEL_ROLLERI } from "@/lib/oturum";
+import { oturumProfili, satisciMi, PERSONEL_ROLLERI } from "@/lib/oturum";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { gunKodu, suAn } from "@/lib/etiketler";
 import { HataDurum } from "@/components/ui";
@@ -33,7 +33,7 @@ export default async function RandevuListeSayfasi({ searchParams }: { searchPara
       .lt("baslangic", `${sonrakiGun}T00:00:00+03:00`)
       .order("baslangic")
       .limit(2000),
-    secenekleriGetir(supabase, profil.id, profil.rol === "satis_yoneticisi"),
+    secenekleriGetir(supabase, profil.id, satisciMi(profil)),
   ]);
   if (liste.error) return <HataDurum baslik="Randevular yüklenemedi" aciklama="Bağlantınızı kontrol edip yeniden deneyin." />;
 

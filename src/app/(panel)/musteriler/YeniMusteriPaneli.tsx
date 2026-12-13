@@ -142,7 +142,7 @@ function YeniMusteriFormu({
       >,
     ) =>
       setF({ ...f, [k]: ev.target.value });
-  const satisci = rol === "satis_yoneticisi";
+  const satisci = rol === "satis_yoneticisi" || rol === "yonetici";
 
   const kaydet = (ev: React.FormEvent) => {
     ev.preventDefault();

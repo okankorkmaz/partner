@@ -43,7 +43,7 @@ export async function secenekleriGetir(supabase: Awaited<ReturnType<typeof supab
   if (satisci) mq = mq.eq("sorumlu_id", ben);
   const gq = satisci
     ? supabase.from("profiller").select("id, ad_soyad").eq("id", ben)
-    : supabase.from("profiller").select("id, ad_soyad").eq("rol", "satis_yoneticisi").eq("aktif", true).order("ad_soyad");
+    : supabase.from("profiller").select("id, ad_soyad").in("rol", ["yonetici", "satis_yoneticisi"]).eq("aktif", true).order("ad_soyad");
   const [m, t, d, g] = await Promise.all([
     mq,
     supabase.from("randevu_turleri").select("id, ad").order("id"),

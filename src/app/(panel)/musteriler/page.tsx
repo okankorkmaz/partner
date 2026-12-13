@@ -38,7 +38,7 @@ export default async function Musteriler({ searchParams }: { searchParams: Promi
       SEKMELER.map(([k]) => supabase.from("musteri_listesi").select("id", { count: "exact", head: true }).eq("durum", k)),
     ),
     supabase.from("satis_asamalari").select("id, ad, sira").eq("aktif", true).order("sira"),
-    supabase.from("profiller").select("id, ad_soyad").eq("rol", "satis_yoneticisi").eq("aktif", true).order("ad_soyad"),
+    supabase.from("profiller").select("id, ad_soyad").in("rol", ["yonetici", "satis_yoneticisi"]).eq("aktif", true).order("ad_soyad"),
     supabase.from("is_ortaklari").select("id, ad_soyad, isletme_adi, sehir").eq("durum", "aktif").order("ad_soyad"),
   ]);
 

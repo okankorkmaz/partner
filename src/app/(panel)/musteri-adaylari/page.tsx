@@ -34,7 +34,7 @@ export default async function MusteriAdaylari({ searchParams }: { searchParams: 
     supabase.rpc("aday_havuzu_ozeti"),
     benimkiler,
     yonetici
-      ? supabase.from("profiller").select("id, ad_soyad").eq("rol", "satis_yoneticisi").eq("aktif", true).order("ad_soyad")
+      ? supabase.from("profiller").select("id, ad_soyad").in("rol", ["yonetici", "satis_yoneticisi"]).eq("aktif", true).order("ad_soyad")
       : Promise.resolve({ data: [] }),
   ]);
 
