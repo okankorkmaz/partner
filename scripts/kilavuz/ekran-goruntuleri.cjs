@@ -4,6 +4,7 @@
 //    mudur@demo.local (Deniz Kurt, yonetici) kullanıcısı eklenir; ayarlarda marka "Fynda Health Clinic" yazılır.
 // Kullanım: node scripts/kilavuz/ekran-goruntuleri.cjs <giris|ana|mudur|satis|berber|mobil>
 // PNG çıktıları ../kilavuz/img altına yazılır; webp dönüşümü ve PDF için bkz. scripts/kilavuz/pdf.mjs.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Bağımsız CommonJS belgeleme aracı.
 const { chromium } = require('playwright');
 const B = 'http://localhost:3000', OUT = '/home/user/kilavuz/img/';
 const M = 'b4dcb7ff-6edc-45bf-b327-073bff75843c', IO = '1bb4cdb9-7a1a-4bd2-b1d2-563ec1db8f80';

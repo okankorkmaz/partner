@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LogoIsaret } from "@/components/Logo";
 import { markaAdi } from "@/lib/marka";
+import { aktifDil, cevir } from "@/lib/i18n";
 import { sirketBilgisi } from "@/lib/sirket";
 import type { SirketAyari } from "@/lib/eylemler/ayar";
 
@@ -10,7 +11,7 @@ import type { SirketAyari } from "@/lib/eylemler/ayar";
  * Şirket bilgileri Ayarlar → Şirket Bilgileri'nden okunur.
  */
 
-export const metadata = { title: "Gizlilik Politikası" };
+export const generateMetadata = () => ({ title: cevir("Gizlilik Politikası") });
 
 const GUNCELLEME = "6 Aralık 2026";
 
@@ -27,10 +28,16 @@ export default async function GizlilikSayfasi() {
   const [marka, sirket] = await Promise.all([markaAdi(), sirketBilgisi().catch(() => ({}) as Partial<SirketAyari>)]);
   const unvan = sirket.unvan?.trim() || marka;
   const eposta = sirket.e_posta?.trim();
+  const turkceDisi = aktifDil() !== "tr";
 
   return (
     <main className="min-h-dvh bg-zemin px-4 py-8 sm:py-12">
-      <article className="mx-auto max-w-[780px] rounded-2xl border border-cizgi bg-white px-5 py-8 sm:px-10 sm:py-10">
+      {turkceDisi && (
+        <p className="mx-auto mb-4 max-w-[780px] rounded-xl border border-cizgi bg-white px-5 py-3 text-sm text-govde">
+          {cevir("Gizlilik metni şu anda Türkçe sunulmaktadır. Açıklamaya ihtiyacınız varsa klinikle iletişime geçin.")}
+        </p>
+      )}
+      <article lang="tr" className="mx-auto max-w-[780px] rounded-2xl border border-cizgi bg-white px-5 py-8 sm:px-10 sm:py-10">
         <header className="flex items-center gap-3 border-b border-cizgi pb-6">
           <LogoIsaret boyut={40} />
           <div>

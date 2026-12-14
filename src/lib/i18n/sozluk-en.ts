@@ -1672,6 +1672,8 @@ export const INGILIZCE: Record<string, string> = {
   "E-posta adresi veya kullanıcı adı": "Email address or username",
   "ad.soyad@sirket.com": "name.surname@company.com",
   "Geçerli bir e-posta adresi veya kullanıcı adı girin.": "Enter a valid email address or username.",
+  "Gizlilik Politikası": "Privacy Policy",
+  "Gizlilik metni şu anda Türkçe sunulmaktadır. Açıklamaya ihtiyacınız varsa klinikle iletişime geçin.": "The privacy notice is currently available in Turkish. If you need help understanding it, please contact the clinic.",
   "Şifremi unuttum": "Forgot password",
   "Şifreniz": "Your password",
   "Şifreyi gizle": "Hide password",

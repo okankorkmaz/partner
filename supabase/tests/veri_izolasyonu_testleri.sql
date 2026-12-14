@@ -84,3 +84,17 @@ end $$;
 
 reset role;
 select 'veri izolasyonu testleri geçti';
+
+
+-- Profili pasife alınan personelin rapor çağrısı veri dönmeden reddedilir.
+select pg_temp.ol('00000000-0000-0000-0000-000000000001');
+update public.profiller set aktif = false where id = '00000000-0000-0000-0000-000000000003';
+select pg_temp.ol('00000000-0000-0000-0000-000000000003');
+do $$
+begin
+  perform public.rapor('musteri', current_date - 30, current_date);
+  raise exception 'Pasif kullanıcı rapora erişmemeli';
+exception when insufficient_privilege then
+  null;
+end $$;
+reset role;

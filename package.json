@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mjs",
     "ceviri:sar": "node scripts/i18n/sar.mjs",
     "ceviri:kontrol": "node scripts/i18n/topla.mjs"
   },

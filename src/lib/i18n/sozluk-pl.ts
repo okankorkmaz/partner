@@ -1671,6 +1671,8 @@ export const LEHCE: Record<string, string> = {
   "E-posta adresi veya kullanıcı adı": "Adres e-mail lub nazwa użytkownika",
   "ad.soyad@sirket.com": "imie.nazwisko@firma.com",
   "Geçerli bir e-posta adresi veya kullanıcı adı girin.": "Wpisz prawidłowy adres e-mail lub nazwę użytkownika.",
+  "Gizlilik Politikası": "Polityka prywatności",
+  "Gizlilik metni şu anda Türkçe sunulmaktadır. Açıklamaya ihtiyacınız varsa klinikle iletişime geçin.": "Informacja o prywatności jest obecnie dostępna w języku tureckim. Jeśli potrzebujesz wyjaśnień, skontaktuj się z kliniką.",
   "Şifremi unuttum": "Nie pamiętasz hasła",
   "Şifreniz": "Twoje hasło",
   "Şifreyi gizle": "Ukryj hasło",
