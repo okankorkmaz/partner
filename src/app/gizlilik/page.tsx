@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { LogoIsaret } from "@/components/Logo";
 import { markaAdi } from "@/lib/marka";
-import { aktifDil, cevir } from "@/lib/i18n";
+import { aktifDil, cevir, DIL_CEREZI, dilGecerli } from "@/lib/i18n";
 import { sirketBilgisi } from "@/lib/sirket";
 import type { SirketAyari } from "@/lib/eylemler/ayar";
 
@@ -28,7 +29,9 @@ export default async function GizlilikSayfasi() {
   const [marka, sirket] = await Promise.all([markaAdi(), sirketBilgisi().catch(() => ({}) as Partial<SirketAyari>)]);
   const unvan = sirket.unvan?.trim() || marka;
   const eposta = sirket.e_posta?.trim();
-  const turkceDisi = aktifDil() !== "tr";
+  // Dil ziyaretçiye göre değişir; Next.js bu sayfayı istek geldiğinde oluşturmalı.
+  const secilenDil = (await cookies()).get(DIL_CEREZI)?.value;
+  const turkceDisi = (dilGecerli(secilenDil) ? secilenDil : aktifDil()) !== "tr";
 
   return (
     <main className="min-h-dvh bg-zemin px-4 py-8 sm:py-12">

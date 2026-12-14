@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Gizlilik ekranının başlığı ve açıklaması ziyaretçinin diline göre değişir.
+        source: "/gizlilik",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
+      {
         // Şifre yenileme ve davet bağlantıları gizli anahtar taşır: arama motorları dizinlemesin,
         // tarayıcı önbelleğe almasın, başka sitelere adres bilgisi gitmesin.
         source: "/:yol(sifre-yenile|davet|sifremi-unuttum|giris)/:path*",
