@@ -16,7 +16,7 @@ import { cevir } from "@/lib/i18n";
 
 export default async function AnaSayfa({ searchParams }: { searchParams: Promise<{ donem?: string }> }) {
   const { donem: d } = await searchParams;
-  const donem = d && DONEM_ADI[d] ? d : "bu-ay";
+  const donem = typeof d === "string" && Object.hasOwn(DONEM_ADI, d) ? d : "bu-ay";
   const simdi = suAn();
   const { baslangic, metin } = donemHesapla(donem, simdi);
   const supabase = await supabaseSunucu();

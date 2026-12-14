@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { oturumProfili, PERSONEL_ROLLERI, yoneticiMi } from "@/lib/oturum";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { HataDurum } from "@/components/ui";
+import { satisAyBaslangici } from "@/lib/donem";
 import { suAn } from "@/lib/etiketler";
 import { SatisPanosu, type GecmisSatiri, type SurecKarti } from "./SatisPanosu";
 import { cevir } from "@/lib/i18n";
@@ -15,8 +16,7 @@ export default async function SatisYonetimi() {
 
   const an = suAn();
   const otuzGun = new Date(an - 30 * 86400_000).toISOString();
-  const simdi = new Date(an);
-  const ayBasi = new Date(Date.UTC(simdi.getUTCFullYear(), simdi.getUTCMonth(), 1) - 3 * 3600_000).toISOString();
+  const ayBasi = satisAyBaslangici(an);
 
   const [surecler, asamalar, gecmis, kayiplar, satiscilar] = await Promise.all([
     supabase

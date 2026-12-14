@@ -1,4 +1,4 @@
-import { AY_ADLARI } from "./etiketler";
+import { AY_ADLARI, gunKodu, istanbulIso } from "./etiketler";
 import { cevir } from "@/lib/i18n";
 
 export const DONEM_ADI: Record<string, string> = {
@@ -10,7 +10,7 @@ export const DONEM_ADI: Record<string, string> = {
 
 /** İstanbul saatine göre dönem başlangıcı (YYYY-MM-DD) ve "1–28 Kasım 2026" metni */
 export function donemHesapla(anahtar: string, simdi: number) {
-  const bugun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date(simdi));
+  const bugun = gunKodu(simdi);
   const [y, m, d] = bugun.split("-").map(Number);
   let bas = new Date(Date.UTC(y, m - 1, 1));
   if (anahtar === "bu-hafta") {
@@ -32,4 +32,9 @@ export function donemHesapla(anahtar: string, simdi: number) {
         ? `${bd} ${cevir(AY_ADLARI[bm])} – ${d} ${cevir(AY_ADLARI[m - 1])} ${y}`
         : `${bd} ${cevir(AY_ADLARI[bm])} ${by} – ${d} ${cevir(AY_ADLARI[m - 1])} ${y}`;
   return { baslangic: bas.toISOString().slice(0, 10), metin };
+}
+
+/** Satış panosundaki aylık kayıplar, ana sayfayla aynı yerel ayda başlar. */
+export function satisAyBaslangici(simdi: number) {
+  return istanbulIso(donemHesapla("bu-ay", simdi).baslangic, "00:00");
 }
