@@ -7,6 +7,10 @@ declare
   sonraki text := 'where aktif and rol = ''ana_yonetici''';
 begin
   if strpos(tanim, sonraki) > 0 then return; end if;
+  -- Canlıdaki daha önce uygulanmış fonksiyon CRLF satır sonları kullanabilir.
+  if strpos(tanim, onceki) = 0 then
+    onceki := replace(onceki, chr(10), chr(13) || chr(10));
+  end if;
   if strpos(tanim, onceki) = 0 then
     raise exception 'Şifre talebi bildirim filtresi beklenen biçimde değil.';
   end if;
