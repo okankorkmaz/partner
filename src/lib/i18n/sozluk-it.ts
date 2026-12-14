@@ -1671,6 +1671,8 @@ export const ITALYANCA: Record<string, string> = {
   "E-posta adresi veya kullanıcı adı": "Indirizzo e-mail o nome utente",
   "ad.soyad@sirket.com": "nome.cognome@azienda.com",
   "Geçerli bir e-posta adresi veya kullanıcı adı girin.": "Inserisci un indirizzo e-mail o un nome utente valido.",
+  "Gizlilik Politikası": "Informativa sulla privacy",
+  "Gizlilik metni şu anda Türkçe sunulmaktadır. Açıklamaya ihtiyacınız varsa klinikle iletişime geçin.": "L’informativa sulla privacy è attualmente disponibile in turco. Se hai bisogno di chiarimenti, contatta la clinica.",
   "Şifremi unuttum": "Password dimenticata",
   "Şifreniz": "La tua password",
   "Şifreyi gizle": "Nascondi password",

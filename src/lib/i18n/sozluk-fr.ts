@@ -1671,6 +1671,8 @@ export const FRANSIZCA: Record<string, string> = {
   "E-posta adresi veya kullanıcı adı": "Adresse e-mail ou nom d'utilisateur",
   "ad.soyad@sirket.com": "prenom.nom@entreprise.com",
   "Geçerli bir e-posta adresi veya kullanıcı adı girin.": "Saisissez une adresse e-mail ou un nom d'utilisateur valide.",
+  "Gizlilik Politikası": "Politique de confidentialité",
+  "Gizlilik metni şu anda Türkçe sunulmaktadır. Açıklamaya ihtiyacınız varsa klinikle iletişime geçin.": "L’avis de confidentialité est actuellement disponible en turc. Si vous avez besoin d’explications, contactez la clinique.",
   "Şifremi unuttum": "Mot de passe oublié",
   "Şifreniz": "Votre mot de passe",
   "Şifreyi gizle": "Masquer le mot de passe",

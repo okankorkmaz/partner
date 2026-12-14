@@ -58,30 +58,30 @@ Demo hesapları (yalnızca yerel `supabase/seed.sql`, şifre `Demo12345!`): `yon
 
 ```bash
 supabase/tests/calistir.sh   # yerel PostgreSQL üzerinde şemayı kurar ve RLS/iş kuralı testlerini çalıştırır
-npm run lint && npm run build
+npm run lint && npm test && npm run build
 ```
 
 ## Vercel
 
 Depo Vercel'e bağlandıktan sonra ortam değişkenleri: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; isteğe bağlı `DEMO_EPOSTA` / `DEMO_SIFRE` (giriş ekranında “Demo Girişi” düğmesi) ve `NEXT_PUBLIC_DESTEK_EPOSTA` (alt bilgide destek adresi).
 
-## Arayüz dili (Türkçe / English / Italiano / Français)
+## Arayüz dili (Türkçe / English / Italiano / Français / Polski)
 
-Arayüz Türkçe yazılır; karşılıklar `src/lib/i18n/sozluk-en.ts`, `sozluk-it.ts` ve `sozluk-fr.ts` sözlüklerindedir
-(anahtarlar Türkçe kaynak metindir, üç sözlükte aynıdır). Sözlükler istemci paketine girmez: sunucu hepsini yükler,
+Arayüz Türkçe yazılır; karşılıklar `src/lib/i18n/sozluk-en.ts`, `sozluk-it.ts`, `sozluk-fr.ts` ve `sozluk-pl.ts` sözlüklerindedir
+(anahtarlar Türkçe kaynak metindir, dört sözlükte aynıdır). Sözlükler istemci paketine girmez: sunucu hepsini yükler,
 tarayıcıya yalnızca etkin dilin sözlüğü sayfaya gömülü olarak gelir (Türkçede hiç gelmez).
 
 - Ekrandaki metinler `cevir("Kaydet")` ile çevrilir. Değişkenli metinler yer tutucuyla yazılır: `cevir("{0} kayıt", n)`.
   Sözlükte olmayan metin (müşteri adı, telefon…) olduğu gibi kalır; `"12 gün önce"` gibi çalışma anında oluşan
   metinler sözlükteki `"{0} gün önce"` deseniyle eşleştirilir.
 - Etkin dil: kullanıcının seçimi (`dil` çerezi + hesabın kendi tercihi), yoksa Ayarlar → Genel Ayarlar → Arayüz dili.
-  Kullanıcı dili profil menüsünden, giriş ve QR başvuru ekranında sağ üstteki TR / EN / IT / FR düğmesinden değiştirir.
-- Tarih, sayı ve para biçimleri `yerel()` ile (tr-TR / en-GB / it-IT / fr-FR) biçimlenir; `"tr-TR"` sabit yazılmaz.
+  Kullanıcı dili profil menüsünden, giriş ve QR başvuru ekranında sağ üstteki TR / EN / IT / FR / PL düğmesinden değiştirir.
+- Tarih, sayı ve para biçimleri `yerel()` ile (tr-TR / en-GB / it-IT / fr-FR / pl-PL) biçimlenir; `"tr-TR"` sabit yazılmaz.
 - Yeni ekran ekledikten sonra: `npm run ceviri:sar` JSX metinlerini `cevir()` ile sarar, `npm run ceviri:kontrol`
-  sözlükte karşılığı olmayan metinleri listeler (`--dil it` / `--dil fr` ile diğer sözlükler, `--sql` ile veritabanı
-  metinleri de taranır). Yeni metin her üç sözlüğe de eklenmelidir.
+  sözlükte karşılığı olmayan metinleri listeler (`--dil it` / `--dil fr` / `--dil pl` ile diğer sözlükler, `--sql` ile veritabanı
+  metinleri de taranır). Yeni metin her dört sözlüğe de eklenmelidir.
 - Veritabanı anahtarları, karşılaştırılan değerler ve kaydedilen veriler Türkçe kalır; çeviri yalnızca gösterimde yapılır.
 
 ## İlk sürüm sınırları
 
-Harici entegrasyon yoktur (SMS, WhatsApp, e-posta servisi, sanal POS, banka, takvim). Bildirimler CRM içidir. Şifre sıfırlama e-postası Supabase'in kendi kimlik doğrulama e-postasıyla gönderilir.
+Harici entegrasyon yoktur (SMS, WhatsApp, e-posta servisi, sanal POS, banka, takvim). Bildirimler CRM içidir. Şifre yenileme talebi Ana Yöneticiye CRM içinden bildirilir; Ana Yönetici oluşturduğu tek kullanımlık bağlantıyı kullanıcıya iletir.
