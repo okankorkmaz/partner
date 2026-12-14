@@ -65,21 +65,21 @@ npm run lint && npm test && npm run build
 
 Depo Vercel'e bağlandıktan sonra ortam değişkenleri: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; isteğe bağlı `DEMO_EPOSTA` / `DEMO_SIFRE` (giriş ekranında “Demo Girişi” düğmesi) ve `NEXT_PUBLIC_DESTEK_EPOSTA` (alt bilgide destek adresi).
 
-## Arayüz dili (Türkçe / English / Italiano / Français / Polski)
+## Arayüz dili (Türkçe / English / Italiano / Français / Polski / Deutsch)
 
-Arayüz Türkçe yazılır; karşılıklar `src/lib/i18n/sozluk-en.ts`, `sozluk-it.ts`, `sozluk-fr.ts` ve `sozluk-pl.ts` sözlüklerindedir
-(anahtarlar Türkçe kaynak metindir, dört sözlükte aynıdır). Sözlükler istemci paketine girmez: sunucu hepsini yükler,
+Arayüz Türkçe yazılır; karşılıklar `src/lib/i18n/sozluk-en.ts`, `sozluk-it.ts`, `sozluk-fr.ts`, `sozluk-pl.ts` ve `sozluk-de.ts` sözlüklerindedir
+(anahtarlar Türkçe kaynak metindir, beş sözlükte aynıdır). Sözlükler istemci paketine girmez: sunucu hepsini yükler,
 tarayıcıya yalnızca etkin dilin sözlüğü sayfaya gömülü olarak gelir (Türkçede hiç gelmez).
 
 - Ekrandaki metinler `cevir("Kaydet")` ile çevrilir. Değişkenli metinler yer tutucuyla yazılır: `cevir("{0} kayıt", n)`.
   Sözlükte olmayan metin (müşteri adı, telefon…) olduğu gibi kalır; `"12 gün önce"` gibi çalışma anında oluşan
   metinler sözlükteki `"{0} gün önce"` deseniyle eşleştirilir.
 - Etkin dil: kullanıcının seçimi (`dil` çerezi + hesabın kendi tercihi), yoksa Ayarlar → Genel Ayarlar → Arayüz dili.
-  Kullanıcı dili profil menüsünden, giriş ve QR başvuru ekranında sağ üstteki TR / EN / IT / FR / PL düğmesinden değiştirir.
-- Tarih, sayı ve para biçimleri `yerel()` ile (tr-TR / en-GB / it-IT / fr-FR / pl-PL) biçimlenir; `"tr-TR"` sabit yazılmaz.
+  Kullanıcı dili profil menüsünden, giriş ve QR başvuru ekranında sağ üstteki TR / EN / IT / FR / PL / DE düğmesinden değiştirir.
+- Tarih, sayı ve para biçimleri `yerel()` ile (tr-TR / en-GB / it-IT / fr-FR / pl-PL / de-DE) biçimlenir; `"tr-TR"` sabit yazılmaz.
 - Yeni ekran ekledikten sonra: `npm run ceviri:sar` JSX metinlerini `cevir()` ile sarar, `npm run ceviri:kontrol`
-  sözlükte karşılığı olmayan metinleri listeler (`--dil it` / `--dil fr` / `--dil pl` ile diğer sözlükler, `--sql` ile veritabanı
-  metinleri de taranır). Yeni metin her dört sözlüğe de eklenmelidir.
+  sözlükte karşılığı olmayan metinleri listeler (`--dil it` / `--dil fr` / `--dil pl` / `--dil de` ile diğer sözlükler, `--sql` ile veritabanı
+  metinleri de taranır). Yeni metin beş sözlüğe de eklenmelidir.
 - Veritabanı anahtarları, karşılaştırılan değerler ve kaydedilen veriler Türkçe kalır; çeviri yalnızca gösterimde yapılır.
 
 ## İlk sürüm sınırları

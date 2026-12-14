@@ -21,7 +21,7 @@ export default async function PartnerBasvuruSayfasi({ searchParams }: { searchPa
 
   return (
     <div className="flex min-h-dvh flex-col items-center gap-6 bg-zemin px-4 py-8 text-metin sm:justify-center sm:py-12">
-      <div className="flex w-full max-w-[480px] items-center justify-between gap-3">
+      <div className="flex w-full max-w-[480px] flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <LogoIsaret boyut={40} ters />
           <span className="h-baslik text-xl font-extrabold">{cevir(marka)}</span>

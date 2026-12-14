@@ -1,5 +1,5 @@
 // Arayüz metinlerini toplar ve sözlükte karşılığı olmayanları listeler.
-// Kullanım: node scripts/i18n/topla.mjs [--dil en|it|fr|pl] [--json] [--sql]
+// Kullanım: node scripts/i18n/topla.mjs [--dil en|it|fr|pl|de] [--json] [--sql]
 //   --dil   denetlenecek sözlük (varsayılan en; src/lib/i18n/sozluk-<dil>.ts)
 //   --json  eksikleri JSON dizisi olarak yazar
 //   --sql   supabase/migrations içindeki kullanıcıya dönen metinleri (hata, bildirim, aşama adları) de tarar

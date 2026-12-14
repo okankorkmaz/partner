@@ -62,7 +62,7 @@ begin
                             'Kadıköy Aralık!', true, '1.1.1.1', 'tr');
   assert r ->> 'durum' = 'alindi', 'başvuru alınmalı';
   r := public.ortak_basvuru('guzellik_merkezi', 'Bella Beauty', 'Maria Rossi', '+39 333 123 4567', 'IT', 'Milano',
-                            p_kvkk => true, p_ip => '2.2.2.2');
+                            p_kvkk => true, p_ip => '2.2.2.2', p_dil => 'de');
   assert r ->> 'durum' = 'alindi';
   r := public.ortak_basvuru('bilinmeyen', 'Gülüş', 'Dt. Ayşe', '05420000003', p_kvkk => true, p_ip => '3.3.3.3');
   assert r ->> 'durum' = 'alindi';
@@ -74,6 +74,7 @@ begin
   assert (select isletme_adi from ortak_adaylari where telefon_norm = '5420000001') = 'Makas Kuaför', 'boşluklar düzeltilmeli';
   assert (select kaynak from ortak_adaylari where telefon_norm = '5420000001') = 'kadkyaralk', 'kaynak etiketi süzülmeli';
   assert (select ulke from ortak_adaylari where telefon_norm = '5420000001') = 'TR', 'ülke büyük harf';
+  assert (select dil from ortak_adaylari where isletme_adi = 'Bella Beauty') = 'de', 'Almanca dil kodu kaydedilmeli';
   assert (select isletme_turu from ortak_adaylari where isletme_adi = 'Gülüş') = 'diger', 'bilinmeyen tür diğer olmalı';
   assert (select asama from ortak_adaylari where isletme_adi = 'Gülüş') = 'yeni';
   assert (select count(*) from bildirimler where baslik = 'Yeni partner adayı havuza düştü') = 9, 'her başvuru 3 personele bildirim';

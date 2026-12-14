@@ -64,13 +64,13 @@ begin
                   p_derece => '4', p_kategori => 'burun',
                   p_detay => '{"islem":"estetik","profil":"kalkik","nefes_sorunu":"evet","kotu":"<script>","profil2":"x","ai_gorsel":"evet"}',
                   p_rizalar => array['saglik_verisi', 'yas_18', 'ai_isleme', 'yurt_disi_aktarim', 'uydurma'],
-                  p_riza_surumu => '2026-12', p_dil => 'en', p_saat_dilimi => 'Europe/London');
+                  p_riza_surumu => '2026-12', p_dil => 'de', p_saat_dilimi => 'Europe/Berlin');
   select * into m from musteriler where id = (r ->> 'id')::uuid;
   assert m.kategori = 'burun' and m.talep = 'Burun estetiği' and m.sac_dokulme_derecesi is null, row_to_json(m)::text;
   assert m.kategori_detay = '{"islem":"estetik","profil":"kalkik","nefes_sorunu":"evet","ai_gorsel":"evet"}'::jsonb, m.kategori_detay::text;
-  assert m.saat_dilimi = 'Europe/London' and m.is_ortagi_id is not null and m.sorumlu_id is null and m.kaynak = 'berber';
+  assert m.saat_dilimi = 'Europe/Berlin' and m.dil = 'Almanca' and m.is_ortagi_id is not null and m.sorumlu_id is null and m.kaynak = 'berber';
   assert (select count(*) from riza_kayitlari where musteri_id = m.id) = 5, 'kvkk + 4 rıza';
-  assert (select count(*) from riza_kayitlari where musteri_id = m.id and dil = 'en' and metin_surumu = '2026-12') = 5;
+  assert (select count(*) from riza_kayitlari where musteri_id = m.id and dil = 'tr' and metin_surumu = '2026-12') = 5, 'arayüz Almanca olsa da resmî rıza metni Türkçe';
   assert (select count(*) from satis_surecleri where musteri_id = m.id and hizmet = 'Burun estetiği') = 1, 'süreç açılmalı';
   assert (select metin from musteri_notlari where musteri_id = m.id) like '%Beğendiği burun profili: Hafif kalkık%';
   assert (select count(*) from bildirimler where icerik like '%(Burun estetiği)%') >= 1;
@@ -78,7 +78,8 @@ begin
   -- AI rızası yoksa ai_gorsel bilgisi saklanmaz
   r := qr_basvuru(k, 'Göğüs Hasta', '05320000003', p_kvkk => true, p_ip => '3.3.3.3', p_kategori => 'gogus',
                   p_detay => '{"islem":"buyutme","sekil":"damla","boyut":"orta","ai_gorsel":"evet"}',
-                  p_rizalar => array['saglik_verisi', 'yas_18']);
+                  p_rizalar => array['saglik_verisi', 'yas_18'], p_dil => 'en');
+  assert (select count(*) from riza_kayitlari where musteri_id = (r ->> 'id')::uuid and dil = 'en') = 3;
   assert (select kategori_detay from musteriler where id = (r ->> 'id')::uuid)
          = '{"islem":"buyutme","sekil":"damla","boyut":"orta"}'::jsonb;
 

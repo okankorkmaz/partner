@@ -9,8 +9,9 @@ import { INGILIZCE } from "./sozluk-en";
 import { ITALYANCA } from "./sozluk-it";
 import { FRANSIZCA } from "./sozluk-fr";
 import { LEHCE } from "./sozluk-pl";
+import { ALMANCA } from "./sozluk-de";
 
-globalThis.__sozlukler = { en: INGILIZCE, it: ITALYANCA, fr: FRANSIZCA, pl: LEHCE };
+globalThis.__sozlukler = { en: INGILIZCE, it: ITALYANCA, fr: FRANSIZCA, pl: LEHCE, de: ALMANCA };
 
 /** Tarayıcıya gömülecek etkin dil sözlüğü (Türkçede yok). */
 export function sozlukJson(dil: Dil): string | null {
