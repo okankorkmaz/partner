@@ -6,7 +6,7 @@ import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
 import { Secenek } from "@/app/basvuru/[kod]/BasvuruFormu";
 import { partnerBasvuruGonder } from "@/lib/eylemler/partnerBasvuru";
 import { PARTNER_ISLETME_TURU } from "@/lib/etiketler";
-import { cevir } from "@/lib/i18n";
+import { aktifDil, cevir } from "@/lib/i18n";
 import { ulkeSecenekleri, VARSAYILAN_ULKE } from "@/lib/ulkeler";
 
 const SIMGE: Record<string, React.ReactNode> = {
@@ -20,6 +20,7 @@ const SIMGE: Record<string, React.ReactNode> = {
 export function PartnerBasvuruFormu({ kaynak, marka }: { kaynak: string; marka: string }) {
   const [f, setF] = useState({ isletme_turu: "", isletme_adi: "", ad_soyad: "", telefon: "", ulke: VARSAYILAN_ULKE, sehir: "", not: "", web_sitesi: "" });
   const [kvkk, setKvkk] = useState(false);
+  const resmiMetinDili = aktifDil() === "de" ? "tr" : undefined;
   const [metinAcik, setMetinAcik] = useState(false);
   const [denendi, setDenendi] = useState(false);
   const [hata, setHata] = useState("");
@@ -77,11 +78,11 @@ export function PartnerBasvuruFormu({ kaynak, marka }: { kaynak: string; marka: 
         <legend className="lbl">
           {cevir("Partner türü ")}<span className="req">*</span>
         </legend>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 gap-2.5 min-[440px]:grid-cols-2">
           {Object.entries(PARTNER_ISLETME_TURU).map(([k, ad]) => (
             <Secenek key={k} secili={f.isletme_turu === k} onClick={() => setF({ ...f, isletme_turu: k })} className="flex items-center gap-2.5 py-3 pl-3 pr-7 text-left">
               <span className="grid h-9 w-9 flex-none place-items-center rounded-lg bg-zemin text-lacivert-900">{SIMGE[k]}</span>
-              <span className="text-sm font-semibold leading-tight">{cevir(ad)}</span>
+              <span className="min-w-0 break-words text-sm font-semibold leading-tight">{cevir(ad)}</span>
             </Secenek>
           ))}
         </div>
@@ -145,6 +146,7 @@ export function PartnerBasvuruFormu({ kaynak, marka }: { kaynak: string; marka: 
       </div>
 
       <div>
+        {resmiMetinDili && <p className="m-0 mb-2 text-xs text-soluk">{cevir("Başvuru formundaki resmî aydınlatma ve rıza metinleri Türkçedir. Açıklamaya ihtiyacınız varsa kliniğe danışın.")}</p>}
         <label className="flex items-start gap-2.5 text-sm leading-normal">
           <input type="checkbox" checked={kvkk} onChange={(ev) => setKvkk(ev.target.checked)} className="mt-0.5 h-[18px] w-[18px] flex-none accent-lacivert-900" aria-invalid={denendi && e.kvkk} />
           <span>
@@ -159,11 +161,13 @@ export function PartnerBasvuruFormu({ kaynak, marka }: { kaynak: string; marka: 
         {metinAcik && (
           <div className="mt-2.5 rounded-lg border border-cizgi bg-zemin p-3 text-xs leading-relaxed text-soluk">
             <p className="m-0 mb-1.5 font-semibold text-metin">{cevir("KVKK Aydınlatma Metni")}</p>
-            <p className="m-0 mb-1.5">
-              {cevir("6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında; adınız, telefon numaranız, işletme bilgileriniz ve formdaki notunuz yalnızca sizinle iş ortaklığı hakkında iletişime geçmek ve iş ortaklığı sürecini yürütmek amacıyla işlenir.")}
-            </p>
-            <p className="m-0 mb-1.5">{cevir("Bilgileriniz üçüncü kişilere aktarılmaz; iş ortaklığı kurulmazsa makul süre sonunda silinir.")}</p>
-            <p className="m-0">{cevir("Kanunun 11. maddesindeki haklarınızı (bilgi talep etme, düzeltme, silme vb.) kliniğimize başvurarak kullanabilirsiniz.")}</p>
+            <div lang={resmiMetinDili}>
+              <p className="m-0 mb-1.5">
+                {cevir("6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında; adınız, telefon numaranız, işletme bilgileriniz ve formdaki notunuz yalnızca sizinle iş ortaklığı hakkında iletişime geçmek ve iş ortaklığı sürecini yürütmek amacıyla işlenir.")}
+              </p>
+              <p className="m-0 mb-1.5">{cevir("Bilgileriniz üçüncü kişilere aktarılmaz; iş ortaklığı kurulmazsa makul süre sonunda silinir.")}</p>
+              <p className="m-0">{cevir("Kanunun 11. maddesindeki haklarınızı (bilgi talep etme, düzeltme, silme vb.) kliniğimize başvurarak kullanabilirsiniz.")}</p>
+            </div>
           </div>
         )}
       </div>

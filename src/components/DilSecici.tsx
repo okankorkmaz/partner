@@ -5,7 +5,7 @@ import { Languages } from "lucide-react";
 import { aktifDil, cevir, DILLER } from "@/lib/i18n";
 import { dilDegistir } from "@/lib/eylemler/dil";
 
-/** Arayüz dili seçimi (Türkçe, İngilizce, İtalyanca, Fransızca, Lehçe; adlar etkin dile çevrilir). Seçim çereze ve hesaba yazılır, sayfa yeni dille yeniden yüklenir. */
+/** Arayüz dili seçimi (Türkçe, İngilizce, İtalyanca, Fransızca, Lehçe, Almanca; adlar etkin dile çevrilir). Seçim çereze ve hesaba yazılır, sayfa yeni dille yeniden yüklenir. */
 export function DilSecici({ koyu = false, menu = false }: { koyu?: boolean; menu?: boolean }) {
   const [bekliyor, baslat] = useTransition();
   const etkin = aktifDil();
@@ -55,7 +55,7 @@ export function DilSecici({ koyu = false, menu = false }: { koyu?: boolean; menu
           aria-pressed={d.kod === etkin}
           disabled={bekliyor}
           onClick={() => sec(d.kod)}
-          className={`rounded-full px-2.5 py-1 ${d.kod === etkin ? (koyu ? "bg-white text-lacivert-900" : "bg-lacivert-900 text-white") : koyu ? "text-white/80 hover:text-white" : "text-soluk hover:text-metin"}`}
+          className={`rounded-full px-2 py-1 sm:px-2.5 ${d.kod === etkin ? (koyu ? "bg-white text-lacivert-900" : "bg-lacivert-900 text-white") : koyu ? "text-white/80 hover:text-white" : "text-soluk hover:text-metin"}`}
         >
           {cevir(d.kod.toUpperCase())}
         </button>

@@ -20,7 +20,7 @@ import {
   GOGUS_SECIMLERI,
 } from "@/lib/estetik";
 import { supabaseTarayici } from "@/lib/supabase/tarayici";
-import { cevir } from "@/lib/i18n";
+import { aktifDil, cevir } from "@/lib/i18n";
 import { Secenek, kucult, saatDilimi } from "./BasvuruFormu";
 
 const ZAMANLAR: [string, string][] = [
@@ -100,6 +100,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
   const [fotolar, setFotolar] = useState<Partial<Record<string, File>>>({});
   const [fotoHata, setFotoHata] = useState("");
   const [onay, setOnay] = useState({ kvkk: false, saglik: false, yas: false, ai: false });
+  const resmiMetinDili = aktifDil() === "de" ? "tr" : undefined;
   const [metinAcik, setMetinAcik] = useState(false);
   const [aiGorsel, setAiGorsel] = useState<{ url: string; blob: Blob } | null>(null);
   const [aiHata, setAiHata] = useState("");
@@ -526,7 +527,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
               </div>
               <label className="mt-3 flex items-start gap-2.5 text-xs leading-normal">
                 <input type="checkbox" checked={onay.ai} onChange={(ev) => setOnay({ ...onay, ai: ev.target.checked })} className="mt-0.5 h-[18px] w-[18px] flex-none accent-lacivert-900" />
-                <span>
+                <span lang={resmiMetinDili}>
                   {cevir(
                     "Yan profil fotoğrafımın yalnızca bu temsili görseli üretmek için Avrupa Birliği'ndeki sunucularda çalışan yapay zekâ servisine (Black Forest Labs) gönderilmesine açık rıza veriyorum. Fotoğrafım servis tarafından model eğitimi için kullanılmaz.",
                   )}
@@ -594,6 +595,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
           </div>
 
           <div className="flex flex-col gap-2.5">
+            {resmiMetinDili && <p className="m-0 mb-2 text-xs text-soluk">{cevir("Başvuru formundaki resmî aydınlatma ve rıza metinleri Türkçedir. Açıklamaya ihtiyacınız varsa kliniğe danışın.")}</p>}
             <label className="flex items-start gap-2.5 text-sm leading-normal">
               <input type="checkbox" checked={onay.kvkk} onChange={(ev) => setOnay({ ...onay, kvkk: ev.target.checked })} className="mt-0.5 h-[18px] w-[18px] flex-none accent-lacivert-900" aria-invalid={denendi && e.kvkk} />
               <span>
@@ -606,7 +608,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
             </label>
             <label className="flex items-start gap-2.5 text-sm leading-normal">
               <input type="checkbox" checked={onay.saglik} onChange={(ev) => setOnay({ ...onay, saglik: ev.target.checked })} className="mt-0.5 h-[18px] w-[18px] flex-none accent-lacivert-900" aria-invalid={denendi && e.saglik} />
-              <span>
+              <span lang={resmiMetinDili}>
                 {cevir("Fotoğraflarım ve formdaki sağlık bilgilerimin ön değerlendirme amacıyla işlenmesine ve Avrupa Birliği'ndeki (Almanya) sunucularda saklanmasına açık rıza veriyorum. ")}
                 <span className="req">*</span>
               </span>
@@ -621,14 +623,16 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
             {metinAcik && (
               <div className="rounded-lg border border-cizgi bg-zemin p-3 text-xs leading-relaxed text-soluk">
                 <p className="m-0 mb-1.5 font-semibold text-metin">{cevir("KVKK ve GDPR Aydınlatma Metni")}</p>
-                <p className="m-0 mb-1.5">
-                  {cevir("6698 sayılı Kişisel Verilerin Korunması Kanunu ve AB Genel Veri Koruma Tüzüğü (GDPR) kapsamında; adınız, telefon numaranız, formdaki yanıtlarınız ve paylaştığınız fotoğraflar yalnızca sizinle iletişime geçmek, ön değerlendirme yapmak ve randevu süreçlerini yürütmek amacıyla işlenir.")}
-                </p>
-                <p className="m-0 mb-1.5">
-                  {cevir("Fotoğraflar ve sağlık yanıtları özel nitelikli kişisel veridir; yalnızca açık rızanıza dayanılarak işlenir, Almanya'daki şifreli ve gizli depoda saklanır ve yalnızca yetkili klinik ekibi tarafından görülür. Sizi yönlendiren iş ortağımız fotoğraflarınızı ve sağlık bilgilerinizi göremez; yalnızca adınızın kısaltmasını ve süreç durumunu görür.")}
-                </p>
-                <p className="m-0 mb-1.5">{cevir("İşlem gerçekleşmezse verileriniz saklama süresi sonunda silinir veya anonimleştirilir. Rızanızı dilediğiniz zaman geri alabilir; bilgi, düzeltme, silme ve itiraz haklarınızı kliniğimize başvurarak kullanabilirsiniz.")}</p>
-                {aiAcik && <p className="m-0">{cevir("AI temsili görsel isteğe bağlıdır; ayrıca onay vermediğiniz sürece fotoğrafınız yapay zekâ servisine gönderilmez.")}</p>}
+                <div lang={resmiMetinDili}>
+                  <p className="m-0 mb-1.5">
+                    {cevir("6698 sayılı Kişisel Verilerin Korunması Kanunu ve AB Genel Veri Koruma Tüzüğü (GDPR) kapsamında; adınız, telefon numaranız, formdaki yanıtlarınız ve paylaştığınız fotoğraflar yalnızca sizinle iletişime geçmek, ön değerlendirme yapmak ve randevu süreçlerini yürütmek amacıyla işlenir.")}
+                  </p>
+                  <p className="m-0 mb-1.5">
+                    {cevir("Fotoğraflar ve sağlık yanıtları özel nitelikli kişisel veridir; yalnızca açık rızanıza dayanılarak işlenir, Almanya'daki şifreli ve gizli depoda saklanır ve yalnızca yetkili klinik ekibi tarafından görülür. Sizi yönlendiren iş ortağımız fotoğraflarınızı ve sağlık bilgilerinizi göremez; yalnızca adınızın kısaltmasını ve süreç durumunu görür.")}
+                  </p>
+                  <p className="m-0 mb-1.5">{cevir("İşlem gerçekleşmezse verileriniz saklama süresi sonunda silinir veya anonimleştirilir. Rızanızı dilediğiniz zaman geri alabilir; bilgi, düzeltme, silme ve itiraz haklarınızı kliniğimize başvurarak kullanabilirsiniz.")}</p>
+                  {aiAcik && <p className="m-0">{cevir("AI temsili görsel isteğe bağlıdır; ayrıca onay vermediğiniz sürece fotoğrafınız yapay zekâ servisine gönderilmez.")}</p>}
+                </div>
               </div>
             )}
           </div>

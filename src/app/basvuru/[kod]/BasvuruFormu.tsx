@@ -6,7 +6,7 @@ import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
 import { basvuruGonder } from "@/lib/eylemler/basvuru";
 import { FOTO_ACILARI, FOTO_KOVASI, FOTO_TURLERI } from "@/lib/etiketler";
 import { supabaseTarayici } from "@/lib/supabase/tarayici";
-import { cevir } from "@/lib/i18n";
+import { aktifDil, cevir } from "@/lib/i18n";
 
 const ADIMLAR = ["Cinsiyet", "Dökülme tipi", "Dökülme süresi", "Zamanlama", "Fotoğraflar", "İletişim"] as const;
 
@@ -88,6 +88,7 @@ export function BasvuruFormu({ kod, ortak, geri }: { kod: string; ortak: string;
   const [f, setF] = useState({ cinsiyet: "", derece: "", sure: "", zaman: "", talep: ISLEMLER[0], ad_soyad: "", telefon: "", not: "", web_sitesi: "" });
   const [fotolar, setFotolar] = useState<Partial<Record<string, File>>>({});
   const [kvkk, setKvkk] = useState(false);
+  const resmiMetinDili = aktifDil() === "de" ? "tr" : undefined;
   const [metinAcik, setMetinAcik] = useState(false);
   const acilis = useRef(0);
   const [denendi, setDenendi] = useState(false);
@@ -351,6 +352,7 @@ export function BasvuruFormu({ kod, ortak, geri }: { kod: string; ortak: string;
           </div>
 
           <div>
+            {resmiMetinDili && <p className="m-0 mb-2 text-xs text-soluk">{cevir("Başvuru formundaki resmî aydınlatma ve rıza metinleri Türkçedir. Açıklamaya ihtiyacınız varsa kliniğe danışın.")}</p>}
             <label className="flex items-start gap-2.5 text-sm leading-normal">
               <input type="checkbox" checked={kvkk} onChange={(ev) => setKvkk(ev.target.checked)} className="mt-0.5 h-[18px] w-[18px] flex-none accent-lacivert-900" aria-invalid={denendi && e.kvkk} />
               <span>
@@ -365,13 +367,15 @@ export function BasvuruFormu({ kod, ortak, geri }: { kod: string; ortak: string;
             {metinAcik && (
               <div className="mt-2.5 rounded-lg border border-cizgi bg-zemin p-3 text-xs leading-relaxed text-soluk">
                 <p className="m-0 mb-1.5 font-semibold text-metin">{cevir("KVKK Aydınlatma Metni")}</p>
-                <p className="m-0 mb-1.5">
-                  {cevir("6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında; adınız, telefon numaranız, formda verdiğiniz yanıtlar ve paylaştığınız fotoğraflar, yalnızca sizinle iletişime geçmek, saç ekimi ön değerlendirmesi yapmak ve randevu süreçlerini yürütmek amacıyla işlenir. Fotoğraflarınız sağlık verisi niteliğinde olabileceğinden açık rızanıza dayanılarak işlenir ve yalnızca klinik ekibi tarafından görülür.")}
-                </p>
-                <p className="m-0 mb-1.5">
-                  {cevir("Bilgileriniz, sizi yönlendiren iş ortağımızla yalnızca yönlendirme ve hak ediş takibi için gerekli olduğu ölçüde (adınızın kısaltması ve süreç durumu) paylaşılır; başka üçüncü kişilere aktarılmaz.")}
-                </p>
-                <p className="m-0">{cevir("Kanunun 11. maddesindeki haklarınızı (bilgi talep etme, düzeltme, silme vb.) kliniğimize başvurarak kullanabilirsiniz.")}</p>
+                <div lang={resmiMetinDili}>
+                  <p className="m-0 mb-1.5">
+                    {cevir("6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında; adınız, telefon numaranız, formda verdiğiniz yanıtlar ve paylaştığınız fotoğraflar, yalnızca sizinle iletişime geçmek, saç ekimi ön değerlendirmesi yapmak ve randevu süreçlerini yürütmek amacıyla işlenir. Fotoğraflarınız sağlık verisi niteliğinde olabileceğinden açık rızanıza dayanılarak işlenir ve yalnızca klinik ekibi tarafından görülür.")}
+                  </p>
+                  <p className="m-0 mb-1.5">
+                    {cevir("Bilgileriniz, sizi yönlendiren iş ortağımızla yalnızca yönlendirme ve hak ediş takibi için gerekli olduğu ölçüde (adınızın kısaltması ve süreç durumu) paylaşılır; başka üçüncü kişilere aktarılmaz.")}
+                  </p>
+                  <p className="m-0">{cevir("Kanunun 11. maddesindeki haklarınızı (bilgi talep etme, düzeltme, silme vb.) kliniğimize başvurarak kullanabilirsiniz.")}</p>
+                </div>
               </div>
             )}
           </div>
