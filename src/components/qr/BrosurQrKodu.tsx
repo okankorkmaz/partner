@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { Copy, Download, Printer, QrCode } from "lucide-react";
 import { useMarka } from "@/components/MarkaSaglayici";
 import { aktifDil, cevir } from "@/lib/i18n";
+import { VARSAYILAN_KLINIK_KODU } from "@/lib/klinik";
 
 const LACIVERT = "#0F1E3D";
 
@@ -28,7 +29,7 @@ export function kaynakEtiketi(s: string) {
  * eklenir (?kaynak=...) ve adayın hangi broşürden / bölgeden geldiği listede görünür.
  * QR kod tarayıcıda üretilir (harici servis yok).
  */
-export function BrosurQrKodu() {
+export function BrosurQrKodu({ klinikKodu = null }: { klinikKodu?: string | null }) {
   const marka = useMarka();
   const [etiket, setEtiket] = useState("");
   const [adres, setAdres] = useState("");
@@ -38,7 +39,13 @@ export function BrosurQrKodu() {
   const kaynak = kaynakEtiketi(etiket);
 
   useEffect(() => {
-    const a = `${window.location.origin}/partner-basvuru${kaynak ? `?kaynak=${kaynak}` : ""}`;
+    // Başvurunun hangi kliniğe düşeceği ?klinik= ile belirlenir. 1 numaralı klinikte eklenmez
+    // (daha önce basılmış broşürlerdeki bağlantı aynı kalır).
+    const parametre = new URLSearchParams();
+    if (klinikKodu && klinikKodu !== VARSAYILAN_KLINIK_KODU) parametre.set("klinik", klinikKodu);
+    if (kaynak) parametre.set("kaynak", kaynak);
+    const sorgu = parametre.toString();
+    const a = `${window.location.origin}/partner-basvuru${sorgu ? `?${sorgu}` : ""}`;
     let iptal = false;
     Promise.all([
       QRCode.toString(a, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: LACIVERT, light: "#FFFFFF" } }),
@@ -52,7 +59,7 @@ export function BrosurQrKodu() {
     return () => {
       iptal = true;
     };
-  }, [kaynak]);
+  }, [kaynak, klinikKodu]);
 
   const svgIndir = () => {
     const a = document.createElement("a");

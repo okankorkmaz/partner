@@ -48,7 +48,7 @@ export async function davetiKabulEt(_o: DavetDurumu, form: FormData): Promise<Da
     .eq("iptal", false)
     .is("kullanildi_tarihi", null)
     .gt("son_gecerlilik", simdi)
-    .select("id, e_posta, rol, hitap, is_ortagi_id")
+    .select("id, e_posta, rol, hitap, is_ortagi_id, klinik_id")
     .maybeSingle();
   if (!davet) {
     return { hata: "Bu davetin süresi dolmuş veya daha önce kullanılmış.", deger };
@@ -62,7 +62,7 @@ export async function davetiKabulEt(_o: DavetDurumu, form: FormData): Promise<Da
     email: davet.e_posta,
     password: sifre,
     email_confirm: true,
-    app_metadata: { rol: davet.rol, aktif: true },
+    app_metadata: { rol: davet.rol, aktif: true, klinik_id: davet.klinik_id },
     user_metadata: { ad_soyad: adSoyad },
   });
   if (error || !olusan.user) {
@@ -74,10 +74,10 @@ export async function davetiKabulEt(_o: DavetDurumu, form: FormData): Promise<Da
   const telefon = tel.replace(/\D/g, "").replace(/^(\d{4})(\d{3})(\d{2})(\d{2})$/, "$1 $2 $3 $4");
 
   // Auth kaydı oluşurken app_metadata henüz yazılmamış olabiliyor; tetikleyici profili
-  // "hasta / pasif" açar. Rol ve aktifliği davetten açıkça yazıyoruz.
+  // "hasta / pasif" açar. Rol, aktiflik ve kliniği davetten açıkça yazıyoruz.
   const { error: profilHatasi } = await servis
     .from("profiller")
-    .update({ ad_soyad: adSoyad, telefon, hitap: davet.hitap, rol: davet.rol, aktif: true })
+    .update({ ad_soyad: adSoyad, telefon, hitap: davet.hitap, rol: davet.rol, aktif: true, klinik_id: davet.klinik_id })
     .eq("id", uid);
   if (profilHatasi) {
     return { hata: "Hesap oluşturuldu ama profil tamamlanamadı. Lütfen yöneticinize başvurun.", deger };
@@ -87,7 +87,11 @@ export async function davetiKabulEt(_o: DavetDurumu, form: FormData): Promise<Da
     .update({ kullanici_id: uid })
     .eq("id", davet.id);
   if (davet.rol === "berber" && davet.is_ortagi_id) {
-    await servis.from("is_ortaklari").update({ kullanici_id: uid, durum: "aktif" }).eq("id", davet.is_ortagi_id);
+    await servis
+      .from("is_ortaklari")
+      .update({ kullanici_id: uid, durum: "aktif" })
+      .eq("id", davet.is_ortagi_id)
+      .eq("klinik_id", davet.klinik_id);
   }
   return { tamam: true, ad, rol: davet.rol };
 }

@@ -16,7 +16,7 @@ export default async function PartnerAdaylariSayfasi({ searchParams }: { searchP
   const yonetici = yoneticiMi(profil);
   const supabase = await supabaseSunucu();
 
-  const [liste, personel] = await Promise.all([
+  const [liste, personel, klinik] = await Promise.all([
     supabase
       .from("ortak_adayi_listesi")
       .select("id, aday_no, isletme_turu, isletme_adi, ad_soyad, telefon, ulke, sehir, basvuru_notu, kaynak, asama, olumsuz_nedeni, sorumlu_id, sorumlu_adi, sahiplenme_tarihi, is_ortagi_id, ortak_no, created_at")
@@ -25,6 +25,7 @@ export default async function PartnerAdaylariSayfasi({ searchParams }: { searchP
     yonetici
       ? supabase.from("profiller").select("id, ad_soyad").in("rol", PERSONEL_ROLLERI).eq("aktif", true).order("ad_soyad")
       : Promise.resolve({ data: [] }),
+    supabase.from("klinikler").select("kod").eq("id", profil.klinik_id!).maybeSingle(),
   ]);
 
   if (liste.error) {
@@ -39,6 +40,7 @@ export default async function PartnerAdaylariSayfasi({ searchParams }: { searchP
       benimId={profil.id}
       bugun={gunKodu(suAn())}
       acikAday={aday ?? null}
+      klinikKodu={(klinik.data?.kod as string | undefined) ?? null}
     />
   );
 }
