@@ -61,7 +61,16 @@ async function kaydet(anahtar: string, deger: unknown): Promise<Sonuc> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { error } = await supabase.from("ayarlar").upsert({ anahtar, deger, guncelleyen_id: user?.id ?? null, updated_at: new Date().toISOString() });
+  if (!user) return { hata: "Bu işlem için yetkiniz yok." };
+  // Ayarlar klinik başınadır (birincil anahtar: klinik_id + anahtar).
+  const { data: profil } = await supabase.from("profiller").select("klinik_id").eq("id", user.id).maybeSingle();
+  if (!profil?.klinik_id) return { hata: "Bu işlem için yetkiniz yok." };
+  const { error } = await supabase
+    .from("ayarlar")
+    .upsert(
+      { klinik_id: profil.klinik_id, anahtar, deger, guncelleyen_id: user.id, updated_at: new Date().toISOString() },
+      { onConflict: "klinik_id,anahtar" },
+    );
   if (error) return { hata: hataMetni(error.message) };
   revalidatePath("/ayarlar");
   revalidatePath("/teklif-ve-odemeler");

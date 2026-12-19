@@ -107,14 +107,17 @@ export async function davetYenile(id: string): Promise<Sonuc<{ baglanti: string;
 // Panel içinden hesap açma ve şifre belirleme (yalnızca yöneticiler)
 // ---------------------------------------------------------------------------
 
-/** Oturumdaki kullanıcının aktif rolü; giriş yoksa null. */
-async function cagiranRol(): Promise<{ id: string; rol: string } | null> {
+/**
+ * Oturumdaki kullanıcının aktif rolü ve kliniği; giriş yoksa veya kliniği yoksa null.
+ * Servis anahtarı RLS'yi atladığı için aşağıdaki her sorgu bu klinikle ayrıca sınırlanır.
+ */
+async function cagiranRol(): Promise<{ id: string; rol: string; klinik: string } | null> {
   const supabase = await supabaseSunucu();
   const { data } = await supabase.auth.getClaims();
   const id = data?.claims?.sub;
   if (!id) return null;
-  const { data: rol } = await supabase.rpc("aktif_rol");
-  return rol ? { id, rol: rol as string } : null;
+  const [{ data: rol }, { data: klinik }] = await Promise.all([supabase.rpc("aktif_rol"), supabase.rpc("aktif_klinik")]);
+  return rol && klinik ? { id, rol: rol as string, klinik: klinik as string } : null;
 }
 
 const KULLANICI_ADI_DESENI = /^[a-z0-9._-]{3,30}$/;
@@ -158,7 +161,7 @@ export async function kullaniciOlustur(girdi: {
     if (ayniEposta?.length) return { hata: "Bu e-posta ile kayıtlı bir kullanıcı var." };
   }
   if (girdi.rol === "berber") {
-    const { data: ortak } = await servis.from("is_ortaklari").select("id, kullanici_id, durum").eq("id", girdi.is_ortagi_id!).maybeSingle();
+    const { data: ortak } = await servis.from("is_ortaklari").select("id, kullanici_id, durum").eq("id", girdi.is_ortagi_id!).eq("klinik_id", cagiran.klinik).maybeSingle();
     if (!ortak || ortak.kullanici_id || ortak.durum === "sonlandirildi") return { hata: "Seçilen iş ortağı kaydının zaten bir hesabı var veya kayıt sonlandırılmış." };
   }
 
@@ -168,7 +171,7 @@ export async function kullaniciOlustur(girdi: {
     email: authEposta,
     password: girdi.sifre,
     email_confirm: true,
-    app_metadata: { rol: girdi.rol, aktif: true },
+    app_metadata: { rol: girdi.rol, aktif: true, klinik_id: cagiran.klinik },
     user_metadata: { ad_soyad: ad },
   });
   if (error || !olusan.user) {
@@ -186,6 +189,7 @@ export async function kullaniciOlustur(girdi: {
       hitap: girdi.hitap || null,
       rol: girdi.rol,
       aktif: true,
+      klinik_id: cagiran.klinik,
     })
     .eq("id", uid);
   if (profilHatasi) {
@@ -194,7 +198,7 @@ export async function kullaniciOlustur(girdi: {
     return { hata: "Hesap oluşturulamadı (profil kaydedilemedi). Lütfen yeniden deneyin." };
   }
   if (girdi.rol === "berber") {
-    await servis.from("is_ortaklari").update({ kullanici_id: uid, durum: "aktif" }).eq("id", girdi.is_ortagi_id!);
+    await servis.from("is_ortaklari").update({ kullanici_id: uid, durum: "aktif" }).eq("id", girdi.is_ortagi_id!).eq("klinik_id", cagiran.klinik);
   }
   revalidatePath("/kullanicilar");
   return { tamam: true, veri: { kullanici_adi: kAdi } };
@@ -208,7 +212,7 @@ export async function kullaniciSifresiBelirle(kullanici: string, sifre: string):
 
   const servis = supabaseServis();
   if (!servis) return { hata: SERVIS_EKSIK };
-  const { data: hedef } = await servis.from("profiller").select("id, rol, kullanici_adi").eq("id", kullanici).maybeSingle();
+  const { data: hedef } = await servis.from("profiller").select("id, rol, kullanici_adi").eq("id", kullanici).eq("klinik_id", cagiran.klinik).maybeSingle();
   if (!hedef || hedef.rol === "musteri") return { hata: "Kullanıcı bulunamadı." };
   if (hedef.rol === "ana_yonetici" && cagiran.rol !== "ana_yonetici") return { hata: "Ana Yönetici şifresini yalnızca Ana Yönetici belirleyebilir." };
   if (hedef.rol === "yonetici" && cagiran.rol !== "ana_yonetici") return { hata: "Yönetici şifresini yalnızca Ana Yönetici belirleyebilir." };
@@ -242,18 +246,18 @@ export async function kullaniciRolDegistir(kullanici: string, rol: string, is_or
 
   const servis = supabaseServis();
   if (!servis) return { hata: SERVIS_EKSIK };
-  const { data: hedef } = await servis.from("profiller").select("id, rol").eq("id", kullanici).maybeSingle();
+  const { data: hedef } = await servis.from("profiller").select("id, rol").eq("id", kullanici).eq("klinik_id", cagiran.klinik).maybeSingle();
   if (!hedef || hedef.rol === "musteri") return { hata: "Kullanıcı bulunamadı." };
   if (hedef.rol === "ana_yonetici") return { hata: "Ana Yönetici hesabının rolü buradan değiştirilemez." };
   if ((hedef.rol === "yonetici" || rol === "yonetici") && cagiran.rol !== "ana_yonetici")
     return { hata: "Yönetici rolünü yalnızca Ana Yönetici verebilir veya kaldırabilir." };
 
-  const { data: eskiOrtak } = await servis.from("is_ortaklari").select("id").eq("kullanici_id", kullanici).maybeSingle();
+  const { data: eskiOrtak } = await servis.from("is_ortaklari").select("id").eq("kullanici_id", kullanici).eq("klinik_id", cagiran.klinik).maybeSingle();
   const ayniOrtak = rol === "berber" && eskiOrtak?.id === is_ortagi_id;
   if (hedef.rol === rol && (rol !== "berber" || ayniOrtak)) return { tamam: true };
 
   if (rol === "berber" && !ayniOrtak) {
-    const { data: ortak } = await servis.from("is_ortaklari").select("id, kullanici_id, durum").eq("id", is_ortagi_id!).maybeSingle();
+    const { data: ortak } = await servis.from("is_ortaklari").select("id, kullanici_id, durum").eq("id", is_ortagi_id!).eq("klinik_id", cagiran.klinik).maybeSingle();
     if (!ortak || ortak.kullanici_id || ortak.durum === "sonlandirildi")
       return { hata: "Seçilen iş ortağı kaydının zaten bir hesabı var veya kayıt sonlandırılmış." };
   }
@@ -263,18 +267,19 @@ export async function kullaniciRolDegistir(kullanici: string, rol: string, is_or
     const { error } = await servis.from("is_ortaklari").update({ kullanici_id: null }).eq("id", eskiOrtak.id);
     if (error) return { hata: "İş ortağı bağlantısı kaldırılamadı. Lütfen yeniden deneyin." };
   }
-  const { error: rolHatasi } = await servis.from("profiller").update({ rol }).eq("id", kullanici);
+  const { error: rolHatasi } = await servis.from("profiller").update({ rol }).eq("id", kullanici).eq("klinik_id", cagiran.klinik);
   if (rolHatasi) {
     if (eskiOrtak && !ayniOrtak) await servis.from("is_ortaklari").update({ kullanici_id: kullanici }).eq("id", eskiOrtak.id);
     return { hata: "Rol değiştirilemedi. Lütfen yeniden deneyin." };
   }
   if (rol === "berber" && !ayniOrtak) {
-    await servis.from("is_ortaklari").update({ kullanici_id: kullanici, durum: "aktif" }).eq("id", is_ortagi_id!);
+    await servis.from("is_ortaklari").update({ kullanici_id: kullanici, durum: "aktif" }).eq("id", is_ortagi_id!).eq("klinik_id", cagiran.klinik);
   }
   await servis.auth.admin.updateUserById(kullanici, { app_metadata: { rol } });
   // Servis anahtarıyla yapıldığı için denetim kaydına işlemi yapan yönetici ayrıca yazılır.
   await servis.from("denetim_kayitlari").insert({
     kullanici_id: cagiran.id,
+    klinik_id: cagiran.klinik,
     islem: "rol_degistirme",
     tablo: "profiller",
     kayit_id: kullanici,

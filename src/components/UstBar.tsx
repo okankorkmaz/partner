@@ -31,7 +31,7 @@ export async function UstBar({
   bildirimler: BildirimOzeti[];
   simdi: number;
 }) {
-  const marka = await markaAdi();
+  const marka = await markaAdi(profil.klinik_id);
   const personel = ["ana_yonetici", "yonetici", "satis_yoneticisi"].includes(profil.rol);
   return (
     <header className="sticky top-0 z-20 flex h-[calc(4rem+env(safe-area-inset-top))] items-center gap-3 border-b border-cizgi bg-white px-4 pt-[env(safe-area-inset-top)] sm:gap-4 sm:px-7 lg:h-[72px] lg:pt-0">

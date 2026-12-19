@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { LogoIsaret } from "@/components/Logo";
 import { DilSecici } from "@/components/DilSecici";
 import { markaAdi } from "@/lib/marka";
+import { klinikKodundan } from "@/lib/klinikBilgisi";
+import { notFound } from "next/navigation";
 import { cevir } from "@/lib/i18n";
 import { PartnerBasvuruFormu } from "./PartnerBasvuruFormu";
 
@@ -13,11 +15,14 @@ export const generateMetadata = (): Metadata => ({
 /**
  * Broşürdeki genel QR kodla açılan, giriş gerektirmeyen partner (iş ortağı) başvuru formu.
  * ?kaynak=<etiket> hangi broşürden / bölgeden gelindiğini kaydeder.
+ * ?klinik=<kod> başvurunun hangi kliniğe düşeceğini belirler (yoksa 1 numaralı klinik).
  */
-export default async function PartnerBasvuruSayfasi({ searchParams }: { searchParams: Promise<{ kaynak?: string }> }) {
-  const { kaynak } = await searchParams;
+export default async function PartnerBasvuruSayfasi({ searchParams }: { searchParams: Promise<{ kaynak?: string; klinik?: string }> }) {
+  const { kaynak, klinik: klinikKodu } = await searchParams;
   const etiket = (kaynak ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
-  const marka = await markaAdi();
+  const klinik = klinikKodu ? await klinikKodundan(klinikKodu.toLowerCase()) : null;
+  if (klinikKodu && !klinik) notFound();
+  const marka = await markaAdi(klinik?.id);
 
   return (
     <div className="flex min-h-dvh flex-col items-center gap-6 bg-zemin px-4 py-8 text-metin sm:justify-center sm:py-12">
@@ -29,7 +34,7 @@ export default async function PartnerBasvuruSayfasi({ searchParams }: { searchPa
         <DilSecici />
       </div>
       <main className="card w-full max-w-[480px] p-6 sm:p-8">
-        <PartnerBasvuruFormu kaynak={etiket} marka={marka} />
+        <PartnerBasvuruFormu kaynak={etiket} marka={marka} klinik={klinik?.kod ?? null} />
       </main>
       <p className="m-0 max-w-[480px] text-center text-xs text-soluk">
         {cevir("Bilgileriniz yalnızca sizinle iş birliği için iletişime geçmek amacıyla kullanılır ve üçüncü kişilerle paylaşılmaz.")}

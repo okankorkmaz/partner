@@ -10,6 +10,8 @@ export interface Profil {
   rol: Rol;
   aktif: boolean;
   hitap: string | null;
+  /** Kullanıcının kliniği (migration 029). Kliniksiz hesap hiçbir veri göremez. */
+  klinik_id: string | null;
 }
 
 export const PERSONEL_ROLLERI: Rol[] = ["ana_yonetici", "yonetici", "satis_yoneticisi"];
@@ -23,11 +25,11 @@ export const oturumProfili = cache(async (): Promise<Profil> => {
 
   const { data: profil } = await supabase
     .from("profiller")
-    .select("id, ad_soyad, e_posta, rol, aktif, hitap")
+    .select("id, ad_soyad, e_posta, rol, aktif, hitap, klinik_id")
     .eq("id", uid)
     .single<Profil>();
 
-  if (!profil || !profil.aktif) redirect("/auth/cikis?hata=pasif");
+  if (!profil || !profil.aktif || !profil.klinik_id) redirect("/auth/cikis?hata=pasif");
   return profil;
 });
 

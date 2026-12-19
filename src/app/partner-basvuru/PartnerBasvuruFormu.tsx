@@ -17,7 +17,7 @@ const SIMGE: Record<string, React.ReactNode> = {
 };
 
 /** Broşür QR kodundan açılan partner başvuru formu (tek sayfa). */
-export function PartnerBasvuruFormu({ kaynak, marka }: { kaynak: string; marka: string }) {
+export function PartnerBasvuruFormu({ kaynak, marka, klinik }: { kaynak: string; marka: string; klinik: string | null }) {
   const [f, setF] = useState({ isletme_turu: "", isletme_adi: "", ad_soyad: "", telefon: "", ulke: VARSAYILAN_ULKE, sehir: "", not: "", web_sitesi: "" });
   const [kvkk, setKvkk] = useState(false);
   const resmiMetinDili = aktifDil() === "de" ? "tr" : undefined;
@@ -48,7 +48,7 @@ export function PartnerBasvuruFormu({ kaynak, marka }: { kaynak: string; marka: 
     if (Object.values(e).some(Boolean)) return setDenendi(true);
     setHata("");
     baslat(async () => {
-      const r = await partnerBasvuruGonder({ ...f, kaynak, kvkk, acilis: acilis.current });
+      const r = await partnerBasvuruGonder({ ...f, kaynak, klinik, kvkk, acilis: acilis.current });
       if ("hata" in r) return setHata(r.hata);
       setBitti(true);
     });

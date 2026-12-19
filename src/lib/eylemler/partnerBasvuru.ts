@@ -3,6 +3,7 @@
 import { supabaseServis } from "@/lib/supabase/servis";
 import { istemciIp } from "@/lib/guvenlik";
 import { aktifDil } from "@/lib/i18n";
+import { klinikKoduGecerli } from "@/lib/klinik";
 
 export type PartnerBasvuruGirdisi = {
   /** berber | guzellik_merkezi | influencer | diger */
@@ -16,6 +17,8 @@ export type PartnerBasvuruGirdisi = {
   not: string;
   /** Broşür / kampanya etiketi (QR bağlantısındaki ?kaynak=) */
   kaynak?: string;
+  /** Başvurunun düşeceği klinik (bağlantıdaki ?klinik=); yoksa 1 numaralı klinik. */
+  klinik?: string | null;
   kvkk: boolean;
   /** Bal küpü alanı: gerçek kullanıcı görmez, dolu gelirse bot kabul edilir. */
   web_sitesi: string;
@@ -59,6 +62,7 @@ export async function partnerBasvuruGonder(g: PartnerBasvuruGirdisi): Promise<Pa
     p_kvkk: true,
     p_ip: await istemciIp(),
     p_dil: aktifDil(),
+    p_klinik: klinikKoduGecerli(g.klinik) ? g.klinik : null,
   });
   if (error) {
     const m = error.message ?? "";

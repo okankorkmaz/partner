@@ -19,12 +19,13 @@ export default async function BasvuruSayfasi({ params, searchParams }: { params:
   const { k } = await searchParams;
   const supabase = await supabaseSunucu();
   const { data } = await supabase.rpc("qr_ortak_bilgisi", { p_kod: kod });
-  const ortak = data as { ad: string; gecerli: boolean; kategoriler?: string[]; ai?: boolean } | null;
+  // klinik: kodun ait olduğu kliniğin marka adı (çok klinikli yapı, migration 029)
+  const ortak = data as { ad: string; gecerli: boolean; kategoriler?: string[]; ai?: boolean; klinik?: string } | null;
   // Saç ekimi her zaman açıktır; diğer kategoriler Ayarlar'dan kapatılabilir (eski kurulumda yalnızca saç).
   const acik = new Set<string>(["sac", ...(ortak?.kategoriler ?? [])]);
   const kategoriler = KATEGORILER.filter((x) => acik.has(x));
   const baslangic: Kategori | null = kategoriGecerli(k) && acik.has(k) ? k : null;
-  const marka = await markaAdi();
+  const marka = ortak?.klinik || (await markaAdi());
 
   return (
     <div className="flex min-h-dvh flex-col items-center gap-6 bg-zemin px-4 py-8 text-metin sm:justify-center sm:py-12">

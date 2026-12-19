@@ -62,6 +62,7 @@ export function PartnerAdaylari({
   benimId,
   bugun,
   acikAday,
+  klinikKodu,
 }: {
   adaylar: PartnerAdayi[];
   personel: { id: string; ad_soyad: string }[];
@@ -69,6 +70,8 @@ export function PartnerAdaylari({
   benimId: string;
   bugun: string;
   acikAday: string | null;
+  /** Broşür QR bağlantısına eklenen klinik kodu (1 numaralı klinik için eklenmez). */
+  klinikKodu: string | null;
 }) {
   const router = useRouter();
   const bilgi = useBilgi();
@@ -256,7 +259,7 @@ export function PartnerAdaylari({
           </button>
         }
       >
-        <BrosurQrKodu />
+        <BrosurQrKodu klinikKodu={klinikKodu} />
       </Pencere>
 
       {secili && (
