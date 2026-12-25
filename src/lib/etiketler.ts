@@ -137,7 +137,7 @@ export const TEKNIK_ADI: Record<string, string> = {
   safir_fue: "Safir FUE",
   karar_verilmedi: "Henüz karar vermedi",
 };
-export const DIL_SECENEKLERI = ["Türkçe", "İngilizce", "Almanca", "Fransızca", "İspanyolca", "İtalyanca", "Rusça", "Arapça", "Lehçe", "Felemenkçe"];
+export const DIL_SECENEKLERI = ["Türkçe", "İngilizce", "Almanca", "Fransızca", "İspanyolca", "İtalyanca", "Rusça", "Arapça", "Lehçe", "Felemenkçe", "Özbekçe"];
 export const ULKE_ONERILERI = [
   "Türkiye", "Almanya", "Birleşik Krallık", "Fransa", "Hollanda", "Belçika", "İtalya", "İspanya", "Polonya",
   "Avusturya", "İsviçre", "Rusya", "Azerbaycan", "Birleşik Arap Emirlikleri", "Suudi Arabistan", "Katar",

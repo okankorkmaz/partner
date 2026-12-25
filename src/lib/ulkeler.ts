@@ -1,9 +1,11 @@
-import { yerel } from "@/lib/i18n";
+import { aktifDil, yerel } from "@/lib/i18n";
+import { ULKE_ADLARI_UZ } from "@/lib/ulkeler-uz";
 
 /**
  * Ülkeler ISO 3166-1 alfa-2 koduyla saklanır (is_ortaklari.ulke, varsayılan "TR").
  * Ad, arayüzün o anki dilinde tarayıcının/Node'un yerleşik Intl verisinden üretilir,
- * bu yüzden ülke adları sözlüklere eklenmez.
+ * bu yüzden ülke adları sözlüklere eklenmez. Özbekçe istisnadır: Chrome'da verisi olmadığı için
+ * adlar ulkeler-uz.ts dosyasından gelir.
  */
 export const VARSAYILAN_ULKE = "TR";
 
@@ -31,6 +33,7 @@ function gosterici() {
 /** Ülke kodunun arayüz dilindeki adı ("TR" → "Türkiye" / "Turkey"). Boş kod Türkiye sayılır. */
 export function ulkeAdi(kod: string | null | undefined): string {
   const k = (kod || VARSAYILAN_ULKE).toUpperCase();
+  if (aktifDil() === "uz") return ULKE_ADLARI_UZ[k] ?? k;
   try {
     return gosterici().of(k) ?? k;
   } catch {

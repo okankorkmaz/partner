@@ -1913,6 +1913,7 @@ export const ALMANCA: Record<string, string> = {
   "Rusça": "Russisch",
   "Arapça": "Arabisch",
   "Lehçe": "Polnisch",
+  "Özbekçe": "Usbekisch",
   "Felemenkçe": "Niederländisch",
   "Türkiye": "Türkei",
   "Almanya": "Deutschland",

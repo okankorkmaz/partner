@@ -7,7 +7,7 @@ import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
 import { Secenek } from "@/app/basvuru/[kod]/BasvuruFormu";
 import { partnerKayitOl } from "@/lib/eylemler/partnerKayit";
 import { PARTNER_ISLETME_TURU } from "@/lib/etiketler";
-import { aktifDil, cevir } from "@/lib/i18n";
+import { aktifDil, cevir, resmiMetinTurkce } from "@/lib/i18n";
 import { SIFRE_KURAL_METNI, sifreHatasi } from "@/lib/sifre";
 import { telefonGecerli, telefonNormallestir } from "@/lib/telefon";
 import { ulkeSecenekleri, VARSAYILAN_ULKE } from "@/lib/ulkeler";
@@ -23,7 +23,7 @@ const SIMGE: Record<string, React.ReactNode> = {
 export function PartnerKayitFormu({ kaynak, marka, klinik }: { kaynak: string; marka: string; klinik: string | null }) {
   const [f, setF] = useState({ isletme_turu: "", isletme_adi: "", ad_soyad: "", telefon: "", ulke: VARSAYILAN_ULKE, sehir: "", sifre: "", web_sitesi: "" });
   const [kvkk, setKvkk] = useState(false);
-  const resmiMetinDili = aktifDil() === "de" ? "tr" : undefined;
+  const resmiMetinDili = resmiMetinTurkce(aktifDil()) ? "tr" : undefined;
   const [metinAcik, setMetinAcik] = useState(false);
   const [denendi, setDenendi] = useState(false);
   const [hata, setHata] = useState("");

@@ -18,7 +18,7 @@ create or replace function pg_temp.uye(n int, tel text, isletme text, ip text, t
 declare u uuid := ('00000000-0000-0000-0000-0000000001' || lpad(n::text, 2, '0'))::uuid;
 begin
   insert into auth.users (id, email, raw_app_meta_data) values (u, telefon_normallestir(tel) || '-' || n || '@proje1.local', '{"rol":"berber","aktif":false}');
-  return public.ortak_kayit(u, tur, isletme, 'Ali Usta', tel, 'TR', 'İstanbul', 'kadikoy', true, ip, 'tr', klinik);
+  return public.ortak_kayit(u, tur, isletme, 'Ali Usta', tel, 'TR', 'İstanbul', 'kadikoy', true, ip, 'uz', klinik);
 end $$;
 
 -- Dışarıdan çağrılamaz
@@ -43,7 +43,7 @@ begin
   select * into p from profiller where id = o.kullanici_id;
   assert p.aktif and p.rol = 'berber' and p.kullanici_adi = '5420000001' and p.klinik_id = o.klinik_id;
   assert kullanici_adi_eposta('5420000001') = '5420000001-1@proje1.local', 'telefonla giriş auth adresini bulmalı';
-  assert (select asama = 'donustu' and kaynak = 'kadikoy' and kvkk_onay_tarihi is not null and is_ortagi_id = o.id from ortak_adaylari);
+  assert (select asama = 'donustu' and dil = 'uz' and kaynak = 'kadikoy' and kvkk_onay_tarihi is not null and is_ortagi_id = o.id from ortak_adaylari);
   assert (select count(*) from bildirimler where baslik = 'Yeni iş ortağı üye oldu') = 1;
   assert (select count(*) from is_ortagi_subeleri where is_ortagi_id = o.id) = 1;
   assert (select count(*) from komisyon_anlasmalari where is_ortagi_id = o.id) = 0;

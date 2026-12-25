@@ -86,8 +86,10 @@ begin
   -- Obezite: VKİ hesaplanır, geçersiz boy atılır, hastalık listesi süzülür
   r := qr_basvuru(k, 'Obez Hasta', '05320000004', p_kvkk => true, p_ip => '4.4.4.4', p_kategori => 'obezite',
                   p_detay => '{"islem":"tup_mide","boy_cm":"175","kilo_kg":"130","hastaliklar":["diyabet","kanser","reflu"]}',
-                  p_rizalar => array['saglik_verisi', 'yas_18'], p_saat_dilimi => 'kötü; drop');
+                  p_rizalar => array['saglik_verisi', 'yas_18'], p_dil => 'uz', p_saat_dilimi => 'kötü; drop');
   select * into m from musteriler where id = (r ->> 'id')::uuid;
+  assert m.dil = 'Özbekçe', m.dil;
+  assert (select count(*) from riza_kayitlari where musteri_id = m.id and dil = 'tr') = 3, 'arayüz Özbekçe olsa da resmî rıza metni Türkçe';
   assert (m.kategori_detay ->> 'vki')::numeric = 42.4, m.kategori_detay::text;
   assert m.kategori_detay -> 'hastaliklar' = '["diyabet","reflu"]'::jsonb, m.kategori_detay::text;
   assert m.saat_dilimi is null;

@@ -1916,6 +1916,7 @@ export const LEHCE: Record<string, string> = {
   "Rusça": "Rosyjski",
   "Arapça": "Arabski",
   "Lehçe": "Polski",
+  "Özbekçe": "Uzbecki",
   "Felemenkçe": "Niderlandzki",
   "Türkiye": "Turcja",
   "Almanya": "Niemcy",
