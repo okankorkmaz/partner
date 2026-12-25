@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { cevir, DILLER } from "../src/lib/i18n/index.ts";
 
-const disariAktarim = { en: "INGILIZCE", it: "ITALYANCA", fr: "FRANSIZCA", pl: "LEHCE", de: "ALMANCA" };
+const disariAktarim = { en: "INGILIZCE", it: "ITALYANCA", fr: "FRANSIZCA", pl: "LEHCE", de: "ALMANCA", uz: "OZBEKCE" };
 
 const anahtarlar = [
   "Gizlilik Politikası",

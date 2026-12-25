@@ -20,7 +20,7 @@ import {
   GOGUS_SECIMLERI,
 } from "@/lib/estetik";
 import { supabaseTarayici } from "@/lib/supabase/tarayici";
-import { aktifDil, cevir } from "@/lib/i18n";
+import { aktifDil, cevir, resmiMetinTurkce } from "@/lib/i18n";
 import { Secenek, kucult, saatDilimi } from "./BasvuruFormu";
 
 const ZAMANLAR: [string, string][] = [
@@ -100,7 +100,7 @@ export function EstetikFormu({ kod, ortak, kategori, ai, geri }: { kod: string; 
   const [fotolar, setFotolar] = useState<Partial<Record<string, File>>>({});
   const [fotoHata, setFotoHata] = useState("");
   const [onay, setOnay] = useState({ kvkk: false, saglik: false, yas: false, ai: false });
-  const resmiMetinDili = aktifDil() === "de" ? "tr" : undefined;
+  const resmiMetinDili = resmiMetinTurkce(aktifDil()) ? "tr" : undefined;
   const [metinAcik, setMetinAcik] = useState(false);
   const [aiGorsel, setAiGorsel] = useState<{ url: string; blob: Blob } | null>(null);
   const [aiHata, setAiHata] = useState("");

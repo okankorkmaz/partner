@@ -1,5 +1,5 @@
 /**
- * Arayüz dili (Türkçe varsayılan; İngilizce, İtalyanca, Fransızca, Lehçe, Almanca isteğe bağlı).
+ * Arayüz dili (Türkçe varsayılan; İngilizce, İtalyanca, Fransızca, Lehçe, Almanca, Özbekçe isteğe bağlı).
  *
  * Kaynak metinler Türkçedir ve sözlük anahtarı olarak kullanılır: `cevir("Kaydet")` İngilizcede
  * "Save", İtalyancada "Salva" döner, sözlükte olmayan metin (hasta adı, telefon…) olduğu gibi kalır. Değişken içeren
@@ -9,10 +9,10 @@
  * Etkin dil: tarayıcıda <html lang>, sunucuda isteğin `dil` çerezi (yoksa Ayarlar → Genel Ayarlar'daki
  * sistem varsayılanı). Bkz. ./sunucu.ts
  *
- * Sözlükler (sozluk-en.ts, sozluk-it.ts, sozluk-fr.ts, sozluk-pl.ts, sozluk-de.ts) istemci paketine girmez: sunucu hepsini
+ * Sözlükler (sozluk-en.ts, sozluk-it.ts, sozluk-fr.ts, sozluk-pl.ts, sozluk-de.ts, sozluk-uz.ts) istemci paketine girmez: sunucu hepsini
  * yükler, tarayıcıya yalnızca etkin dilin sözlüğü kök yerleşimdeki <script id="sozluk"> ile gelir.
  */
-export type Dil = "tr" | "en" | "it" | "fr" | "pl" | "de";
+export type Dil = "tr" | "en" | "it" | "fr" | "pl" | "de" | "uz";
 export type Sozluk = Record<string, string>;
 /** Dil adları Türkçe yazılır ve arayüzün o anki diline çevrilerek gösterilir: `cevir(d.ad)`. */
 export const DILLER: { kod: Dil; ad: string }[] = [
@@ -22,12 +22,21 @@ export const DILLER: { kod: Dil; ad: string }[] = [
   { kod: "fr", ad: "Fransızca" },
   { kod: "pl", ad: "Lehçe" },
   { kod: "de", ad: "Almanca" },
+  { kod: "uz", ad: "Özbekçe" },
 ];
 export const DIL_CEREZI = "dil";
-export const dilGecerli = (d: unknown): d is Dil => d === "tr" || d === "en" || d === "it" || d === "fr" || d === "pl" || d === "de";
+export const dilGecerli = (d: unknown): d is Dil => d === "tr" || d === "en" || d === "it" || d === "fr" || d === "pl" || d === "de" || d === "uz";
 export const SOZLUK_OGESI = "sozluk";
 
-const YERELLER: Record<Dil, string> = { tr: "tr-TR", en: "en-GB", it: "it-IT", fr: "fr-FR", pl: "pl-PL", de: "de-DE" };
+/** Resmî başvuru/rıza metinlerinin çevrilmediği, Türkçe gösterildiği diller. */
+export const resmiMetinTurkce = (d: Dil) => d === "de" || d === "uz";
+
+/**
+ * Özbekçe için "ru-RU": Chrome'da Özbekçe yerel verisi yoktur ("2026 M02 9", "1,234.5" üretir), sunucudakinden
+ * farklı çıkar. ru-RU her tarayıcıda vardır ve sayısal biçimleri Özbekistan'dakiyle aynıdır (09.02.2026, 1 234,5).
+ * Bu yüzden yerel() ile ay/gün/ülke adı üretilmez; adlar sözlükten veya ulkeler-uz.ts'ten gelir.
+ */
+const YERELLER: Record<Dil, string> = { tr: "tr-TR", en: "en-GB", it: "it-IT", fr: "fr-FR", pl: "pl-PL", de: "de-DE", uz: "ru-RU" };
 
 type SunucuDiliOkuyucu = () => Dil;
 declare global {
@@ -44,7 +53,7 @@ export function aktifDil(): Dil {
   return globalThis.__arayuzDili?.() ?? "tr";
 }
 
-/** Intl biçimleri için yerel ayar: tr-TR, en-GB, it-IT, fr-FR, pl-PL veya de-DE. */
+/** Intl biçimleri için yerel ayar: tr-TR, en-GB, it-IT, fr-FR, pl-PL, de-DE veya (Özbekçe) ru-RU. */
 export function yerel(): string {
   return YERELLER[aktifDil()];
 }

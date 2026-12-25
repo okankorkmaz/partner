@@ -1917,6 +1917,7 @@ export const INGILIZCE: Record<string, string> = {
   "Rusça": "Russian",
   "Arapça": "Arabic",
   "Lehçe": "Polish",
+  "Özbekçe": "Uzbek",
   "Felemenkçe": "Dutch",
   "Türkiye": "Turkey",
   "Almanya": "Germany",

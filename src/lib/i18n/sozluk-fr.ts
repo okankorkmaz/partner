@@ -1916,6 +1916,7 @@ export const FRANSIZCA: Record<string, string> = {
   "Rusça": "Russe",
   "Arapça": "Arabe",
   "Lehçe": "Polonais",
+  "Özbekçe": "Ouzbek",
   "Felemenkçe": "Néerlandais",
   "Türkiye": "Turquie",
   "Almanya": "Allemagne",

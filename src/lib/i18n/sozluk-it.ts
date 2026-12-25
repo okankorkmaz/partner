@@ -1916,6 +1916,7 @@ export const ITALYANCA: Record<string, string> = {
   "Rusça": "Russo",
   "Arapça": "Arabo",
   "Lehçe": "Polacco",
+  "Özbekçe": "Uzbeco",
   "Felemenkçe": "Olandese",
   "Türkiye": "Turchia",
   "Almanya": "Germania",

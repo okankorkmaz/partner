@@ -6,7 +6,7 @@ import { BasariSimgesi } from "@/components/kimlik/KimlikKart";
 import { basvuruGonder } from "@/lib/eylemler/basvuru";
 import { FOTO_ACILARI, FOTO_KOVASI, FOTO_TURLERI } from "@/lib/etiketler";
 import { supabaseTarayici } from "@/lib/supabase/tarayici";
-import { aktifDil, cevir } from "@/lib/i18n";
+import { aktifDil, cevir, resmiMetinTurkce } from "@/lib/i18n";
 
 const ADIMLAR = ["Cinsiyet", "Dökülme tipi", "Dökülme süresi", "Zamanlama", "Fotoğraflar", "İletişim"] as const;
 
@@ -88,7 +88,7 @@ export function BasvuruFormu({ kod, ortak, geri }: { kod: string; ortak: string;
   const [f, setF] = useState({ cinsiyet: "", derece: "", sure: "", zaman: "", talep: ISLEMLER[0], ad_soyad: "", telefon: "", not: "", web_sitesi: "" });
   const [fotolar, setFotolar] = useState<Partial<Record<string, File>>>({});
   const [kvkk, setKvkk] = useState(false);
-  const resmiMetinDili = aktifDil() === "de" ? "tr" : undefined;
+  const resmiMetinDili = resmiMetinTurkce(aktifDil()) ? "tr" : undefined;
   const [metinAcik, setMetinAcik] = useState(false);
   const acilis = useRef(0);
   const [denendi, setDenendi] = useState(false);
