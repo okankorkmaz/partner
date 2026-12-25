@@ -69,7 +69,7 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
             <p className="m-0 mb-7 text-sm text-soluk">{cevir("Hesabınıza e-posta adresiniz (veya kullanıcı adınız) ve şifrenizle giriş yapın.")}</p>
             <GirisFormu ilkHata={ilkHata} />
             <div className="mt-7 border-t border-[#EEF0F4] pt-5 text-[13px] leading-relaxed text-soluk">
-              {cevir("Hesabınız yok mu? Hesaplar yalnızca yönetici daveti ile açılır. Size gelen davet bağlantısını kullanın.")}
+              {cevir("Hesabınız yok mu? Personel hesapları yalnızca yönetici daveti ile açılır. Size gelen davet bağlantısını kullanın.")}
               <br />
               <Link href="/gizlilik">{cevir("Gizlilik Politikası")}</Link>
             </div>
@@ -95,7 +95,7 @@ export default async function GirisSayfasi({ searchParams }: { searchParams: Pro
           <GirisFormu ilkHata={ilkHata} mobil />
         </div>
         <p className="mx-6 mb-8 mt-auto pt-8 text-center text-[13px] leading-relaxed text-soluk">
-          {cevir("Hesaplar yalnızca yönetici daveti ile açılır.")}
+          {cevir("Personel hesapları yalnızca yönetici daveti ile açılır.")}
           <br />
           {cevir("Size gelen davet bağlantısını kullanın.")}
           <br />

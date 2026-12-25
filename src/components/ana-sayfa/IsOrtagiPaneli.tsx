@@ -126,6 +126,7 @@ export function IsOrtagiPaneli({ veri }: { veri: IsOrtagiPaneliVeri }) {
             <h2 id="km" className="m-0 text-base font-semibold">
               {cevir("Komisyonlarım")}
             </h2>
+            {!veri.anlasma && aktif && <span className="text-[13px] text-soluk">{cevir("Komisyon anlaşmanız henüz tanımlanmadı; ekibimiz sizinle görüşüp girecek.")}</span>}
             {veri.anlasma && <span className="text-[13px] text-soluk">{cevir("Anlaşma: {0}", komisyonDegeri(veri.anlasma.model, veri.anlasma.tutar, veri.anlasma.yuzde, veri.anlasma.aciklama))}</span>}
           </div>
           {veri.komisyonlar.length === 0 ? (

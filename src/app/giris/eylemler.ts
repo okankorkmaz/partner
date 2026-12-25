@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { supabaseSunucu } from "@/lib/supabase/sunucu";
 import { HATIRLA_CEREZI } from "@/lib/supabase/ortam";
 import { EPOSTA_DESENI } from "@/lib/sifre";
+import { girisKimligi } from "@/lib/telefon";
 import { DIL_CEREZI, dilGecerli } from "@/lib/i18n";
 import { dilCereziYaz } from "@/lib/eylemler/dil";
 import { SERVIS_EKSIK, supabaseServis } from "@/lib/supabase/servis";
@@ -45,7 +46,7 @@ export async function girisYap(_onceki: GirisDurumu, form: FormData): Promise<Gi
   const supabase = await supabaseSunucu();
   let eposta = kimlik;
   if (!kimlik.includes("@")) {
-    const { data } = await servis.rpc("kullanici_adi_eposta", { p_kullanici_adi: kimlik });
+    const { data } = await servis.rpc("kullanici_adi_eposta", { p_kullanici_adi: girisKimligi(kimlik) });
     eposta = (data as string | null)?.toLowerCase() ?? `${kimlik}@kullanici-adi.yok`;
   }
   const { data: durum } = await servis.rpc("giris_durumu", { p_e_posta: eposta });

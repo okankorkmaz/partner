@@ -91,7 +91,7 @@ export function OrtakListesi({
   const gorunen = satirlar.filter(
     (r) =>
       (sekme === "tumu" || r.durum_grubu === sekme) &&
-      (!kt || r.komisyon_modeli === kt) &&
+      (!kt || (r.komisyon_modeli ?? "yok") === kt) &&
       (!il || bolge(r) === il) &&
       (!q || norm(`${r.ad}${r.ad_soyad}${ortakNo(r.ortak_no)}`).includes(norm(q)) || (qd.length >= 3 && (r.telefon ?? "").replace(/\D/g, "").includes(qd))),
   );
@@ -172,6 +172,7 @@ export function OrtakListesi({
           </label>
           <select id="io-kt" className="inp w-auto min-w-[190px]" value={kt} onChange={(e) => setKt(e.target.value)}>
             <option value="">{cevir("Tüm komisyon türleri")}</option>
+            <option value="yok">{cevir("Komisyon girilmedi")}</option>
             {Object.entries(KOMISYON_MODELI).map(([k, a]) => (
               <option key={k} value={k}>
                 {cevir(a)}
@@ -259,9 +260,10 @@ export function OrtakListesi({
                       <td className="tabular-nums">{cevir(telefonBicim(r.telefon))}</td>
                       <td>{r.sube_sayisi}</td>
                       <td>
-                        <span className="block">{cevir(KOMISYON_MODELI[r.komisyon_modeli ?? ""] ?? "—")}</span>
+                        {!r.komisyon_modeli && <span className="tag t-orange">{cevir("Komisyon girilmedi")}</span>}
+                        <span className="block">{cevir(KOMISYON_MODELI[r.komisyon_modeli ?? ""] ?? "")}</span>
                         <span className="block text-xs text-soluk">
-                          {cevir(komisyonDegeri(r.komisyon_modeli, r.komisyon_tutari, r.komisyon_yuzdesi, r.komisyon_aciklamasi))}
+                          {r.komisyon_modeli && cevir(komisyonDegeri(r.komisyon_modeli, r.komisyon_tutari, r.komisyon_yuzdesi, r.komisyon_aciklamasi))}
                         </span>
                       </td>
                       <td className="num">{cevir(sayi(r.yonlendirme))}</td>
