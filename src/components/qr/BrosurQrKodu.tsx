@@ -25,7 +25,7 @@ export function kaynakEtiketi(s: string) {
 }
 
 /**
- * Broşüre basılacak genel partner başvuru QR kodu. İsteğe bağlı kaynak etiketi bağlantıya
+ * Broşüre basılacak genel iş ortağı üyelik QR kodu. İsteğe bağlı kaynak etiketi bağlantıya
  * eklenir (?kaynak=...) ve adayın hangi broşürden / bölgeden geldiği listede görünür.
  * QR kod tarayıcıda üretilir (harici servis yok).
  */
@@ -72,11 +72,11 @@ export function BrosurQrKodu({ klinikKodu = null }: { klinikKodu?: string | null
   const yazdir = () => {
     const w = window.open("", "_blank", "width=720,height=960");
     if (!w) return setMesaj("Yazdırma penceresi açılamadı. Tarayıcınızın açılır pencere iznini kontrol edin.");
-    w.document.write(`<!doctype html><html lang="${aktifDil()}"><head><meta charset="utf-8"><title>${kacis(cevir("Partner başvuru QR kodu"))}</title>
+    w.document.write(`<!doctype html><html lang="${aktifDil()}"><head><meta charset="utf-8"><title>${kacis(cevir("İş ortağı üyelik QR kodu"))}</title>
 <style>@page{size:A5;margin:12mm}body{font-family:system-ui,sans-serif;color:${LACIVERT};text-align:center;margin:0;padding:24px}
 h1{font-size:28px;margin:0 0 8px}p{margin:0 0 6px;font-size:15px;line-height:1.5;color:#46516A}.qr{width:300px;height:300px;margin:22px auto;padding:14px;border:3px solid #C9A86A;border-radius:18px}
 .qr img{width:100%;height:100%}.alt{font-size:12px;color:#8A93A6;margin-top:14px}.marka{font-weight:800;font-size:18px;letter-spacing:.3px;margin-bottom:18px}</style></head>
-<body><div class="marka">${kacis(marka)}</div><h1>${kacis(cevir("Partnerimiz olun"))}</h1><p>${kacis(cevir("Müşterilerinizi bize yönlendirin, her başarılı işlemden komisyon kazanın."))}</p><p>${kacis(cevir("QR kodu telefonunuzun kamerasıyla okutun, formu doldurun; ekibimiz sizi arasın."))}</p>
+<body><div class="marka">${kacis(marka)}</div><h1>${kacis(cevir("Partnerimiz olun"))}</h1><p>${kacis(cevir("Üye olun, kendi QR kodunuzu alın, her başarılı işlemden komisyon kazanın."))}</p><p>${kacis(cevir("QR kodu telefonunuzun kamerasıyla okutun, bilgilerinizi girip şifrenizi belirleyin."))}</p>
 <div class="qr"><img src="${png}" alt="${kacis(cevir("QR kod"))}"></div><p class="alt">${kacis(adres)}</p>
 <script>window.onload=function(){window.focus();window.print();}</script></body></html>`);
     w.document.close();
@@ -104,7 +104,7 @@ h1{font-size:28px;margin:0 0 8px}p{margin:0 0 6px;font-size:15px;line-height:1.5
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <p className="m-0 text-sm leading-relaxed text-soluk">
-          {cevir("Berber, güzellik merkezi veya influencer bu kodu okutup formu doldurduğunda başvuru Partner Adayları havuzuna düşer. Tüm broşürlerde aynı kodu kullanabilirsiniz.")}
+          {cevir("Bu kodu okutan işletme kendi iş ortağı üyeliğini açar, şifresini belirler ve kendi QR kodunu hemen alır. Size bildirim gelir; komisyon anlaşmasını sonradan girersiniz. Tüm broşürlerde aynı kodu kullanabilirsiniz.")}
         </p>
         <div>
           <label className="lbl" htmlFor="bq-kaynak">

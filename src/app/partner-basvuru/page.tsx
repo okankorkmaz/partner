@@ -5,7 +5,7 @@ import { markaAdi } from "@/lib/marka";
 import { klinikKodundan } from "@/lib/klinikBilgisi";
 import { notFound } from "next/navigation";
 import { cevir } from "@/lib/i18n";
-import { PartnerBasvuruFormu } from "./PartnerBasvuruFormu";
+import { PartnerKayitFormu } from "./PartnerKayitFormu";
 
 export const generateMetadata = (): Metadata => ({
   title: cevir("Partnerimiz Olun"),
@@ -13,9 +13,10 @@ export const generateMetadata = (): Metadata => ({
 });
 
 /**
- * Broşürdeki genel QR kodla açılan, giriş gerektirmeyen partner (iş ortağı) başvuru formu.
+ * Broşürdeki genel QR kodla açılan, giriş gerektirmeyen iş ortağı üyelik formu.
+ * (Adres, daha önce basılmış broşürler çalışmaya devam etsin diye /partner-basvuru olarak kaldı.)
  * ?kaynak=<etiket> hangi broşürden / bölgeden gelindiğini kaydeder.
- * ?klinik=<kod> başvurunun hangi kliniğe düşeceğini belirler (yoksa 1 numaralı klinik).
+ * ?klinik=<kod> üyeliğin hangi klinikte açılacağını belirler (yoksa 1 numaralı klinik).
  */
 export default async function PartnerBasvuruSayfasi({ searchParams }: { searchParams: Promise<{ kaynak?: string; klinik?: string }> }) {
   const { kaynak, klinik: klinikKodu } = await searchParams;
@@ -34,10 +35,10 @@ export default async function PartnerBasvuruSayfasi({ searchParams }: { searchPa
         <DilSecici />
       </div>
       <main className="card w-full max-w-[480px] p-6 sm:p-8">
-        <PartnerBasvuruFormu kaynak={etiket} marka={marka} klinik={klinik?.kod ?? null} />
+        <PartnerKayitFormu kaynak={etiket} marka={marka} klinik={klinik?.kod ?? null} />
       </main>
       <p className="m-0 max-w-[480px] text-center text-xs text-soluk">
-        {cevir("Bilgileriniz yalnızca sizinle iş birliği için iletişime geçmek amacıyla kullanılır ve üçüncü kişilerle paylaşılmaz.")}
+        {cevir("Bilgileriniz yalnızca iş ortaklığı hesabınız ve sizinle iletişim için kullanılır, üçüncü kişilerle paylaşılmaz.")}
       </p>
     </div>
   );

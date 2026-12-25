@@ -2,6 +2,7 @@
 
 import { SERVIS_EKSIK, supabaseServis } from "@/lib/supabase/servis";
 import { sifreHatasi } from "@/lib/sifre";
+import { girisKimligi } from "@/lib/telefon";
 import { HIZ_SINIRI_MESAJI, SIZDIRILMIS_SIFRE_MESAJI, hizSiniri, tumOturumlariKapat, zayifSifreMi } from "@/lib/guvenlik";
 
 export interface TalepDurumu {
@@ -20,7 +21,7 @@ export async function sifreTalebiGonder(_o: TalepDurumu, form: FormData): Promis
   // IP başına saatte en çok 5 talep. Sınır aşılsa da yanıt aynıdır.
   if (await hizSiniri("sifre_talebi", 5, 60 * 60)) {
     const servis = supabaseServis();
-    if (servis) await servis.rpc("sifre_talebi_olustur", { p_e_posta: kimlik });
+    if (servis) await servis.rpc("sifre_talebi_olustur", { p_e_posta: girisKimligi(kimlik) });
   }
   return { gonderildi: true, eposta: kimlik };
 }

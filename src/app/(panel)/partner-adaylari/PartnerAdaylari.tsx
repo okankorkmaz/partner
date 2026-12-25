@@ -121,7 +121,7 @@ export function PartnerAdaylari({
     <>
       <SayfaBasligi
         baslik="Partner Adayları"
-        aciklama="Broşürdeki QR kodla başvuran berber, güzellik merkezi ve influencer / YouTuber'lar. Sahiplenin, görüşün; onaylananlar iş ortağı olur."
+        aciklama="Broşürdeki QR kodla gelen berber, güzellik merkezi ve influencer / YouTuber'lar. Kendi üyeliğini açanlar “Sonuçlanan” sekmesinde iş ortağı olarak görünür."
         konum={[{ ad: "Ana Sayfa", yol: "/" }, { ad: "Partner Adayları" }]}
       >
         <button className="btn btn-p" type="button" onClick={() => setQrAcik(true)}>
@@ -166,7 +166,7 @@ export function PartnerAdaylari({
         {gorunen.length === 0 ? (
           <BosDurum
             baslik={adaylar.length === 0 ? "Henüz partner başvurusu yok" : "Bu görünümde aday yok"}
-            aciklama={adaylar.length === 0 ? "Broşür QR kodunu indirip dağıttığınızda başvurular burada görünür." : "Başka bir sekme veya arama deneyin."}
+            aciklama={adaylar.length === 0 ? "Broşür QR kodunu indirip dağıttığınızda üye olan işletmeler burada görünür." : "Başka bir sekme veya arama deneyin."}
           />
         ) : (
           <>

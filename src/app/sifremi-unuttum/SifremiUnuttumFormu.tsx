@@ -37,7 +37,7 @@ export function SifremiUnuttumFormu() {
       <form action={gonder} noValidate className="flex flex-col gap-[18px]">
         <div>
           <label className="lbl" htmlFor="em">
-            {cevir("E-posta adresi veya kullanıcı adı ")}<span className="req">*</span>
+            {cevir("Telefon, e-posta veya kullanıcı adı ")}<span className="req">*</span>
           </label>
           <input
             className="inp"
